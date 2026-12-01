@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Application architecture
+- Keep private workspace pages under the authenticated layout and validate all private server functions with the generated auth middleware; UI gates alone do not protect data.
+- Store original media in a private owner-prefixed storage bucket and sign read URLs server-side; never expose private files publicly.
+- Leave approval and publishing blocked until a real background renderer and official per-user provider integrations are configured; visual previews are not processed output.
