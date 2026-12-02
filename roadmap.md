@@ -1,7 +1,8 @@
 # AutoDark
-- [ ] Autenticação, perfil e isolamento de dados.
-- [ ] Painel, biblioteca e upload privado de vídeos e molduras.
-- [ ] Programação semanal persistente e revisão.
+- [x] Autenticação, perfil e isolamento de dados.
+- [x] Painel, biblioteca e upload privado de vídeos e molduras.
+- [x] Programação semanal persistente e revisão em rascunho.
 - [ ] Processamento real em segundo plano — depende de serviço de renderização.
 - [ ] Publicação oficial — depende de clientes OAuth e aprovações das redes.
-- [ ] Verificar telas, testes e salvar alterações.
+- [ ] Aceite jurídico definitivo — depende dos termos de uso e política de privacidade do responsável.
+- [x] Verificar telas, testes e salvar alterações.

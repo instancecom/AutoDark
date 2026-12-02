@@ -1,21 +1,386 @@
-import {useRef,useState,type ChangeEvent} from 'react';
-import {useRouter} from '@tanstack/react-router';
-import {Upload,Trash2,Scan,Clapperboard,Check,Search} from 'lucide-react';
-import {toast} from 'sonner';
-import {Button} from '@/components/ui/button';
-import {supabase} from '@/integrations/supabase/client';
-import {validateFrame,validateVideo} from '@/lib/media-rules';
-import type {WorkspaceData} from '@/lib/workspace';
-import {WorkspaceShell,Empty} from './workspace-shell';
-export function MediaLibrary({data,kind}:{data:WorkspaceData;kind:'videos'|'frames'}){
- const input=useRef<HTMLInputElement>(null);const router=useRouter();const [progress,setProgress]=useState('');const [drag,setDrag]=useState(false);const [search,setSearch]=useState('');const [selected,setSelected]=useState<string[]>([]);const [review,setReview]=useState<string|null>(null);const [busy,setBusy]=useState(false);
- const frames=kind==='frames';const items=(frames?data.frames:data.videos).filter(v=>v.name.toLowerCase().includes(search.toLowerCase()));
- async function upload(files:FileList|null){if(!files||busy)return;setBusy(true);let count=0;for(const file of Array.from(files)){let path:string|null=null;try{setProgress(`Enviando ${++count} de ${files.length}: ${file.name}`);let duration=0,width=0,height=0;if(frames){const url=URL.createObjectURL(file);try{const image=new Image();image.src=url;await image.decode();width=image.width;height=image.height;const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;const ctx=canvas.getContext('2d');if(!ctx)throw new Error('Não foi possível validar a imagem.');ctx.drawImage(image,0,0);const rgba=ctx.getImageData(0,0,width,height).data;let transparent=false;for(let i=3;i<rgba.length;i+=4)if((rgba[i]??255)<255){transparent=true;break;}const error=validateFrame(file.type,width,height,transparent);if(error)throw new Error(error);}finally{URL.revokeObjectURL(url);}}else{const error=validateVideo(file);if(error)throw new Error(error);const url=URL.createObjectURL(file);try{duration=await new Promise<number>((resolve,reject)=>{const v=document.createElement('video');v.preload='metadata';v.onloadedmetadata=()=>resolve(v.duration);v.onerror=()=>reject(new Error('Não foi possível ler este vídeo.'));v.src=url;});if(!Number.isFinite(duration))throw new Error('Duração inválida.');}finally{URL.revokeObjectURL(url);}}
- path=`${data.userId}/${kind}/${crypto.randomUUID()}.${frames?'png':file.name.split('.').pop()}`;const result=await supabase.storage.from('autodark-media').upload(path,file);if(result.error)throw result.error;
- const resultDb=frames?await supabase.from('frames').insert({user_id:data.userId,name:file.name,path,width,height}):await supabase.from('videos').insert({user_id:data.userId,name:file.name,path,duration,size_bytes:file.size});if(resultDb.error)throw resultDb.error;toast.success(`${file.name} importado.`);
- }catch(err){if(path)await supabase.storage.from('autodark-media').remove([path]);toast.error(err instanceof Error?err.message:'Não foi possível importar o arquivo.');}}setBusy(false);setProgress('');if(input.current)input.current.value='';await router.invalidate();}
- async function remove(ids:string[]){if(!window.confirm(`Excluir ${ids.length} arquivo(s)?`))return;for(const id of ids){const item=items.find(v=>v.id===id);if(!item)continue;const result=await supabase.from(kind).delete().eq('id',id);if(result.error){toast.error('Não foi possível excluir. O arquivo pode estar em uso.');continue;}await supabase.storage.from('autodark-media').remove([item.path]);}setSelected([]);await router.invalidate();}
- const video=data.videos.find(v=>v.id===review);
- return <WorkspaceShell data={data}><div className="page-heading"><div><h1>{frames?'Molduras':'Meus vídeos'}<span className="text-primary">.</span></h1><p className="subtitle">{frames?'Sua identidade visual, em cada publicação.':'Seu conteúdo, organizado em um só lugar.'}</p></div><Button disabled={busy} onClick={()=>input.current?.click()}><Upload/> {frames?'Importar moldura':'Importar vídeos'}</Button></div><input ref={input} type="file" hidden multiple accept={frames?'image/png':'video/mp4,video/webm,video/quicktime'} onChange={(e:ChangeEvent<HTMLInputElement>)=>upload(e.target.files)}/><div className={`upload-zone ${drag?'dragging':''}`} role="button" tabIndex={0} aria-label="Selecionar arquivos" onClick={()=>input.current?.click()} onKeyDown={e=>{if(e.key==='Enter')input.current?.click();}} onDragOver={e=>{e.preventDefault();setDrag(true);}} onDragLeave={()=>setDrag(false)} onDrop={e=>{e.preventDefault();setDrag(false);upload(e.dataTransfer.files);}}><div className="icon-tile green"><Upload size={20}/></div><strong className="text-sm">{progress||'Arraste seus arquivos para cá'}</strong><span className="text-xs text-muted-foreground">{frames?'PNG com transparência · 1080 × 1920 pixels':'MP4, MOV ou WebM · até 250 MB por vídeo'}</span>{progress&&<progress className="w-48"/>}</div><div className="flex gap-3 mb-6 items-center"><Search size={16} className="text-muted-foreground"/><input className="bg-transparent text-xs outline-none flex-1" placeholder="Buscar pelo nome do arquivo" aria-label="Buscar arquivos" value={search} onChange={e=>setSearch(e.target.value)}/><span className="eyebrow">{items.length} arquivos</span>{selected.length>0&&<Button variant="destructive" size="sm" onClick={()=>remove(selected)}><Trash2/> Excluir ({selected.length})</Button>}</div>{items.length?<div className="library">{items.map(item=><article className="media-card" key={item.id}>{frames?<img src={item.url} alt={item.name}/>:<video src={item.url} controls preload="metadata"/>}<div className="media-info"><div className="flex items-start gap-2"><input type="checkbox" aria-label={`Selecionar ${item.name}`} checked={selected.includes(item.id)} onChange={e=>setSelected(e.target.checked?[...selected,item.id]:selected.filter(id=>id!==item.id))}/><strong className="flex-1">{item.name}</strong><Button variant="ghost" size="icon" title="Excluir arquivo" onClick={()=>remove([item.id])}><Trash2/></Button></div><p className="subtitle">{new Date(item.created_at).toLocaleDateString('pt-BR')}{'duration' in item?` · ${Math.round(item.duration)}s`:''}</p>{!frames&&<Button variant="outline" size="sm" className="mt-3 w-full" onClick={()=>setReview(item.id)}><Scan/> Personalizar e revisar</Button>}</div></article>)}</div>:<div className="panel"><Empty icon={frames?Scan:Clapperboard} title={frames?'Sua primeira moldura':'Sua biblioteca está vazia'} description={frames?'Adicione uma moldura transparente para manter sua identidade visual.':'Importe seus vídeos para começar a preparar suas publicações.'}/></div>}{video&&<Review data={data} video={video} close={()=>setReview(null)}/>}</WorkspaceShell>;
+import { useRef, useState, type ChangeEvent } from "react";
+import { useRouter } from "@tanstack/react-router";
+import { Upload, Trash2, Scan, Clapperboard, Check, Search } from "lucide-react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { supabase } from "@/integrations/supabase/client";
+import { validateFrame, validateVideo } from "@/lib/media-rules";
+import { readCaption, saveCaption } from "@/lib/captions";
+import type { WorkspaceData } from "@/lib/workspace";
+import { WorkspaceShell, Empty } from "./workspace-shell";
+export function MediaLibrary({ data, kind }: { data: WorkspaceData; kind: "videos" | "frames" }) {
+  const input = useRef<HTMLInputElement>(null);
+  const router = useRouter();
+  const [progress, setProgress] = useState("");
+  const [drag, setDrag] = useState(false);
+  const [search, setSearch] = useState("");
+  const [selected, setSelected] = useState<string[]>([]);
+  const [review, setReview] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const frames = kind === "frames";
+  const items = (frames ? data.frames : data.videos).filter((v) =>
+    v.name.toLowerCase().includes(search.toLowerCase()),
+  );
+  async function upload(files: FileList | null) {
+    if (!files || busy) return;
+    setBusy(true);
+    let count = 0;
+    for (const file of Array.from(files)) {
+      let path: string | null = null;
+      try {
+        setProgress(`Enviando ${++count} de ${files.length}: ${file.name}`);
+        let duration = 0,
+          width = 0,
+          height = 0;
+        if (frames) {
+          const url = URL.createObjectURL(file);
+          try {
+            const image = new Image();
+            image.src = url;
+            await image.decode();
+            width = image.width;
+            height = image.height;
+            const canvas = document.createElement("canvas");
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext("2d");
+            if (!ctx) throw new Error("Não foi possível validar a imagem.");
+            ctx.drawImage(image, 0, 0);
+            const rgba = ctx.getImageData(0, 0, width, height).data;
+            let transparent = false;
+            for (let i = 3; i < rgba.length; i += 4)
+              if ((rgba[i] ?? 255) < 255) {
+                transparent = true;
+                break;
+              }
+            const error = validateFrame(file.type, width, height, transparent);
+            if (error) throw new Error(error);
+          } finally {
+            URL.revokeObjectURL(url);
+          }
+        } else {
+          const error = validateVideo(file);
+          if (error) throw new Error(error);
+          const url = URL.createObjectURL(file);
+          try {
+            duration = await new Promise<number>((resolve, reject) => {
+              const v = document.createElement("video");
+              v.preload = "metadata";
+              v.onloadedmetadata = () => resolve(v.duration);
+              v.onerror = () => reject(new Error("Não foi possível ler este vídeo."));
+              v.src = url;
+            });
+            if (!Number.isFinite(duration)) throw new Error("Duração inválida.");
+          } finally {
+            URL.revokeObjectURL(url);
+          }
+        }
+        path = `${data.userId}/${kind}/${crypto.randomUUID()}.${frames ? "png" : file.name.split(".").pop()}`;
+        const result = await supabase.storage.from("autodark-media").upload(path, file);
+        if (result.error) throw result.error;
+        const resultDb = frames
+          ? await supabase
+              .from("frames")
+              .insert({ user_id: data.userId, name: file.name, path, width, height })
+          : await supabase
+              .from("videos")
+              .insert({
+                user_id: data.userId,
+                name: file.name,
+                path,
+                duration,
+                size_bytes: file.size,
+              });
+        if (resultDb.error) throw resultDb.error;
+        toast.success(`${file.name} importado.`);
+      } catch (err) {
+        if (path) await supabase.storage.from("autodark-media").remove([path]);
+        toast.error(err instanceof Error ? err.message : "Não foi possível importar o arquivo.");
+      }
+    }
+    setBusy(false);
+    setProgress("");
+    if (input.current) input.current.value = "";
+    await router.invalidate();
+  }
+  async function remove(ids: string[]) {
+    if (!window.confirm(`Excluir ${ids.length} arquivo(s)?`)) return;
+    for (const id of ids) {
+      const item = items.find((v) => v.id === id);
+      if (!item) continue;
+      const result = await supabase.from(kind).delete().eq("id", id);
+      if (result.error) {
+        toast.error("Não foi possível excluir. O arquivo pode estar em uso.");
+        continue;
+      }
+      await supabase.storage.from("autodark-media").remove([item.path]);
+    }
+    setSelected([]);
+    await router.invalidate();
+  }
+  const video = data.videos.find((v) => v.id === review);
+  return (
+    <WorkspaceShell data={data}>
+      <div className="page-heading">
+        <div>
+          <h1>
+            {frames ? "Molduras" : "Meus vídeos"}
+            <span className="text-primary">.</span>
+          </h1>
+          <p className="subtitle">
+            {frames
+              ? "Sua identidade visual, em cada publicação."
+              : "Seu conteúdo, organizado em um só lugar."}
+          </p>
+        </div>
+        <Button disabled={busy} onClick={() => input.current?.click()}>
+          <Upload /> {frames ? "Importar moldura" : "Importar vídeos"}
+        </Button>
+      </div>
+      <input
+        ref={input}
+        type="file"
+        hidden
+        multiple
+        accept={frames ? "image/png" : "video/mp4,video/webm,video/quicktime"}
+        onChange={(e: ChangeEvent<HTMLInputElement>) => upload(e.target.files)}
+      />
+      <div
+        className={`upload-zone ${drag ? "dragging" : ""}`}
+        role="button"
+        tabIndex={0}
+        aria-label="Selecionar arquivos"
+        onClick={() => input.current?.click()}
+        onKeyDown={(e) => {
+          if (e.key === "Enter") input.current?.click();
+        }}
+        onDragOver={(e) => {
+          e.preventDefault();
+          setDrag(true);
+        }}
+        onDragLeave={() => setDrag(false)}
+        onDrop={(e) => {
+          e.preventDefault();
+          setDrag(false);
+          upload(e.dataTransfer.files);
+        }}
+      >
+        <div className="icon-tile green">
+          <Upload size={20} />
+        </div>
+        <strong className="text-sm">{progress || "Arraste seus arquivos para cá"}</strong>
+        <span className="text-xs text-muted-foreground">
+          {frames
+            ? "PNG com transparência · 1080 × 1920 pixels"
+            : "MP4, MOV ou WebM · até 250 MB por vídeo"}
+        </span>
+        {progress && <progress className="w-48" />}
+      </div>
+      <div className="flex gap-3 mb-6 items-center">
+        <Search size={16} className="text-muted-foreground" />
+        <input
+          className="bg-transparent text-xs outline-none flex-1"
+          placeholder="Buscar pelo nome do arquivo"
+          aria-label="Buscar arquivos"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+        />
+        <span className="eyebrow">{items.length} arquivos</span>
+        {selected.length > 0 && (
+          <Button variant="destructive" size="sm" onClick={() => remove(selected)}>
+            <Trash2 /> Excluir ({selected.length})
+          </Button>
+        )}
+      </div>
+      {items.length ? (
+        <div className="library">
+          {items.map((item) => (
+            <article className="media-card" key={item.id}>
+              {frames ? (
+                <img src={item.url} alt={item.name} />
+              ) : (
+                <video src={item.url} controls preload="metadata" />
+              )}
+              <div className="media-info">
+                <div className="flex items-start gap-2">
+                  <input
+                    type="checkbox"
+                    aria-label={`Selecionar ${item.name}`}
+                    checked={selected.includes(item.id)}
+                    onChange={(e) =>
+                      setSelected(
+                        e.target.checked
+                          ? [...selected, item.id]
+                          : selected.filter((id) => id !== item.id),
+                      )
+                    }
+                  />
+                  <strong className="flex-1">{item.name}</strong>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    title="Excluir arquivo"
+                    onClick={() => remove([item.id])}
+                  >
+                    <Trash2 />
+                  </Button>
+                </div>
+                <p className="subtitle">
+                  {new Date(item.created_at).toLocaleDateString("pt-BR")}
+                  {"duration" in item ? ` · ${Math.round(item.duration)}s` : ""}
+                </p>
+                {!frames && (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="mt-3 w-full"
+                    onClick={() => setReview(item.id)}
+                  >
+                    <Scan /> Personalizar e revisar
+                  </Button>
+                )}
+              </div>
+            </article>
+          ))}
+        </div>
+      ) : (
+        <div className="panel">
+          <Empty
+            icon={frames ? Scan : Clapperboard}
+            title={frames ? "Sua primeira moldura" : "Sua biblioteca está vazia"}
+            description={
+              frames
+                ? "Adicione uma moldura transparente para manter sua identidade visual."
+                : "Importe seus vídeos para começar a preparar suas publicações."
+            }
+          />
+        </div>
+      )}
+      {video && <Review data={data} video={video} close={() => setReview(null)} />}
+    </WorkspaceShell>
+  );
 }
-function Review({data,video,close}:{data:WorkspaceData;video:WorkspaceData['videos'][number];close:()=>void}){const router=useRouter();const [frame,setFrame]=useState(video.frame_id??'');const [platform,setPlatform]=useState('instagram');const [caption,setCaption]=useState('');const [title,setTitle]=useState('');const [hashtags,setHashtags]=useState('');const [saving,setSaving]=useState(false);const selected=data.frames.find(f=>f.id===frame);async function save(){setSaving(true);const {error}=await supabase.from('videos').update({frame_id:frame||null,status:'customizing',metadata:{platform,caption,title,hashtags}}).eq('id',video.id);if(error)toast.error('Não foi possível salvar.');else{toast.success('Rascunho salvo.');await router.invalidate();}setSaving(false);}return <div className="fixed inset-0 z-50 bg-foreground/40 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Revisar vídeo"><div className="bg-card border border-border rounded-lg w-full max-w-3xl max-h-[90vh] overflow-auto p-6"><div className="section-title"><h2>Personalizar e revisar</h2><Button variant="ghost" onClick={close}>Fechar</Button></div><div className="settings-grid"><div><div className="relative bg-muted aspect-[9/16] max-h-[440px] mx-auto"><video src={video.url} controls className="w-full h-full object-contain"/>{selected&&<img src={selected.url} alt="Moldura selecionada" className="absolute inset-0 w-full h-full object-contain pointer-events-none"/>}</div><p className="subtitle">Prévia visual — arquivo final ainda não processado.</p></div><div><label className="field">Moldura<select value={frame} onChange={e=>setFrame(e.target.value)}><option value="">Sem moldura</option>{data.frames.map(f=><option key={f.id} value={f.id}>{f.name}</option>)}</select></label><label className="field">Plataforma<select value={platform} onChange={e=>setPlatform(e.target.value)}><option value="instagram">Instagram Reels</option><option value="tiktok">TikTok</option><option value="youtube">YouTube Shorts</option></select></label>{platform==='youtube'&&<label className="field">Título<input value={title} onChange={e=>setTitle(e.target.value)} maxLength={100}/></label>}<label className="field">{platform==='instagram'?'Legenda':'Descrição'}<textarea rows={3} value={caption} onChange={e=>setCaption(e.target.value)}/></label><label className="field">Hashtags<input value={hashtags} onChange={e=>setHashtags(e.target.value)}/></label><Button disabled={saving} onClick={save} className="w-full"><Check/> Salvar rascunho</Button><p className="subtitle">A aprovação será liberada após configurar o processamento real do vídeo e a conta de destino.</p></div></div></div></div>;}
+function Review({
+  data,
+  video,
+  close,
+}: {
+  data: WorkspaceData;
+  video: WorkspaceData["videos"][number];
+  close: () => void;
+}) {
+  const router = useRouter();
+  const [frame, setFrame] = useState(video.frame_id ?? "");
+  const [platform, setPlatform] = useState("instagram");
+  const [caption, setCaption] = useState(() => readCaption(video.metadata, "instagram").caption);
+  const [title, setTitle] = useState(() => readCaption(video.metadata, "instagram").title);
+  const [hashtags, setHashtags] = useState(() => readCaption(video.metadata, "instagram").hashtags);
+  const [saving, setSaving] = useState(false);
+  const selected = data.frames.find((f) => f.id === frame);
+  async function save() {
+    setSaving(true);
+    const { error } = await supabase
+      .from("videos")
+      .update({
+        frame_id: frame || null,
+        status: "customizing",
+        metadata: saveCaption(video.metadata, platform, { caption, title, hashtags }),
+      })
+      .eq("id", video.id);
+    if (error) toast.error("Não foi possível salvar.");
+    else {
+      toast.success("Rascunho salvo.");
+      await router.invalidate();
+    }
+    setSaving(false);
+  }
+  return (
+    <div
+      className="fixed inset-0 z-50 bg-foreground/40 flex items-center justify-center p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Revisar vídeo"
+    >
+      <div className="bg-card border border-border rounded-lg w-full max-w-3xl max-h-[90vh] overflow-auto p-6">
+        <div className="section-title">
+          <h2>Personalizar e revisar</h2>
+          <Button variant="ghost" onClick={close}>
+            Fechar
+          </Button>
+        </div>
+        <div className="settings-grid">
+          <div>
+            <div className="relative bg-muted aspect-[9/16] max-h-[440px] mx-auto">
+              <video src={video.url} controls className="w-full h-full object-contain" />
+              {selected && (
+                <img
+                  src={selected.url}
+                  alt="Moldura selecionada"
+                  className="absolute inset-0 w-full h-full object-contain pointer-events-none"
+                />
+              )}
+            </div>
+            <p className="subtitle">Prévia visual — arquivo final ainda não processado.</p>
+          </div>
+          <div>
+            <label className="field">
+              Moldura
+              <select aria-label="Moldura" value={frame} onChange={(e) => setFrame(e.target.value)}>
+                <option value="">Sem moldura</option>
+                {data.frames.map((f) => (
+                  <option key={f.id} value={f.id}>
+                    {f.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="field">
+              Plataforma
+              <select
+                aria-label="Plataforma"
+                value={platform}
+                onChange={(e) => {
+                  const draft = readCaption(video.metadata, e.target.value);
+                  setPlatform(e.target.value);
+                  setCaption(draft.caption);
+                  setTitle(draft.title);
+                  setHashtags(draft.hashtags);
+                }}
+              >
+                <option value="instagram">Instagram Reels</option>
+                <option value="tiktok">TikTok</option>
+                <option value="youtube">YouTube Shorts</option>
+              </select>
+            </label>
+            {platform === "youtube" && (
+              <label className="field">
+                Título
+                <input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={100} />
+              </label>
+            )}
+            <label className="field">
+              {platform === "instagram" ? "Legenda" : "Descrição"}
+              <textarea
+                aria-label={platform === "instagram" ? "Legenda" : "Descrição"}
+                rows={3}
+                value={caption}
+                onChange={(e) => setCaption(e.target.value)}
+              />
+            </label>
+            <label className="field">
+              Hashtags
+              <input value={hashtags} onChange={(e) => setHashtags(e.target.value)} />
+            </label>
+            <Button disabled={saving} onClick={save} className="w-full">
+              <Check /> Salvar rascunho
+            </Button>
+            <p className="subtitle">
+              A aprovação será liberada após configurar o processamento real do vídeo e a conta de
+              destino.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
