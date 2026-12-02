@@ -1,0 +1,12 @@
+CREATE TABLE public.social_accounts (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), user_id uuid NOT NULL, platform text NOT NULL CHECK (platform IN ('instagram','tiktok','youtube')), provider_account_id text NOT NULL, username text, status text NOT NULL DEFAULT 'connected' CHECK (status IN ('connected','revoked','error')), connected_at timestamptz NOT NULL DEFAULT now(), UNIQUE(user_id, platform, provider_account_id));
+GRANT SELECT, DELETE ON public.social_accounts TO authenticated; GRANT ALL ON public.social_accounts TO service_role;
+ALTER TABLE public.social_accounts ENABLE ROW LEVEL SECURITY;
+CREATE POLICY own_accounts_read ON public.social_accounts FOR SELECT TO authenticated USING (user_id = auth.uid());
+CREATE POLICY own_accounts_delete ON public.social_accounts FOR DELETE TO authenticated USING (user_id = auth.uid());
+CREATE INDEX social_accounts_owner ON public.social_accounts(user_id);
+CREATE TABLE public.social_tokens (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), user_id uuid NOT NULL, platform text NOT NULL, client_business_id text, token_ciphertext text NOT NULL, expires_at timestamptz, updated_at timestamptz NOT NULL DEFAULT now(), UNIQUE(user_id, platform));
+GRANT ALL ON public.social_tokens TO service_role;
+ALTER TABLE public.social_tokens ENABLE ROW LEVEL SECURITY;
+CREATE TABLE public.oauth_states (state_hash text PRIMARY KEY, user_id uuid NOT NULL, platform text NOT NULL, expires_at timestamptz NOT NULL, created_at timestamptz NOT NULL DEFAULT now());
+GRANT ALL ON public.oauth_states TO service_role;
+ALTER TABLE public.oauth_states ENABLE ROW LEVEL SECURITY;

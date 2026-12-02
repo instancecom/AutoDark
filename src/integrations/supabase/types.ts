@@ -45,6 +45,31 @@ export type Database = {
         }
         Relationships: []
       }
+      oauth_states: {
+        Row: {
+          created_at: string
+          expires_at: string
+          platform: string
+          state_hash: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          expires_at: string
+          platform: string
+          state_hash: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          expires_at?: string
+          platform?: string
+          state_hash?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           created_at: string
@@ -120,6 +145,68 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      social_accounts: {
+        Row: {
+          connected_at: string
+          id: string
+          platform: string
+          provider_account_id: string
+          status: string
+          user_id: string
+          username: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          connected_at?: string
+          id?: string
+          platform: string
+          provider_account_id: string
+          status?: string
+          user_id: string
+          username?: string | null
+        }
+        Update: {
+          connected_at?: string
+          id?: string
+          platform?: string
+          provider_account_id?: string
+          status?: string
+          user_id?: string
+          username?: string | null
+        }
+        Relationships: []
+      }
+      social_tokens: {
+        Row: {
+          client_business_id: string | null
+          expires_at: string | null
+          id: string
+          platform: string
+          token_ciphertext: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          client_business_id?: string | null
+          expires_at?: string | null
+          id?: string
+          platform: string
+          token_ciphertext: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          client_business_id?: string | null
+          expires_at?: string | null
+          id?: string
+          platform?: string
+          token_ciphertext?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
       }
       videos: {
         Row: {
