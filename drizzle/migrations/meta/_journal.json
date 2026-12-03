@@ -15,6 +15,20 @@
       "when": 1796208789853,
       "tag": "0001_instagram_oauth",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796292607101,
+      "tag": "0002_store_instagram_connection",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796292726912,
+      "tag": "0003_instagram_optional_expiration",
+      "breakpoints": true
     }
   ]
 }

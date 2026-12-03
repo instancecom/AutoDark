@@ -5,7 +5,7 @@ export default defineConfig({
   // Usa Vercel na implantação da Vercel.
   // Mantém o destino padrão do Lovable nos demais ambientes.
   nitro: {
-    preset: process.env.VERCEL ? "vercel" : undefined,
+    ...(process.env["VERCEL"] ? { preset: "vercel" } : {}),
   },
 
   tanstackStart: {

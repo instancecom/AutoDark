@@ -19,6 +19,8 @@ import { Route as AuthenticatedPublicationsRouteImport } from './routes/_authent
 import { Route as AuthenticatedScheduleRouteImport } from './routes/_authenticated/schedule'
 import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
 import { Route as AuthenticatedVideosRouteImport } from './routes/_authenticated/videos'
+import { Route as ApiPublicInstagramCallbackRouteImport } from './routes/api/public/instagram/callback'
+import { Route as ApiPublicInstagramStartRouteImport } from './routes/api/public/instagram/start'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -70,6 +72,17 @@ const AuthenticatedVideosRoute = AuthenticatedVideosRouteImport.update({
   path: '/videos',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const ApiPublicInstagramCallbackRoute =
+  ApiPublicInstagramCallbackRouteImport.update({
+    id: '/api/public/instagram/callback',
+    path: '/api/public/instagram/callback',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicInstagramStartRoute = ApiPublicInstagramStartRouteImport.update({
+  id: '/api/public/instagram/start',
+  path: '/api/public/instagram/start',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -81,6 +94,8 @@ export interface FileRoutesByFullPath {
   '/schedule': typeof AuthenticatedScheduleRoute
   '/settings': typeof AuthenticatedSettingsRoute
   '/videos': typeof AuthenticatedVideosRoute
+  '/api/public/instagram/callback': typeof ApiPublicInstagramCallbackRoute
+  '/api/public/instagram/start': typeof ApiPublicInstagramStartRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -92,6 +107,8 @@ export interface FileRoutesByTo {
   '/schedule': typeof AuthenticatedScheduleRoute
   '/settings': typeof AuthenticatedSettingsRoute
   '/videos': typeof AuthenticatedVideosRoute
+  '/api/public/instagram/callback': typeof ApiPublicInstagramCallbackRoute
+  '/api/public/instagram/start': typeof ApiPublicInstagramStartRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -105,6 +122,8 @@ export interface FileRoutesById {
   '/_authenticated/schedule': typeof AuthenticatedScheduleRoute
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
   '/_authenticated/videos': typeof AuthenticatedVideosRoute
+  '/api/public/instagram/callback': typeof ApiPublicInstagramCallbackRoute
+  '/api/public/instagram/start': typeof ApiPublicInstagramStartRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -118,6 +137,8 @@ export interface FileRouteTypes {
     | '/schedule'
     | '/settings'
     | '/videos'
+    | '/api/public/instagram/callback'
+    | '/api/public/instagram/start'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -129,6 +150,8 @@ export interface FileRouteTypes {
     | '/schedule'
     | '/settings'
     | '/videos'
+    | '/api/public/instagram/callback'
+    | '/api/public/instagram/start'
   id:
     | '__root__'
     | '/'
@@ -141,6 +164,8 @@ export interface FileRouteTypes {
     | '/_authenticated/schedule'
     | '/_authenticated/settings'
     | '/_authenticated/videos'
+    | '/api/public/instagram/callback'
+    | '/api/public/instagram/start'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -148,6 +173,8 @@ export interface RootRouteChildren {
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
+  ApiPublicInstagramCallbackRoute: typeof ApiPublicInstagramCallbackRoute
+  ApiPublicInstagramStartRoute: typeof ApiPublicInstagramStartRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -222,6 +249,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedVideosRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/api/public/instagram/callback': {
+      id: '/api/public/instagram/callback'
+      path: '/api/public/instagram/callback'
+      fullPath: '/api/public/instagram/callback'
+      preLoaderRoute: typeof ApiPublicInstagramCallbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/instagram/start': {
+      id: '/api/public/instagram/start'
+      path: '/api/public/instagram/start'
+      fullPath: '/api/public/instagram/start'
+      preLoaderRoute: typeof ApiPublicInstagramStartRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -251,6 +292,8 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
   ResetPasswordRoute: ResetPasswordRoute,
+  ApiPublicInstagramCallbackRoute: ApiPublicInstagramCallbackRoute,
+  ApiPublicInstagramStartRoute: ApiPublicInstagramStartRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -171,7 +171,7 @@ export function Empty({
     </div>
   );
 }
-export function Accounts() {
+export function Accounts({ accounts = [] }: { accounts?: WorkspaceData["accounts"] }) {
   return (
     <div className="panel">
       {[
@@ -185,14 +185,15 @@ export function Accounts() {
           </div>
           <div className="detail">
             <strong>{p.name}</strong>
-            <p>{p.sub}</p>
+            <p className="break-all">{p.name === "Instagram" && accounts.some((a) => a.platform === "instagram" && a.status === "connected")
+              ? accounts.filter((a) => a.platform === "instagram" && a.status === "connected").map((a) => `@${a.username ?? a.provider_account_id}`).join(", ")
+              : p.sub}</p>
           </div>
-          <span className="status-pill">Não conectada</span>
+          <span className="status-pill">{p.name === "Instagram" && accounts.some((a) => a.platform === "instagram" && a.status === "connected") ? "Conectada" : "Não conectada"}</span>
         </div>
       ))}
       <div className="setup-note">
-        Conexões disponíveis após configurar os aplicativos oficiais e suas permissões de
-        publicação.
+        Publicação automática ainda indisponível.
       </div>
     </div>
   );
@@ -354,7 +355,7 @@ export function Dashboard({ data }: { data?: WorkspaceData }) {
               </Link>
             </Button>
           </div>
-          <Accounts />
+          <Accounts accounts={data?.accounts ?? []} />
           <div className="section-title mt-7">
             <h2>Da ideia à publicação</h2>
             <span className="eyebrow">Seu fluxo</span>

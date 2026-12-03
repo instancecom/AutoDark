@@ -286,7 +286,16 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      store_instagram_connection: {
+        Args: {
+          p_accounts?: Json
+          p_business_id: string
+          p_ciphertext: string
+          p_expires_at?: string
+          p_user_id: string
+        }
+        Returns: undefined
+      }
     }
     Enums: {
       [_ in never]: never

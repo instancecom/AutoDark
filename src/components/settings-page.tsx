@@ -1,14 +1,37 @@
 import { useState, type FormEvent } from "react";
 import { useRouter } from "@tanstack/react-router";
-import { Save, LockKeyhole } from "lucide-react";
+import { Save, LockKeyhole, Instagram } from "lucide-react";
+import { useServerFn } from "@tanstack/react-start";
+import { beginInstagram } from "@/lib/instagram.functions";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import type { WorkspaceData } from "@/lib/workspace";
 import { WorkspaceShell, Accounts } from "./workspace-shell";
-export function SettingsPage({ data }: { data: WorkspaceData }) {
+export function SettingsPage({ data, instagramResult = "" }: { data: WorkspaceData; instagramResult?: string }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
+  const [connecting, setConnecting] = useState(false);
+  const begin = useServerFn(beginInstagram);
+  const connected = data.accounts.some((a) => a.platform === "instagram" && a.status === "connected");
+  const messages: Record<string, string> = {
+    connected: connected ? "Sua conta profissional está conectada." : "Atualize as contas para conferir a conexão.",
+    cancelled: "A autorização foi cancelada. Você pode tentar novamente.",
+    invalid_state: "A conexão expirou ou não pôde ser validada. Inicie novamente.",
+    no_accounts: "Nenhuma conta profissional foi autorizada. Conecte novamente e selecione uma conta.",
+    setup_required: "A conexão aguarda a configuração do aplicativo Meta.",
+    failed: "Não foi possível concluir a conexão com o Instagram. Tente novamente.",
+  };
+  async function connectInstagram() {
+    setConnecting(true);
+    try {
+      const result = await begin();
+      if (result.url) window.location.assign(result.url);
+      else toast.error(result.error ?? "Não foi possível iniciar a conexão.");
+    } catch {
+      toast.error("Não foi possível iniciar a conexão. Tente novamente.");
+    } finally { setConnecting(false); }
+  }
   async function save(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setBusy(true);
@@ -120,10 +143,14 @@ export function SettingsPage({ data }: { data: WorkspaceData }) {
         </div>
         <div>
           <h2 className="text-sm font-bold mb-6">Contas sociais</h2>
-          <Accounts />
+          <Accounts accounts={data.accounts} />
+          <Button className="mt-5" disabled={connecting} onClick={connectInstagram}>
+            <Instagram /> {connecting ? "Conectando…" : connected ? "Reconectar Instagram" : "Conectar Instagram"}
+          </Button>
+          {messages[instagramResult] && <p className="subtitle mt-4" role="status">{messages[instagramResult]}</p>}
           <p className="subtitle mt-5">
-            Nenhuma conta conectada. A configuração dos aplicativos oficiais é necessária antes da
-            autorização e publicação.
+            Autorize o acesso à sua conta profissional e a permissão de conteúdo na Meta.
+            A conexão não ativa publicações automáticas.
           </p>
         </div>
       </div>
