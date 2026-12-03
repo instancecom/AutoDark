@@ -1,6 +1,6 @@
 # AutoDark
-- [ ] Conexão OAuth oficial do Instagram e armazenamento seguro por usuário.
-- [ ] Teste real da autorização Meta — depende das credenciais do aplicativo e da configuração de login.
+- [x] Conexão OAuth oficial do Instagram e armazenamento seguro por usuário.
+- [ ] Teste real da autorização Meta — depende do cadastro do callback e da autorização de uma conta profissional na Meta.
 - [x] Autenticação, perfil e isolamento de dados.
 - [x] Painel, biblioteca e upload privado de vídeos e molduras.
 - [x] Programação semanal persistente e revisão em rascunho.
