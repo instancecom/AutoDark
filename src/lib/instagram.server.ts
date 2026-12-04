@@ -78,10 +78,16 @@ export async function callbackInstagram(request: Request) {
     // Official Unified Login exchange: credentials are sent only server-to-server.
     const exchangeUrl = new URL(`${GRAPH_BASE}/oauth/access_token`);
     exchangeUrl.search = new URLSearchParams({
-      client_id: config.appId, client_secret: config.appSecret, code: parsed.data.code,
+      client_id: config.appId, client_secret: config.appSecret,
+      redirect_uri: config.redirectUri, code: parsed.data.code,
     }).toString();
     const response = await fetch(exchangeUrl, { signal: AbortSignal.timeout(15000) });
-    if (!response.ok) return result("failed");
+    if (!response.ok) {
+      // Log only the provider's error code, never URLs, bodies or tokens.
+      const code = await response.json().then((b: { error?: { code?: unknown } }) => b.error?.code, () => undefined);
+      console.error("instagram_callback_failed", { step: "token_exchange", status: response.status, code });
+      return result("failed");
+    }
     const token = z.object({ access_token: z.string().min(1), expires_in: z.number().positive().optional() }).parse(await response.json());
     const business = z.object({ client_business_id: z.string().regex(/^\d+$/) }).parse(
       await graph("me", token.access_token, { fields: "client_business_id" }),
@@ -110,10 +116,14 @@ export async function callbackInstagram(request: Request) {
       ...(token.expires_in ? { p_expires_at: new Date(Date.now() + token.expires_in * 1000).toISOString() } : {}),
       p_accounts: accounts,
     });
-    if (error) return result("failed");
+    if (error) {
+      console.error("instagram_callback_failed", { step: "store_connection", code: error.code });
+      return result("failed");
+    }
     return result("connected");
-  } catch {
-    // Provider responses may contain credentials. Never log errors, request URLs or bodies.
+  } catch (error) {
+    // Provider responses may contain credentials. Log only the error kind, never URLs or bodies.
+    console.error("instagram_callback_failed", { step: "account_lookup", kind: error instanceof z.ZodError ? "unexpected_response" : "request_failed" });
     return result("failed");
   }
 }

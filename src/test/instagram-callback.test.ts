@@ -68,6 +68,8 @@ describe("Instagram callback", () => {
     vi.stubGlobal("fetch", fetchMock);
     const response = await callbackInstagram(callback("code=test-code"));
     expect(response.headers.get("location")).toBe("/settings?instagram=connected");
+    const exchange = new URL(String(fetchMock.mock.calls[0]?.[0]));
+    expect(exchange.searchParams.get("redirect_uri")).toBe("https://app.example/api/public/instagram/callback");
     expect(response.headers.get("cache-control")).toBe("no-store");
     expect(mocks.rpc).toHaveBeenCalledWith("store_instagram_connection", expect.objectContaining({
       p_user_id: "owner-a", p_business_id: "999", p_accounts: [{ id: "789", username: "test_account" }],
