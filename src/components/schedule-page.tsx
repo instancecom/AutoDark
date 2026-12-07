@@ -102,8 +102,8 @@ export function SchedulePage({ data }: { data: WorkspaceData }) {
         );
       })}
       <p className="subtitle mt-6">
-        Seus horários ficam salvos. A distribuição e a execução automática aguardam o processamento
-        e as conexões oficiais.
+        Em cada horário, o vídeo mais antigo ainda não publicado vai para o Instagram conectado. A
+        moldura ainda não é aplicada ao vídeo.
       </p>
       {day !== null && (
         <div

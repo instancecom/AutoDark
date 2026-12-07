@@ -150,7 +150,7 @@ export function SettingsPage({ data, instagramResult = "" }: { data: WorkspaceDa
           {messages[instagramResult] && <p className="subtitle mt-4" role="status">{messages[instagramResult]}</p>}
           <p className="subtitle mt-5">
             Autorize o acesso à sua conta profissional e a permissão de conteúdo na Meta.
-            A conexão não ativa publicações automáticas.
+            Os vídeos são publicados nos horários do Agendamento.
           </p>
         </div>
       </div>

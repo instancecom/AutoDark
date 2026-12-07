@@ -21,6 +21,7 @@ import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticat
 import { Route as AuthenticatedVideosRouteImport } from './routes/_authenticated/videos'
 import { Route as ApiPublicInstagramCallbackRouteImport } from './routes/api/public/instagram/callback'
 import { Route as ApiPublicInstagramStartRouteImport } from './routes/api/public/instagram/start'
+import { Route as ApiPublicJobsPublishRouteImport } from './routes/api/public/jobs/publish'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -83,6 +84,11 @@ const ApiPublicInstagramStartRoute = ApiPublicInstagramStartRouteImport.update({
   path: '/api/public/instagram/start',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicJobsPublishRoute = ApiPublicJobsPublishRouteImport.update({
+  id: '/api/public/jobs/publish',
+  path: '/api/public/jobs/publish',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -96,6 +102,7 @@ export interface FileRoutesByFullPath {
   '/videos': typeof AuthenticatedVideosRoute
   '/api/public/instagram/callback': typeof ApiPublicInstagramCallbackRoute
   '/api/public/instagram/start': typeof ApiPublicInstagramStartRoute
+  '/api/public/jobs/publish': typeof ApiPublicJobsPublishRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -109,6 +116,7 @@ export interface FileRoutesByTo {
   '/videos': typeof AuthenticatedVideosRoute
   '/api/public/instagram/callback': typeof ApiPublicInstagramCallbackRoute
   '/api/public/instagram/start': typeof ApiPublicInstagramStartRoute
+  '/api/public/jobs/publish': typeof ApiPublicJobsPublishRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -124,6 +132,7 @@ export interface FileRoutesById {
   '/_authenticated/videos': typeof AuthenticatedVideosRoute
   '/api/public/instagram/callback': typeof ApiPublicInstagramCallbackRoute
   '/api/public/instagram/start': typeof ApiPublicInstagramStartRoute
+  '/api/public/jobs/publish': typeof ApiPublicJobsPublishRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -139,6 +148,7 @@ export interface FileRouteTypes {
     | '/videos'
     | '/api/public/instagram/callback'
     | '/api/public/instagram/start'
+    | '/api/public/jobs/publish'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -152,6 +162,7 @@ export interface FileRouteTypes {
     | '/videos'
     | '/api/public/instagram/callback'
     | '/api/public/instagram/start'
+    | '/api/public/jobs/publish'
   id:
     | '__root__'
     | '/'
@@ -166,6 +177,7 @@ export interface FileRouteTypes {
     | '/_authenticated/videos'
     | '/api/public/instagram/callback'
     | '/api/public/instagram/start'
+    | '/api/public/jobs/publish'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -175,6 +187,7 @@ export interface RootRouteChildren {
   ResetPasswordRoute: typeof ResetPasswordRoute
   ApiPublicInstagramCallbackRoute: typeof ApiPublicInstagramCallbackRoute
   ApiPublicInstagramStartRoute: typeof ApiPublicInstagramStartRoute
+  ApiPublicJobsPublishRoute: typeof ApiPublicJobsPublishRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -263,6 +276,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicInstagramStartRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/jobs/publish': {
+      id: '/api/public/jobs/publish'
+      path: '/api/public/jobs/publish'
+      fullPath: '/api/public/jobs/publish'
+      preLoaderRoute: typeof ApiPublicJobsPublishRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -294,6 +314,7 @@ const rootRouteChildren: RootRouteChildren = {
   ResetPasswordRoute: ResetPasswordRoute,
   ApiPublicInstagramCallbackRoute: ApiPublicInstagramCallbackRoute,
   ApiPublicInstagramStartRoute: ApiPublicInstagramStartRoute,
+  ApiPublicJobsPublishRoute: ApiPublicJobsPublishRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
