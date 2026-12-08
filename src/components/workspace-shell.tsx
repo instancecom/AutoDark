@@ -1,401 +1,71 @@
-import { useState, type ReactNode } from "react";
-import { Link, useLocation, useNavigate, useRouter } from "@tanstack/react-router";
-import { useQueryClient } from "@tanstack/react-query";
-import {
-  LayoutDashboard,
-  Clapperboard,
-  Scan,
-  CalendarDays,
-  Send,
-  Settings,
-  Zap,
-  Menu,
-  LogOut,
-  ChevronDown,
-  ArrowUpRight,
-  Instagram,
-  Youtube,
-  Music2,
-  Check,
-  Clock,
-  Upload,
-  Plus,
-  ArrowRight,
-  Film,
-} from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { supabase } from "@/integrations/supabase/client";
-import type { WorkspaceData } from "@/lib/workspace";
+import { useState, type ReactNode } from 'react';
+import { Link, useLocation, useNavigate, useRouter } from '@tanstack/react-router';
+import { useQueryClient } from '@tanstack/react-query';
+import { LayoutDashboard, Clapperboard, Scan, CalendarDays, Send, Settings, Zap, Menu, LogOut, ArrowUpRight, Instagram, Youtube, Music2, Clock, Plus, ArrowRight, Film, X, ChevronLeft, ChevronRight } from 'lucide-react';
+import { useRef } from 'react';
+import { Button } from '@/components/ui/button';
+import { supabase } from '@/integrations/supabase/client';
+import type { WorkspaceData } from '@/lib/workspace';
+import { needsRendering, projectQueue, queuedVideos, videoStatus } from '@/lib/queue';
 const navigation = [
-  { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
-  { to: "/videos", label: "Meus vídeos", icon: Clapperboard },
-  { to: "/frames", label: "Molduras", icon: Scan },
-  { to: "/schedule", label: "Agendamento", icon: CalendarDays },
-  { to: "/publications", label: "Publicações", icon: Send },
-  { to: "/settings", label: "Configurações", icon: Settings },
+  { to: '/dashboard', label: 'Início', icon: LayoutDashboard },
+  { to: '/videos', label: 'Vídeos', icon: Clapperboard },
+  { to: '/frames', label: 'Modelos', icon: Scan },
+  { to: '/schedule', label: 'Agendamento', icon: CalendarDays },
+  { to: '/publications', label: 'Publicações', icon: Send },
+  { to: '/settings', label: 'Configurações', icon: Settings },
 ] as const;
-export function Brand() {
-  return (
-    <div className="brand">
-      <span className="brand-mark">
-        <Zap size={22} fill="currentColor" />
-      </span>
-      AutoDark<span className="text-primary">.</span>
-    </div>
-  );
-}
+export function Brand() { return <div className="brand"><span className="brand-mark"><Zap size={21} fill="currentColor" /></span>AutoDark<span className="text-primary">.</span></div>; }
 export function WorkspaceShell({ children, data }: { children: ReactNode; data?: WorkspaceData }) {
-  const [open, setOpen] = useState(false);
+  const [open,setOpen] = useState(false);
   const path = useLocation().pathname;
-  const navigate = useNavigate();
-  const qc = useQueryClient();
-  const router = useRouter();
-  async function logout() {
-    await qc.cancelQueries();
-    qc.clear();
-    await supabase.auth.signOut();
-    await navigate({ to: "/auth", replace: true });
-  }
-  const name = data?.profile?.name || "Seu espaço";
-  return (
-    <div className="workspace">
-      <aside className={`sidebar ${open ? "open" : ""}`}>
-        <Brand />
-        <div className="sidebar-label">Workspace</div>
-        <nav>
-          {navigation.map((item) => (
-            <Link
-              key={item.to}
-              to={data ? item.to : "/auth"}
-              className={`nav-item ${path === item.to || (path === "/" && item.to === "/dashboard") ? "active" : ""}`}
-              onClick={() => setOpen(false)}
-            >
-              <item.icon size={18} />
-              {item.label}
-            </Link>
-          ))}
-        </nav>
-        <div className="sidebar-label">Sua plataforma</div>
-        <div className="px-3 text-xs leading-6 text-sidebar-muted">
-          Instagram Reels
-          <br />
-          TikTok · YouTube Shorts
-        </div>
-        <div className="sidebar-footer">
-          <div className="flex items-center gap-3">
-            <div className="avatar">{data ? name.slice(0, 2).toUpperCase() : "AD"}</div>
-            <div className="flex-1">
-              <div className="text-xs font-semibold">{name}</div>
-              <div className="mt-1 text-[10px] text-sidebar-muted">
-                {data ? "Conta pessoal" : "Sua próxima publicação começa aqui"}
-              </div>
-            </div>
-            {data ? (
-              <Button variant="ghost" size="icon" title="Sair da conta" onClick={logout}>
-                <LogOut />
-              </Button>
-            ) : null}
-          </div>
-        </div>
-      </aside>
-      <div className="main-area">
-        <header className="topbar">
-          <div className="flex items-center gap-3">
-            <Button
-              variant="ghost"
-              size="icon"
-              className="mobile-menu"
-              aria-label="Abrir menu"
-              onClick={() => setOpen(!open)}
-            >
-              <Menu />
-            </Button>
-            <span className="text-xs text-muted-foreground">
-              Workspace <span className="mx-3 text-border">/</span>{" "}
-              <span className="font-medium text-foreground">
-                {navigation.find((n) => n.to === path)?.label || "Dashboard"}
-              </span>
-            </span>
-          </div>
-          <div className="flex items-center gap-4">
-            <span className="desktop-only text-xs text-muted-foreground">
-              {new Intl.DateTimeFormat("pt-BR", { day: "numeric", month: "long" }).format(
-                new Date(),
-              )}
-            </span>
-            {data ? (
-              <Button
-                variant="ghost"
-                size="icon"
-                title="Atualizar dados"
-                onClick={() => router.invalidate()}
-              >
-                <Clock />
-              </Button>
-            ) : (
-              <Button variant="outline" size="sm" asChild>
-                <Link to="/auth">
-                  Entrar <ArrowUpRight />
-                </Link>
-              </Button>
-            )}
-            <div className="avatar desktop-only">
-              {data ? name.slice(0, 2).toUpperCase() : "AD"}
-            </div>
-          </div>
-        </header>
-        <main className="content">{children}</main>
+  const navigate = useNavigate(); const qc = useQueryClient(); const router = useRouter();
+  async function logout() { await qc.cancelQueries(); qc.clear(); await supabase.auth.signOut(); await navigate({ to: '/auth', replace: true }); }
+  const name = data?.profile?.name || 'Meu espaço';
+  return <div className="workspace">
+    <header className="stream-header">
+      <Link to={data ? '/dashboard' : '/'} aria-label="AutoDark início"><Brand /></Link>
+      <nav className="stream-nav" aria-label="Navegação principal">{navigation.map(item => <Link key={item.to} to={data ? item.to : '/auth'} search={{ instagram: '' }} className={`stream-link ${path === item.to || (path === '/' && item.to === '/dashboard') ? 'active' : ''}`}>{item.label}</Link>)}</nav>
+      <div className="flex items-center gap-2">
+        {data ? <><Button variant="ghost" size="icon" title="Atualizar dados" aria-label="Atualizar dados" onClick={() => router.invalidate()}><Clock /></Button><Button variant="ghost" size="icon" title="Sair da conta" aria-label="Sair da conta" onClick={logout}><LogOut /></Button><span className="avatar" title={name}>{name.slice(0,2).toUpperCase()}</span></> : <Button size="sm" asChild><Link to="/auth">Entrar <ArrowUpRight /></Link></Button>}
+        <Button className="mobile-menu" variant="ghost" size="icon" aria-label={open ? 'Fechar menu' : 'Abrir menu'} onClick={() => setOpen(!open)}>{open ? <X/> : <Menu/>}</Button>
       </div>
-    </div>
-  );
+    </header>
+    {open && <nav className="mobile-navigation" aria-label="Menu mobile">{navigation.map(item => <Link key={item.to} to={data ? item.to : '/auth'} search={{ instagram: '' }} onClick={() => setOpen(false)} className={`nav-item ${path === item.to ? 'active' : ''}`}><item.icon size={18}/>{item.label}</Link>)}</nav>}
+    <main className="content">{children}</main>
+    <footer className="stream-footer"><span>AutoDark</span><span>Seu conteúdo. Seu ritmo.</span></footer>
+  </div>;
 }
-export function Empty({
-  icon: Icon = Film,
-  title,
-  description,
-  children,
-}: {
-  icon?: typeof Film;
-  title: string;
-  description: string;
-  children?: ReactNode;
-}) {
-  return (
-    <div className="empty">
-      <div className="empty-icon">
-        <Icon size={27} strokeWidth={1.4} />
-      </div>
-      <h3>{title}</h3>
-      <p>{description}</p>
-      {children}
-    </div>
-  );
+export function Empty({ icon: Icon = Film, title, description, children }: { icon?: typeof Film; title: string; description: string; children?: ReactNode }) {
+  return <div className="empty"><div className="empty-icon"><Icon size={26} strokeWidth={1.4}/></div><h3>{title}</h3><p>{description}</p>{children}</div>;
 }
-export function Accounts({ accounts = [] }: { accounts?: WorkspaceData["accounts"] }) {
-  return (
-    <div className="panel">
-      {[
-        { name: "Instagram", sub: "Reels", icon: Instagram },
-        { name: "TikTok", sub: "Vídeos curtos", icon: Music2 },
-        { name: "YouTube", sub: "Shorts", icon: Youtube },
-      ].map((p) => (
-        <div className="account-row" key={p.name}>
-          <div className="platform">
-            <p.icon size={19} />
-          </div>
-          <div className="detail">
-            <strong>{p.name}</strong>
-            <p className="break-all">{p.name === "Instagram" && accounts.some((a) => a.platform === "instagram" && a.status === "connected")
-              ? accounts.filter((a) => a.platform === "instagram" && a.status === "connected").map((a) => `@${a.username ?? a.provider_account_id}`).join(", ")
-              : p.sub}</p>
-          </div>
-          <span className="status-pill">{p.name === "Instagram" && accounts.some((a) => a.platform === "instagram" && a.status === "connected") ? "Conectada" : "Não conectada"}</span>
-        </div>
-      ))}
-      <div className="setup-note">
-        Publicação automática ainda indisponível.
-      </div>
-    </div>
-  );
+export function Accounts({ accounts = [] }: { accounts?: WorkspaceData['accounts'] }) {
+  return <div className="account-list">{[{ name: 'Instagram', key: 'instagram', sub: 'Reels', icon: Instagram }, { name: 'TikTok', key: 'tiktok', sub: 'Em breve', icon: Music2 }, { name: 'YouTube', key: 'youtube', sub: 'Em breve', icon: Youtube }].map(p => {
+    const connected = accounts.filter(a => a.platform === p.key && a.status === 'connected');
+    return <div className="account-row" key={p.key}><div className="platform"><p.icon size={19}/></div><div className="detail"><strong>{p.name}</strong><p className="break-all">{connected.length ? connected.map(a => `@${a.username ?? a.provider_account_id}`).join(', ') : p.sub}</p></div><span className={`status-pill ${connected.length ? 'connected' : ''}`}>{connected.length ? 'Conectada' : p.key === 'instagram' ? 'Não conectada' : 'Em breve'}</span></div>;
+  })}</div>;
+}
+export function PosterRail({ title, children, link, empty }: { title: string; children: ReactNode; link: '/videos' | '/frames' | '/publications'; empty?: boolean }) {
+  const rail = useRef<HTMLDivElement>(null);
+  return <section className="rail-section"><div className="section-title"><h2>{title}</h2><div className="flex items-center gap-1"><Button variant="ghost" size="sm" asChild><Link to={link}>Ver todos <ArrowRight/></Link></Button>{!empty && <><Button variant="ghost" size="icon" aria-label={`Anterior ${title}`} onClick={() => rail.current?.scrollBy({ left: -500, behavior: 'smooth' })}><ChevronLeft/></Button><Button variant="ghost" size="icon" aria-label={`Próximo ${title}`} onClick={() => rail.current?.scrollBy({ left: 500, behavior: 'smooth' })}><ChevronRight/></Button></>}</div></div><div className={empty ? '' : 'poster-rail'} ref={rail}>{children}</div></section>;
+}
+export function FlowSteps({ current }: { current: number }) {
+  return <nav className="flow-steps" aria-label="Fluxo de publicação">{[{ to:'/frames', name:'Modelo visual' }, { to:'/videos', name:'Vídeos e fila' }, { to:'/schedule', name:'Agendamento' }].map((s,i) => <Link to={s.to} key={s.to} className={current === i ? 'current' : ''}><span>0{i+1}</span>{s.name}{i<2 && <ArrowRight size={14}/>}</Link>)}</nav>;
 }
 export function Dashboard({ data }: { data?: WorkspaceData }) {
-  const videos = data?.videos ?? [];
-  const pubs = data?.publications ?? [];
-  const waiting = videos.filter((v) => !["published", "failed"].includes(v.status)).length;
-  const stats = [
-    {
-      label: "Vídeos importados",
-      value: videos.length,
-      note: "Na sua biblioteca",
-      icon: Clapperboard,
-      tone: "",
-    },
-    {
-      label: "Na fila de publicação",
-      value: waiting,
-      note: "Aguardando os próximos passos",
-      icon: Clock,
-      tone: "amber",
-    },
-    {
-      label: "Publicações agendadas",
-      value: pubs.filter((p) => p.status === "waiting").length,
-      note: "Tudo no seu tempo",
-      icon: CalendarDays,
-      tone: "",
-    },
-    {
-      label: "Publicações concluídas",
-      value: pubs.filter((p) => p.status === "published").length,
-      note: "Confirmadas pelas plataformas",
-      icon: Check,
-      tone: "green",
-    },
-  ];
-  const now = new Date();
-  const monday = new Date(now);
-  monday.setDate(now.getDate() - ((now.getDay() + 6) % 7));
-  return (
-    <WorkspaceShell {...(data ? { data } : {})}>
-      <div className="page-heading">
-        <div>
-          <div className="eyebrow mb-2">SEU CONTEÚDO, NO RITMO CERTO</div>
-          <h1>
-            Visão geral<span className="text-primary">.</span>
-          </h1>
-          <p className="subtitle">Tudo pronto para organizar sua próxima publicação.</p>
-        </div>
-        <Button asChild>
-          <Link to={data ? "/videos" : "/auth"}>
-            <Plus /> Importar vídeos
-          </Link>
-        </Button>
-      </div>
-      <div className="stats">
-        {stats.map((s) => (
-          <div className="stat" key={s.label}>
-            <div className="stat-top">
-              {s.label}
-              <span className={`icon-tile ${s.tone}`}>
-                <s.icon size={16} />
-              </span>
-            </div>
-            <div className="stat-number">{s.value.toString().padStart(2, "0")}</div>
-            <div className="stat-note">{s.note}</div>
-          </div>
-        ))}
-      </div>
-      <div className="dashboard-columns">
-        <div>
-          <div className="section-title">
-            <h2>Próximas publicações</h2>
-            <Button variant="link" size="sm" asChild>
-              <Link to={data ? "/schedule" : "/auth"}>
-                Ver agendamento <ArrowRight />
-              </Link>
-            </Button>
-          </div>
-          <div className="panel">
-            <div className="week-strip">
-              {["SEG", "TER", "QUA", "QUI", "SEX", "SÁB", "DOM"].map((day, i) => {
-                const d = new Date(monday);
-                d.setDate(monday.getDate() + i);
-                return (
-                  <div
-                    className={`week-day ${d.toDateString() === now.toDateString() ? "today" : ""}`}
-                    key={day}
-                  >
-                    {day}
-                    <strong>{d.getDate().toString().padStart(2, "0")}</strong>
-                  </div>
-                );
-              })}
-            </div>
-            <Empty
-              icon={CalendarDays}
-              title="Sua agenda está livre"
-              description="Importe seus vídeos e defina os horários para preparar sua fila de publicações."
-            >
-              <Button variant="outline" size="sm" asChild>
-                <Link to={data ? "/schedule" : "/auth"}>
-                  <Plus /> Configurar agendamento
-                </Link>
-              </Button>
-            </Empty>
-          </div>
-          <div className="section-title mt-7">
-            <h2>Acesso rápido</h2>
-            <span className="eyebrow">Seu próximo passo</span>
-          </div>
-          <div className="quick-actions">
-            {[
-              { to: "/videos", label: "Importar vídeos", icon: Upload },
-              { to: "/frames", label: "Adicionar moldura", icon: Scan },
-              { to: "/schedule", label: "Definir horários", icon: CalendarDays },
-            ].map((a) => (
-              <Button key={a.to} variant="outline" className="quick-action" asChild>
-                <Link to={data ? a.to : "/auth"}>
-                  <a.icon className="text-primary" />
-                  <span>{a.label}</span>
-                  <ArrowUpRight className="ml-auto text-muted-foreground" />
-                </Link>
-              </Button>
-            ))}
-          </div>
-          <div className="section-title mt-8">
-            <h2>Atividade recente</h2>
-            <span className="eyebrow">
-              {pubs.filter((p) => p.status === "failed").length} erros de publicação
-            </span>
-          </div>
-          <div className="panel">
-            {videos.length ? (
-              videos.slice(0, 3).map((v) => (
-                <div className="activity-row" key={v.id}>
-                  <span className="flex items-center gap-3">
-                    <Clapperboard size={17} className="text-primary" />
-                    {v.name}
-                  </span>
-                  <span className="status-pill">Importado</span>
-                </div>
-              ))
-            ) : (
-              <div className="px-5 py-7 text-xs text-muted-foreground flex items-center gap-3">
-                <Clock size={17} /> Suas atividades aparecerão aqui.
-              </div>
-            )}
-          </div>
-        </div>
-        <div>
-          <div className="section-title">
-            <h2>Contas sociais</h2>
-            <Button variant="ghost" size="icon" title="Configurar contas" asChild>
-              <Link to={data ? "/settings" : "/auth"}>
-                <Settings />
-              </Link>
-            </Button>
-          </div>
-          <Accounts accounts={data?.accounts ?? []} />
-          <div className="section-title mt-7">
-            <h2>Da ideia à publicação</h2>
-            <span className="eyebrow">Seu fluxo</span>
-          </div>
-          <div className="border-t border-border">
-            {[
-              {
-                title: "Importe seu conteúdo",
-                text: "Seus vídeos em um só lugar.",
-                done: videos.length > 0,
-              },
-              {
-                title: "Dê a sua identidade",
-                text: "Adicione sua moldura personalizada.",
-                done: (data?.frames.length ?? 0) > 0,
-              },
-              {
-                title: "Prepare sua programação",
-                text: "Escolha dias e horários da semana.",
-                done: (data?.slots.length ?? 0) > 0,
-              },
-              { title: "Revise e aprove", text: "A última palavra é sempre sua.", done: false },
-            ].map((s, i) => (
-              <div className="flex gap-3 py-5 border-b border-border" key={s.title}>
-                <span className={`icon-tile shrink-0 ${s.done ? "green" : ""}`}>
-                  {s.done ? <Check size={15} /> : <span className="text-xs">0{i + 1}</span>}
-                </span>
-                <div>
-                  <div className="text-xs font-semibold">{s.title}</div>
-                  <p className="mt-1.5 text-[11px] text-muted-foreground">{s.text}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-          <div className="mt-6 flex items-center gap-2 text-[11px] text-muted-foreground">
-            <span className="size-1.5 rounded-full bg-primary" /> Seus arquivos são privados e
-            protegidos.
-          </div>
-        </div>
-      </div>
-    </WorkspaceShell>
-  );
+  const videos = data?.videos ?? []; const pubs = data?.publications ?? [];
+  const queue = queuedVideos(videos); const ready = queue.filter(v => !needsRendering(v));
+  const timezone = data?.profile?.timezone ?? 'America/Sao_Paulo';
+  const projected = projectQueue(ready, data?.slots ?? [], timezone, new Date(), pubs.filter(p => p.status !== 'cancelled').map(p => p.scheduled_at));
+  const last = projected.at(-1)?.at; const days = last ? Math.max(1,Math.ceil((last.getTime()-Date.now())/86400000)) : 0;
+  const connected = data?.accounts.find(a => a.platform === 'instagram' && a.status === 'connected');
+  return <WorkspaceShell {...(data ? {data} : {})}>
+    <div className="dashboard-intro"><div><div className="eyebrow">SEU ESPAÇO DE CRIAÇÃO</div><h1>{data?.profile?.name ? `Olá, ${data.profile.name.split(' ')[0]}.` : 'Seu próximo conteúdo começa aqui.'}</h1><p className="subtitle">{data?.profile?.paused ? 'Sua programação está pausada.' : 'Sua biblioteca, seus modelos e suas próximas publicações.'}</p></div><Button asChild size="lg"><Link to={data ? '/videos' : '/auth'}><Plus/> Adicionar vídeos</Link></Button></div>
+    <div className="overview-strip"><div><span className="eyebrow">NA FILA</span><strong>{queue.length.toString().padStart(2,'0')}<small>vídeos</small></strong></div><div><span className="eyebrow">AUTONOMIA ESTIMADA</span><strong>{days ? `${days} dias` : '—'}</strong><p>{data?.profile?.paused ? 'Programação pausada' : ready.length && days ? 'Conforme sua grade semanal' : 'Sem vídeos prontos e horários'}</p></div><div><span className="eyebrow">PUBLICADOS</span><strong>{pubs.filter(p => p.status === 'published').length.toString().padStart(2,'0')}</strong><p>Confirmados pelo Instagram</p></div><div><span className="eyebrow">INSTAGRAM</span><div className="connection-label"><Instagram size={19}/><span>{connected ? `@${connected.username ?? connected.provider_account_id}` : 'Não conectado'}</span></div><Button variant="link" size="sm" asChild><Link to={data ? '/settings' : '/auth'} search={{ instagram:'' }}>{connected ? 'Gerenciar conta' : 'Conectar conta'} <ArrowUpRight/></Link></Button></div></div>
+    {queue.some(needsRendering) && <div className="notice"><Clock size={17}/>{queue.filter(needsRendering).length} vídeos aguardam renderização da moldura. O serviço de processamento ainda não está conectado.</div>}
+    <FlowSteps current={queue.length ? 2 : data?.frames.length ? 1 : 0}/>
+    <PosterRail title="Na sua fila" link="/videos" empty={!queue.length}>{queue.length ? queue.slice(0,12).map((v,i) => <article className="poster-item" key={v.id}><div className="poster-cover"><video src={v.url} preload="metadata" muted playsInline/><span className="poster-badge">{needsRendering(v) ? 'Aguardando renderização' : 'Na fila'}</span><span className="poster-index">{String(i+1).padStart(2,'0')}</span></div><h3>{v.name}</h3><p>{Math.round(v.duration)}s · Instagram Reels</p></article>) : <Empty title="Sua fila está vazia" description="Nenhum vídeo aguardando publicação."><Button variant="outline" asChild><Link to={data ? '/videos' : '/auth'}><Plus/> Adicionar vídeos</Link></Button></Empty>}</PosterRail>
+    <div className="dashboard-bottom"><section><div className="section-title"><h2>Próximos horários</h2><Button variant="ghost" size="sm" asChild><Link to={data ? '/schedule' : '/auth'}>Ver agenda <ArrowRight/></Link></Button></div>{projected.some(p => p.at) ? projected.slice(0,4).map(p => <div className="activity-row" key={p.video.id}><div><strong>{p.video.name}</strong><p className="subtitle">{p.at?.toLocaleString('pt-BR',{timeZone:timezone,day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})}</p></div><span className="status-pill">Estimado</span></div>) : <Empty icon={CalendarDays} title="Nenhum horário previsto" description="Sua grade aparece aqui quando houver horários e vídeos prontos."/>}</section><section><div className="section-title"><h2>Seus modelos</h2><Button variant="ghost" size="sm" asChild><Link to={data ? '/frames' : '/auth'}>Ver modelos <ArrowRight/></Link></Button></div>{data?.frames.length ? <div className="mini-models">{data.frames.slice(0,3).map(f => <Link to="/frames" key={f.id}><img src={f.url} alt={f.name}/><span>{f.name}</span></Link>)}</div> : <Empty icon={Scan} title="Sua identidade visual" description="Nenhum modelo salvo."><Button variant="outline" asChild><Link to={data ? '/frames' : '/auth'}><Plus/> Criar modelo</Link></Button></Empty>}</section></div>
+    {videos.some(v => v.status === 'published') && <PosterRail title="Publicados recentemente" link="/publications">{videos.filter(v => v.status==='published').slice(0,8).map(v => <article className="poster-item" key={v.id}><div className="poster-cover"><video src={v.url} muted preload="metadata"/><span className="poster-badge connected">{videoStatus[v.status]}</span></div><h3>{v.name}</h3></article>)}</PosterRail>}
+  </WorkspaceShell>;
 }

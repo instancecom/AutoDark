@@ -29,6 +29,13 @@
       "when": 1796292726912,
       "tag": "0003_instagram_optional_expiration",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796725161339,
+      "tag": "0004_frame_model_layout",
+      "breakpoints": true
     }
   ]
 }

@@ -19,6 +19,7 @@ export type Database = {
           created_at: string
           height: number
           id: string
+          metadata: NonNullable<Json>
           name: string
           path: string
           user_id: string
@@ -29,6 +30,7 @@ export type Database = {
           created_at?: string
           height: number
           id?: string
+          metadata?: NonNullable<Json>
           name: string
           path: string
           user_id: string
@@ -38,6 +40,7 @@ export type Database = {
           created_at?: string
           height?: number
           id?: string
+          metadata?: NonNullable<Json>
           name?: string
           path?: string
           user_id?: string

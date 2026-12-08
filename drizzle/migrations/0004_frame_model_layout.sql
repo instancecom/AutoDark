@@ -1,0 +1,2 @@
+ALTER TABLE public.frames ADD COLUMN IF NOT EXISTS metadata jsonb NOT NULL DEFAULT '{}'::jsonb;
+COMMENT ON COLUMN public.frames.metadata IS 'Versioned visual model layout in a 1080x1920 coordinate space, including video box and editable overlays. Existing owner RLS applies.';
