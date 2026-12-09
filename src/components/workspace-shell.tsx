@@ -25,7 +25,20 @@ export function WorkspaceShell({ children, data }: { children: ReactNode; data?:
   return <div className="workspace">
     <header className="stream-header">
       <Link to={data ? '/dashboard' : '/'} aria-label="AutoDark início"><Brand /></Link>
-      <nav className="stream-nav" aria-label="Navegação principal">{navigation.map(item => <Link key={item.to} to={data ? item.to : '/auth'} search={{ instagram: '' }} className={`stream-link ${path === item.to || (path === '/' && item.to === '/dashboard') ? 'active' : ''}`}>{item.label}</Link>)}</nav>
+      <nav className="stream-nav" aria-label="Navegação principal">
+        <div className="stream-nav-group">
+          <span className="stream-nav-label">Planejamento</span>
+          {navigation.slice(0, 4).map(item => <Link key={item.to} to={data ? item.to : '/auth'} search={{ instagram: '' }} className={`stream-link ${path === item.to ? 'active' : ''}`}><item.icon size={17} strokeWidth={1.8}/><span>{item.label}</span></Link>)}
+        </div>
+        <div className="stream-nav-group">
+          <span className="stream-nav-label">Acompanhamento</span>
+          {navigation.slice(4, 5).map(item => <Link key={item.to} to={data ? item.to : '/auth'} search={{ instagram: '' }} className={`stream-link ${path === item.to ? 'active' : ''}`}><item.icon size={17} strokeWidth={1.8}/><span>{item.label}</span></Link>)}
+        </div>
+        <div className="stream-nav-group">
+          <span className="stream-nav-label">Conta</span>
+          {navigation.slice(5).map(item => <Link key={item.to} to={data ? item.to : '/auth'} search={{ instagram: '' }} className={`stream-link ${path === item.to ? 'active' : ''}`}><item.icon size={17} strokeWidth={1.8}/><span>{item.label}</span></Link>)}
+        </div>
+      </nav>
       <div className="flex items-center gap-2">
         {data ? <><Button variant="ghost" size="icon" title="Atualizar dados" aria-label="Atualizar dados" onClick={() => router.invalidate()}><Clock /></Button><Button variant="ghost" size="icon" title="Sair da conta" aria-label="Sair da conta" onClick={logout}><LogOut /></Button><span className="avatar" title={name}>{name.slice(0,2).toUpperCase()}</span></> : <Button size="sm" asChild><Link to="/auth">Entrar <ArrowUpRight /></Link></Button>}
         <Button className="mobile-menu" variant="ghost" size="icon" aria-label={open ? 'Fechar menu' : 'Abrir menu'} onClick={() => setOpen(!open)}>{open ? <X/> : <Menu/>}</Button>
