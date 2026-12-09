@@ -1243,3 +1243,31 @@ h1 {
   .schedule-calendar { grid-template-columns: 1fr; }
   .schedule-day { min-height: 125px; }
 }
+
+
+.dashboard-alerts { margin: 24px 0 28px; }
+.dashboard-alerts .section-title { margin-bottom: 12px; }
+.dashboard-alert-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.dashboard-alert {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 13px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--card);
+  transition: border-color .18s, transform .18s;
+}
+.dashboard-alert:hover { border-color: color-mix(in oklch, var(--primary) 45%, var(--border)); transform: translateY(-1px); }
+.dashboard-alert>span:nth-child(2) { min-width: 0; flex: 1; }
+.dashboard-alert strong,.dashboard-alert small { display: block; }
+.dashboard-alert strong { font-size: 11px; }
+.dashboard-alert small { margin-top: 4px; color: var(--muted-foreground); font-size: 10px; line-height: 1.5; }
+.dashboard-alert>svg { flex: 0 0 auto; color: var(--muted-foreground); }
+.alert-dot { width: 8px; height: 8px; flex: 0 0 8px; border-radius: 50%; background: var(--primary); }
+.alert-dot.warning { background: var(--warning); }
+.alert-dot.danger { background: var(--destructive); }
+@media (max-width: 650px) {
+  .dashboard-alert-grid { grid-template-columns: 1fr; }
+}
