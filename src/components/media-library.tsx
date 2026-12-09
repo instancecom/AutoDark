@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { validateFrame, validateVideo } from "@/lib/media-rules";
+import { videoStatus } from "@/lib/queue";
 import { readCaption, saveCaption } from "@/lib/captions";
 import type { WorkspaceData } from "@/lib/workspace";
 import { WorkspaceShell, Empty } from "./workspace-shell";
@@ -14,13 +15,24 @@ export function MediaLibrary({ data, kind }: { data: WorkspaceData; kind: "video
   const [progress, setProgress] = useState("");
   const [drag, setDrag] = useState(false);
   const [search, setSearch] = useState("");
+  const [filterStatus, setFilterStatus] = useState("all");
+  const [sortBy, setSortBy] = useState("newest");
   const [selected, setSelected] = useState<string[]>([]);
   const [review, setReview] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const frames = kind === "frames";
-  const items = (frames ? data.frames : data.videos).filter((v) =>
-    v.name.toLowerCase().includes(search.toLowerCase()),
-  );
+  const allItems = frames ? data.frames : data.videos;
+  const items = allItems
+    .filter((v) => v.name.toLowerCase().includes(search.toLowerCase()))
+    .filter((v) => frames || filterStatus === "all" ||
+      (filterStatus === "queued" && ["imported", "customizing", "review", "approved"].includes(v.status)) ||
+      (filterStatus === "published" && v.status === "published") ||
+      (filterStatus === "failed" && v.status === "failed") ||
+      (filterStatus === "other" && !["imported", "customizing", "review", "approved", "published", "failed"].includes(v.status)))
+    .sort((a, b) => sortBy === "oldest"
+      ? a.created_at.localeCompare(b.created_at)
+      : sortBy === "name" ? a.name.localeCompare(b.name, "pt-BR")
+      : b.created_at.localeCompare(a.created_at));
   async function upload(files: FileList | null) {
     if (!files || busy) return;
     setBusy(true);
@@ -106,7 +118,7 @@ export function MediaLibrary({ data, kind }: { data: WorkspaceData; kind: "video
   async function remove(ids: string[]) {
     if (!window.confirm(`Excluir ${ids.length} arquivo(s)?`)) return;
     for (const id of ids) {
-      const item = items.find((v) => v.id === id);
+      const item = allItems.find((v) => v.id === id);
       if (!item) continue;
       const result = await supabase.from(kind).delete().eq("id", id);
       if (result.error) {
@@ -176,7 +188,7 @@ export function MediaLibrary({ data, kind }: { data: WorkspaceData; kind: "video
         </span>
         {progress && <progress className="w-48" />}
       </div>
-      <div className="flex gap-3 mb-6 items-center">
+      <div className="library-toolbar flex flex-wrap gap-3 mb-6 items-center">
         <Search size={16} className="text-muted-foreground" />
         <input
           className="bg-transparent text-xs outline-none flex-1"
@@ -185,7 +197,10 @@ export function MediaLibrary({ data, kind }: { data: WorkspaceData; kind: "video
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />
-        <span className="eyebrow">{items.length} arquivos</span>
+        {!frames && <select aria-label="Filtrar por status" value={filterStatus} onChange={(e) => setFilterStatus(e.target.value)} className="library-filter"><option value="all">Todos os status</option><option value="queued">Na fila / preparação</option><option value="published">Publicados</option><option value="failed">Com falha</option><option value="other">Outros</option></select>}
+        <select aria-label="Ordenar arquivos" value={sortBy} onChange={(e) => setSortBy(e.target.value)} className="library-filter"><option value="newest">Mais recentes</option><option value="oldest">Mais antigos</option><option value="name">Nome (A–Z)</option></select>
+        <span className="eyebrow">{items.length} de {allItems.length} arquivos</span>
+        {items.length > 0 && <Button variant="ghost" size="sm" onClick={() => setSelected(selected.length === items.length ? [] : items.map((v) => v.id))}>{selected.length === items.length ? "Limpar seleção" : "Selecionar todos"}</Button>}
         {selected.length > 0 && (
           <Button variant="destructive" size="sm" onClick={() => remove(selected)}>
             <Trash2 /> Excluir ({selected.length})
@@ -227,7 +242,7 @@ export function MediaLibrary({ data, kind }: { data: WorkspaceData; kind: "video
                 </div>
                 <p className="subtitle">
                   {new Date(item.created_at).toLocaleDateString("pt-BR")}
-                  {"duration" in item ? ` · ${Math.round(item.duration)}s` : ""}
+                  {"duration" in item ? ` · ${Math.round(item.duration)}s · ${videoStatus[item.status] ?? item.status}` : ""}
                 </p>
                 {!frames && (
                   <Button
