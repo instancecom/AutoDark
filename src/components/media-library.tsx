@@ -22,17 +22,20 @@ export function MediaLibrary({ data, kind }: { data: WorkspaceData; kind: "video
   const [busy, setBusy] = useState(false);
   const frames = kind === "frames";
   const allItems = frames ? data.frames : data.videos;
-  const items = allItems
-    .filter((v) => v.name.toLowerCase().includes(search.toLowerCase()))
-    .filter((v) => frames || filterStatus === "all" ||
-      (filterStatus === "queued" && ["imported", "customizing", "review", "approved"].includes(v.status)) ||
-      (filterStatus === "published" && v.status === "published") ||
-      (filterStatus === "failed" && v.status === "failed") ||
-      (filterStatus === "other" && !["imported", "customizing", "review", "approved", "published", "failed"].includes(v.status)))
-    .sort((a, b) => sortBy === "oldest"
+  const sortItems = <T extends { name: string; created_at: string }>(list: T[]) =>
+    [...list].sort((a, b) => sortBy === "oldest"
       ? a.created_at.localeCompare(b.created_at)
       : sortBy === "name" ? a.name.localeCompare(b.name, "pt-BR")
       : b.created_at.localeCompare(a.created_at));
+  const items = frames
+    ? sortItems(data.frames.filter((v) => v.name.toLowerCase().includes(search.toLowerCase())))
+    : sortItems(data.videos
+        .filter((v) => v.name.toLowerCase().includes(search.toLowerCase()))
+        .filter((v) => filterStatus === "all" ||
+          (filterStatus === "queued" && ["imported", "customizing", "review", "approved"].includes(v.status)) ||
+          (filterStatus === "published" && v.status === "published") ||
+          (filterStatus === "failed" && v.status === "failed") ||
+          (filterStatus === "other" && !["imported", "customizing", "review", "approved", "published", "failed"].includes(v.status))));
   async function upload(files: FileList | null) {
     if (!files || busy) return;
     setBusy(true);
