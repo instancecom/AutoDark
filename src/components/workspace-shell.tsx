@@ -9,8 +9,8 @@ import type { WorkspaceData } from '@/lib/workspace';
 import { needsRendering, projectQueue, queuedVideos, videoStatus } from '@/lib/queue';
 const navigation = [
   { to: '/dashboard', label: 'Início', icon: LayoutDashboard },
-  { to: '/videos', label: 'Vídeos', icon: Clapperboard },
   { to: '/frames', label: 'Modelos', icon: Scan },
+  { to: '/videos', label: 'Vídeos', icon: Clapperboard },
   { to: '/schedule', label: 'Agendamento', icon: CalendarDays },
   { to: '/publications', label: 'Publicações', icon: Send },
   { to: '/settings', label: 'Configurações', icon: Settings },
