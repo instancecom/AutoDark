@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { useRouter } from "@tanstack/react-router";
-import { Plus, X, Pause, Play, Clock, ChevronLeft, ChevronRight, CalendarDays } from "lucide-react";
+import { Plus, X, Pause, Play, Clock, ChevronLeft, ChevronRight } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
@@ -9,6 +9,7 @@ import { WorkspaceShell } from "./workspace-shell";
 
 const weekdays = ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"];
 const shortWeekdays = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
+const publicationLabels: Record<string, string> = { waiting: "Aguardando", processing: "Processando", published: "Publicado", failed: "Falhou", cancelled: "Cancelado" };
 const dateKey = (date: Date, timezone: string) =>
   new Intl.DateTimeFormat("en-CA", { timeZone: timezone, year: "numeric", month: "2-digit", day: "2-digit" }).format(date);
 
@@ -84,7 +85,7 @@ export function SchedulePage({ data }: { data: WorkspaceData }) {
               <header><span>{shortWeekdays[weekday]}</span><strong>{date.getDate()}</strong></header>
               <div className="schedule-day-content">
                 {slots.map((slot) => <div className="calendar-slot" key={slot.id}><Clock size={12}/><span>{slot.time.slice(0,5)}</span><button type="button" aria-label={`Remover horário ${slot.time}`} onClick={() => remove(slot.id)}><X size={12}/></button></div>)}
-                {publications.map((publication) => <div className={`calendar-publication status-${publication.status}`} key={publication.id}><span>{new Date(publication.scheduled_at).toLocaleTimeString("pt-BR", { timeZone: timezone, hour: "2-digit", minute: "2-digit" })}</span><strong>{publication.platform === "instagram" ? "Instagram" : publication.platform}</strong><small>{{ waiting: "Aguardando", processing: "Processando", published: "Publicado", failed: "Falhou", cancelled: "Cancelado" }[publication.status] ?? publication.status}</small></div>)}
+                {publications.map((publication) => <div className={`calendar-publication status-${publication.status}`} key={publication.id}><span>{new Date(publication.scheduled_at).toLocaleTimeString("pt-BR", { timeZone: timezone, hour: "2-digit", minute: "2-digit" })}</span><strong>{publication.platform === "instagram" ? "Instagram" : publication.platform}</strong><small>{publicationLabels[publication.status] ?? publication.status}</small></div>)}
                 {!slots.length && !publications.length && <span className="schedule-day-empty">Livre</span>}
               </div>
               <button type="button" className="schedule-add" onClick={() => setDay(weekday)}><Plus size={13}/> Adicionar</button>
