@@ -1,28 +1,43 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useRouter } from "@tanstack/react-router";
-import { Plus, X, Pause, Play, Clock } from "lucide-react";
+import { Plus, X, Pause, Play, Clock, ChevronLeft, ChevronRight, CalendarDays } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import type { WorkspaceData } from "@/lib/workspace";
 import { WorkspaceShell } from "./workspace-shell";
+
+const weekdays = ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"];
+const shortWeekdays = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
+const dateKey = (date: Date, timezone: string) =>
+  new Intl.DateTimeFormat("en-CA", { timeZone: timezone, year: "numeric", month: "2-digit", day: "2-digit" }).format(date);
+
 export function SchedulePage({ data }: { data: WorkspaceData }) {
   const router = useRouter();
   const [day, setDay] = useState<number | null>(null);
   const [time, setTime] = useState("10:00");
   const [busy, setBusy] = useState(false);
+  const [weekOffset, setWeekOffset] = useState(0);
+  const [view, setView] = useState<"calendar" | "list">("calendar");
+  const timezone = data.profile?.timezone ?? "America/Sao_Paulo";
+  const weekDays = useMemo(() => {
+    const today = new Date();
+    const monday = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+    monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7) + weekOffset * 7);
+    return Array.from({ length: 7 }, (_, index) => {
+      const date = new Date(monday);
+      date.setDate(monday.getDate() + index);
+      return date;
+    });
+  }, [weekOffset]);
+  const startLabel = weekDays[0]?.toLocaleDateString("pt-BR", { day: "2-digit", month: "short" }) ?? "";
+  const endLabel = weekDays[6]?.toLocaleDateString("pt-BR", { day: "2-digit", month: "short", year: "numeric" }) ?? "";
   async function add() {
     if (day === null) return;
     setBusy(true);
-    const { error } = await supabase
-      .from("weekly_slots")
-      .insert({ user_id: data.userId, day, time });
+    const { error } = await supabase.from("weekly_slots").insert({ user_id: data.userId, day, time });
     if (error) toast.error("Esse horário já existe ou não pôde ser salvo.");
-    else {
-      toast.success("Horário salvo.");
-      setDay(null);
-      await router.invalidate();
-    }
+    else { toast.success("Horário salvo."); setDay(null); await router.invalidate(); }
     setBusy(false);
   }
   async function remove(id: string) {
@@ -31,109 +46,62 @@ export function SchedulePage({ data }: { data: WorkspaceData }) {
     else await router.invalidate();
   }
   async function pause() {
-    const { error } = await supabase
-      .from("profiles")
-      .update({ paused: !data.profile?.paused })
-      .eq("id", data.userId);
+    const { error } = await supabase.from("profiles").update({ paused: !data.profile?.paused }).eq("id", data.userId);
     if (error) toast.error("Não foi possível alterar a programação.");
-    else await router.invalidate();
+    else { toast.success(data.profile?.paused ? "Programação retomada." : "Programação pausada."); await router.invalidate(); }
   }
+  const scheduledByDate = new Map<string, typeof data.publications>();
+  for (const publication of data.publications) {
+    const key = dateKey(new Date(publication.scheduled_at), timezone);
+    scheduledByDate.set(key, [...(scheduledByDate.get(key) ?? []), publication]);
+  }
+  const todayKey = dateKey(new Date(), timezone);
   return (
     <WorkspaceShell data={data}>
       <div className="page-heading">
-        <div>
-          <h1>
-            Agendamento<span className="text-primary">.</span>
-          </h1>
-          <p className="subtitle">Uma programação semanal, no seu ritmo.</p>
-        </div>
-        <Button variant="outline" onClick={pause}>
-          {data.profile?.paused ? <Play /> : <Pause />}
-          {data.profile?.paused ? "Retomar programação" : "Pausar programação"}
-        </Button>
+        <div><h1>Agendamento<span className="text-primary">.</span></h1><p className="subtitle">Sua programação semanal e o histórico de publicações.</p></div>
+        <Button variant="outline" onClick={pause}>{data.profile?.paused ? <Play /> : <Pause />}{data.profile?.paused ? "Retomar programação" : "Pausar programação"}</Button>
       </div>
-      <div className="flex gap-3 items-center border-y border-border py-5 mb-5">
-        <Clock size={18} className="text-primary" />
-        <div>
-          <div className="text-xs font-semibold">{data.profile?.timezone}</div>
-          <p className="subtitle">
-            {data.slots.length} horários por semana ·{" "}
-            {data.profile?.paused ? "Programação pausada" : "Programação configurável"}
-          </p>
+      <div className="flex flex-wrap gap-3 items-center justify-between border-y border-border py-5 mb-5">
+        <div className="flex gap-3 items-center"><Clock size={18} className="text-primary" /><div><div className="text-xs font-semibold">{timezone}</div><p className="subtitle">{data.slots.length} horários recorrentes por semana · {data.profile?.paused ? "Programação pausada" : "Programação ativa"}</p></div></div>
+        <div className="flex gap-2 items-center">
+          <div className="view-toggle"><button type="button" className={view === "calendar" ? "active" : ""} onClick={() => setView("calendar")}>Calendário</button><button type="button" className={view === "list" ? "active" : ""} onClick={() => setView("list")}>Lista</button></div>
+          <Button size="sm" onClick={() => setDay(1)}><Plus /> Novo horário</Button>
         </div>
       </div>
-      {[
-        "Segunda-feira",
-        "Terça-feira",
-        "Quarta-feira",
-        "Quinta-feira",
-        "Sexta-feira",
-        "Sábado",
-        "Domingo",
-      ].map((label, i) => {
-        const value = (i + 1) % 7;
-        return (
-          <div className="slot-row" key={label}>
-            <h3>{label}</h3>
-            <div className="flex flex-wrap gap-2 flex-1">
-              {data.slots
-                .filter((s) => s.day === value)
-                .map((s) => (
-                  <span key={s.id} className="time-pill">
-                    {s.time.slice(0, 5)}
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      title={`Remover ${s.time}`}
-                      onClick={() => remove(s.id)}
-                    >
-                      <X />
-                    </Button>
-                  </span>
-                ))}
-              {!data.slots.some((s) => s.day === value) && (
-                <span className="text-xs text-muted-foreground py-2">Sem publicação</span>
-              )}
-            </div>
-            <Button variant="ghost" size="sm" onClick={() => setDay(value)}>
-              <Plus /> Adicionar horário
-            </Button>
-          </div>
-        );
-      })}
-      <p className="subtitle mt-6">
-        Em cada horário, o vídeo mais antigo ainda não publicado vai para o Instagram conectado. A
-        moldura ainda não é aplicada ao vídeo.
-      </p>
-      {day !== null && (
-        <div
-          className="fixed inset-0 bg-foreground/40 z-50 flex items-center justify-center p-5"
-          role="dialog"
-          aria-label="Adicionar horário"
-        >
-          <form
-            className="bg-card border border-border rounded-lg p-6 w-full max-w-sm"
-            onSubmit={(e) => {
-              e.preventDefault();
-              add();
-            }}
-          >
-            <h2 className="text-lg font-bold mb-5">Novo horário</h2>
-            <label className="field">
-              Horário de publicação
-              <input type="time" required value={time} onChange={(e) => setTime(e.target.value)} />
-            </label>
-            <div className="flex justify-end gap-2">
-              <Button type="button" variant="ghost" onClick={() => setDay(null)}>
-                Cancelar
-              </Button>
-              <Button type="submit" disabled={busy}>
-                Salvar horário
-              </Button>
-            </div>
-          </form>
+      <div className="calendar-toolbar">
+        <div className="flex items-center gap-2"><Button variant="ghost" size="icon" aria-label="Semana anterior" onClick={() => setWeekOffset((v) => v - 1)}><ChevronLeft /></Button><Button variant="ghost" size="icon" aria-label="Próxima semana" onClick={() => setWeekOffset((v) => v + 1)}><ChevronRight /></Button><strong>{startLabel} — {endLabel}</strong></div>
+        <Button variant="ghost" size="sm" onClick={() => setWeekOffset(0)}>Hoje</Button>
+      </div>
+      {view === "calendar" ? (
+        <div className="schedule-calendar">
+          {weekDays.map((date) => {
+            const weekday = date.getDay();
+            const slots = data.slots.filter((slot) => slot.day === weekday).sort((a, b) => a.time.localeCompare(b.time));
+            const publications = scheduledByDate.get(dateKey(date, timezone)) ?? [];
+            const isToday = dateKey(date, timezone) === todayKey;
+            return <section className={`schedule-day ${isToday ? "today" : ""}`} key={date.toISOString()}>
+              <header><span>{shortWeekdays[weekday]}</span><strong>{date.getDate()}</strong></header>
+              <div className="schedule-day-content">
+                {slots.map((slot) => <div className="calendar-slot" key={slot.id}><Clock size={12}/><span>{slot.time.slice(0,5)}</span><button type="button" aria-label={`Remover horário ${slot.time}`} onClick={() => remove(slot.id)}><X size={12}/></button></div>)}
+                {publications.map((publication) => <div className={`calendar-publication status-${publication.status}`} key={publication.id}><span>{new Date(publication.scheduled_at).toLocaleTimeString("pt-BR", { timeZone: timezone, hour: "2-digit", minute: "2-digit" })}</span><strong>{publication.platform === "instagram" ? "Instagram" : publication.platform}</strong><small>{{ waiting: "Aguardando", processing: "Processando", published: "Publicado", failed: "Falhou", cancelled: "Cancelado" }[publication.status] ?? publication.status}</small></div>)}
+                {!slots.length && !publications.length && <span className="schedule-day-empty">Livre</span>}
+              </div>
+              <button type="button" className="schedule-add" onClick={() => setDay(weekday)}><Plus size={13}/> Adicionar</button>
+            </section>;
+          })}
+        </div>
+      ) : (
+        <div className="panel schedule-list">
+          {weekDays.map((date) => {
+            const weekday = date.getDay();
+            const slots = data.slots.filter((slot) => slot.day === weekday).sort((a, b) => a.time.localeCompare(b.time));
+            return <div className="slot-row" key={date.toISOString()}><h3>{weekdays[weekday]} <span>{date.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" })}</span></h3><div className="flex flex-wrap gap-2 flex-1">{slots.length ? slots.map((slot) => <span key={slot.id} className="time-pill">{slot.time.slice(0,5)}<Button variant="ghost" size="icon" title={`Remover ${slot.time}`} onClick={() => remove(slot.id)}><X /></Button></span>) : <span className="text-xs text-muted-foreground py-2">Sem horário</span>}</div><Button variant="ghost" size="sm" onClick={() => setDay(weekday)}><Plus /> Adicionar</Button></div>;
+          })}
         </div>
       )}
+      <p className="subtitle mt-6">Os horários são recorrentes semanalmente. Em cada horário, o vídeo mais antigo ainda não publicado entra na fila automática. A moldura ainda não é aplicada ao arquivo final.</p>
+      {day !== null && <div className="fixed inset-0 bg-foreground/40 z-50 flex items-center justify-center p-5" role="dialog" aria-modal="true" aria-label="Adicionar horário"><form className="bg-card border border-border rounded-lg p-6 w-full max-w-sm" onSubmit={(e) => { e.preventDefault(); add(); }}><h2 className="text-lg font-bold mb-5">Novo horário · {weekdays[day]}</h2><label className="field">Horário de publicação<input type="time" required value={time} onChange={(e) => setTime(e.target.value)} /></label><div className="flex justify-end gap-2"><Button type="button" variant="ghost" onClick={() => setDay(null)}>Cancelar</Button><Button type="submit" disabled={busy}>Salvar horário</Button></div></form></div>}
     </WorkspaceShell>
   );
 }
