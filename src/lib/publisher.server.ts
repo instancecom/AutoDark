@@ -65,7 +65,7 @@ async function startDue(db: Admin, key: string, now: Date) {
         .eq("user_id", userId).eq("channel_id", channelId).eq("platform", "instagram")
         .eq("scheduled_at", at.toISOString()).neq("status", "cancelled").maybeSingle();
       if (existing) continue;
-      const { data: video } = await db.from("videos" as any).select("id, path, metadata, media_type")
+      const { data: video } = await db.from("videos" as any).select("id, path, metadata, media_type, duration, size_bytes")
         .eq("user_id", userId).eq("channel_id", channelId)
         .in("status", ["imported", "customizing", "review", "approved"])
         .order("created_at").limit(1).maybeSingle();
@@ -88,6 +88,9 @@ async function startDue(db: Admin, key: string, now: Date) {
         const format = requestedFormat === "FEED" || requestedFormat === "STORIES" ? requestedFormat : "REELS";
         const isImage = video.media_type === "image";
         if (isImage && format === "REELS") throw new Error("Imagens não podem ser publicadas como Reels. Escolha Feed ou Stories.");
+        if (!isImage && format === "STORIES" && (Number(video.duration) < 3 || Number(video.duration) > 60 || Number(video.size_bytes) > 100 * 1024 * 1024)) {
+          throw new Error("Para Stories, o vídeo precisa ter entre 3 e 60 segundos e até 100 MB.");
+        }
         const mediaParams: Record<string, string> = {
           caption: instagramCaption(draft.caption, draft.hashtags),
         };
