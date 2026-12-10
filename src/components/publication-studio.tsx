@@ -18,6 +18,7 @@ export type PublicationDesign = {
   height: number;
   background: string;
   elements: StudioElement[];
+  mediaCrop?: { zoom: number; x: number; y: number };
 };
 
 type Props = {
@@ -69,6 +70,7 @@ export function PublicationStudio({ mediaUrl, mediaType, initialDesign, onSave, 
   const [platform, setPlatform] = useState(initialDesign?.platform ?? "instagram");
   const [format, setFormat] = useState(initialDesign?.format ?? (mediaType === "video" ? "REELS" : "FEED"));
   const [background, setBackground] = useState(initialDesign?.background ?? "#111827");
+  const [mediaCrop, setMediaCrop] = useState(initialDesign?.mediaCrop ?? { zoom: 1, x: 50, y: 50 });
   const [elements, setElements] = useState<StudioElement[]>(initialDesign?.elements ?? []);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -88,7 +90,7 @@ export function PublicationStudio({ mediaUrl, mediaType, initialDesign, onSave, 
   const scale = Math.min(420 / dimensions.width, 680 / dimensions.height);
   const stageWidth = dimensions.width * scale;
   const stageHeight = dimensions.height * scale;
-  const mediaImage = useImage(mediaType === "image" ? mediaUrl : "");
+
 
   useEffect(() => {
     if (!selectedId || !stageRef.current || !transformerRef.current) return;
@@ -155,7 +157,7 @@ export function PublicationStudio({ mediaUrl, mediaType, initialDesign, onSave, 
   async function save() {
     setSaving(true);
     try {
-      await onSave({ version: 1, platform, format, ...dimensions, background, elements });
+      await onSave({ version: 1, platform, format, ...dimensions, background, elements, mediaCrop });
       toast.success("Projeto visual salvo.");
     } catch {
       toast.error("Não foi possível salvar o projeto visual.");
@@ -189,11 +191,11 @@ export function PublicationStudio({ mediaUrl, mediaType, initialDesign, onSave, 
         </aside>
         <main className="min-h-0 flex items-center justify-center overflow-auto bg-muted/40 p-3 sm:p-6">
           <div className="relative shadow-2xl" style={{ width: stageWidth, height: stageHeight, maxWidth: "100%" }}>
-            {mediaType === "video" && <video ref={videoRef} src={mediaUrl} muted autoPlay loop playsInline className="absolute inset-0 w-full h-full object-cover" />}
+            <div className="absolute inset-0" style={{ backgroundColor: background }} />
+            {mediaType === "video" ? <video ref={videoRef} src={mediaUrl} muted autoPlay loop playsInline className="absolute inset-0 w-full h-full object-cover" style={{ objectPosition: `${mediaCrop.x}% ${mediaCrop.y}%`, transform: `scale(${mediaCrop.zoom})` }} /> : <img src={mediaUrl} alt="Mídia principal" className="absolute inset-0 w-full h-full object-cover" style={{ objectPosition: `${mediaCrop.x}% ${mediaCrop.y}%`, transform: `scale(${mediaCrop.zoom})` }} /> }
             <Stage ref={stageRef} width={stageWidth} height={stageHeight} scaleX={scale} scaleY={scale} onMouseDown={(e) => { if (e.target === e.target.getStage()) setSelectedId(null); }} onTouchStart={(e) => { if (e.target === e.target.getStage()) setSelectedId(null); }}>
               <Layer>
-                <Rect x={0} y={0} width={dimensions.width} height={dimensions.height} fill={mediaType === "image" ? background : "rgba(0,0,0,0)"} listening={false}/>
-                {mediaType === "image" && mediaImage && <KonvaImage image={mediaImage} x={0} y={0} width={dimensions.width} height={dimensions.height} listening={false}/>}
+                <Rect x={0} y={0} width={dimensions.width} height={dimensions.height} fill="rgba(0,0,0,0)" listening={false}/>
                 {elements.filter((item) => item.type === "shape").map((item) => item.type === "shape" && <Rect key={item.id} x={item.x} y={item.y} width={item.width} height={item.height} fill={item.fill} opacity={item.opacity} rotation={item.rotation} draggable onClick={() => setSelectedId(item.id)} onTap={() => setSelectedId(item.id)} onDragEnd={(e) => update(item.id, { x: e.target.x(), y: e.target.y() })} onTransformEnd={(e) => { const node = e.target; update(item.id, { x: node.x(), y: node.y(), width: Math.max(24, node.width() * node.scaleX()), height: Math.max(24, node.height() * node.scaleY()), rotation: node.rotation() }); node.scaleX(1); node.scaleY(1); }} name={selectedId === item.id ? "selected-node" : ""}/>)}
                 {elements.filter((item) => item.type === "image").map((item) => item.type === "image" && <AssetNode key={item.id} item={item} selected={selectedId === item.id} onSelect={() => setSelectedId(item.id)} onChange={(patch) => update(item.id, patch)}/>)}
                 {elements.filter((item) => item.type === "text").map((item) => item.type === "text" && <Text key={item.id} text={item.text} x={item.x} y={item.y} width={item.width} fontSize={item.fontSize} fill={item.fill} fontFamily={item.fontFamily} rotation={item.rotation} draggable onClick={() => setSelectedId(item.id)} onTap={() => setSelectedId(item.id)} onDragEnd={(e) => update(item.id, { x: e.target.x(), y: e.target.y() })} onTransformEnd={(e) => { const node = e.target; update(item.id, { x: node.x(), y: node.y(), width: Math.max(24, node.width() * node.scaleX()), fontSize: Math.max(12, item.fontSize * node.scaleY()), rotation: node.rotation() }); node.scaleX(1); node.scaleY(1); }} name={selectedId === item.id ? "selected-node" : ""}/>)}
@@ -210,7 +212,7 @@ export function PublicationStudio({ mediaUrl, mediaType, initialDesign, onSave, 
           {selected?.type === "shape" && <div className="space-y-3"><label className="field">Cor<input type="color" value={selected.fill} onChange={(e) => update(selected.id, { fill: e.target.value })}/></label><label className="field">Opacidade<input type="range" min="0" max="1" step="0.05" value={selected.opacity} onChange={(e) => update(selected.id, { opacity: Number(e.target.value) })}/></label></div>}
           {selected?.type === "image" && <div className="space-y-3"><p className="text-sm font-medium">{selected.role === "frame" ? "Moldura" : "Logo do canal"}</p><p className="text-xs text-muted-foreground">Arraste para posicionar. Use os pontos de controle no quadro para redimensionar e girar.</p></div>}
           {selected && <Button variant="destructive" className="w-full" onClick={() => { setElements((current) => current.filter((item) => item.id !== selected.id)); setSelectedId(null); }}><Trash2 size={15}/> Remover camada</Button>}
-          <div className="border-t border-border pt-4"><label className="field">Cor de fundo<input type="color" value={background} onChange={(e) => setBackground(e.target.value)}/></label><p className="text-xs text-muted-foreground">Área de criação: {dimensions.width} × {dimensions.height}px. O projeto é salvo separadamente do arquivo original.</p></div>
+          <div className="border-t border-border pt-4 space-y-3"><p className="eyebrow">ENQUADRAMENTO DA MÍDIA</p><label className="field">Zoom · {mediaCrop.zoom.toFixed(2)}x<input type="range" min="1" max="3" step="0.05" value={mediaCrop.zoom} onChange={(e) => setMediaCrop((v) => ({ ...v, zoom: Number(e.target.value) }))}/></label><label className="field">Posição horizontal<input type="range" min="0" max="100" value={mediaCrop.x} onChange={(e) => setMediaCrop((v) => ({ ...v, x: Number(e.target.value) }))}/></label><label className="field">Posição vertical<input type="range" min="0" max="100" value={mediaCrop.y} onChange={(e) => setMediaCrop((v) => ({ ...v, y: Number(e.target.value) }))}/></label><Button variant="outline" className="w-full" onClick={() => setMediaCrop({ zoom: 1, x: 50, y: 50 })}>Redefinir enquadramento</Button><label className="field">Cor de fundo<input type="color" value={background} onChange={(e) => setBackground(e.target.value)}/></label><p className="text-xs text-muted-foreground">Área de criação: {dimensions.width} × {dimensions.height}px. O projeto é salvo separadamente do arquivo original.</p></div>
         </aside>
       </div>
     </div>
