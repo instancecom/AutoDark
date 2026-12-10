@@ -15,7 +15,7 @@ export async function verifyMetaSignedRequest(signedRequest: string, appSecret: 
   for (let i = 0; i < signature.length; i++) difference |= signature[i] ^ expected[i];
   if (difference !== 0) return null;
   const payload = JSON.parse(new TextDecoder().decode(decodeBase64Url(encodedPayload)));
-  if (payload.algorithm !== "HMAC-SHA256" || typeof payload.user_id !== "string" || !/^\\d+$/.test(payload.user_id)) return null;
+  if (payload.algorithm !== "HMAC-SHA256" || typeof payload.user_id !== "string" || !/^\d+$/.test(payload.user_id)) return null;
   return payload as { user_id: string };
 }
 
