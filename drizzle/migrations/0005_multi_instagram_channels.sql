@@ -11,7 +11,7 @@ CREATE TABLE public.social_connections (
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now()
 );
-GRANT SELECT, DELETE ON public.social_connections TO authenticated;
+REVOKE ALL ON public.social_connections FROM authenticated, anon;
 GRANT ALL ON public.social_connections TO service_role;
 ALTER TABLE public.social_connections ENABLE ROW LEVEL SECURITY;
 CREATE POLICY own_social_connections_read ON public.social_connections
@@ -23,6 +23,7 @@ ALTER TABLE public.social_accounts
   ADD COLUMN connection_id uuid REFERENCES public.social_connections(id) ON DELETE SET NULL,
   ADD COLUMN paused boolean NOT NULL DEFAULT false;
 CREATE INDEX social_accounts_connection ON public.social_accounts(connection_id);
+CREATE INDEX social_connections_owner ON public.social_connections(user_id);
 
 -- Preserve the existing authorization. Legacy ciphertext remains encrypted with
 -- the user's ID as AES-GCM additional data, recorded in encryption_subject.
