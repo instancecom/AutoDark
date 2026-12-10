@@ -54,6 +54,10 @@ O worker consulta a fila automaticamente. O endpoint `/internal/wake` é opciona
 - Configure alertas/logs do Cloud Run e monitore jobs em `processing` que não finalizem.
 - Antes de produção, adicionar recuperação de jobs interrompidos, limites de tamanho/duração e testes automatizados de composição.
 
+## Integração no AutoDark
+
+A tela de revisão da biblioteca já cria jobs de imagem e acompanha o status, exibindo a prévia quando o worker conclui. Para usar esse fluxo, aplique a migration e faça o deploy/configuração do worker.
+
 ## Próxima etapa
 
-Integrar a criação do job ao fluxo de revisão do AutoDark, exibir status/preview do arquivo renderizado e só então conectar o worker FFmpeg para vídeos.
+Adicionar recuperação de jobs interrompidos, testes de regressão e armazenamento de assets do editor no Storage (em vez de Data URLs no JSON). Depois conectar o worker FFmpeg para vídeos.
