@@ -31,7 +31,7 @@ async function validSignature(raw: string, timestamp: string, signature: string,
 }
 
 function subscriptionId(data: CaktoData) {
-  const id = data.subscription?.id;
+  const id = data.subscription?.id ?? data.subscription_id;
   return id === undefined || id === null ? null : String(id);
 }
 
@@ -40,15 +40,12 @@ async function processEvent(db: any, event: string, data: CaktoData, expectedPro
   const orderId = data.id === undefined ? null : String(data.id);
   const callback = typeof data.callback === "string" ? data.callback : "";
   const providerSubscriptionId = subscriptionId(data);
-  const eventKey = `${event}:${orderId ?? providerSubscriptionId ?? callback ?? "unknown"}`;
+  const eventKey = `${event}:${orderId ?? providerSubscriptionId ?? (callback || "unknown")}`;
 
-  const { error: eventError } = await db.from("cakto_webhook_events").insert({
-    event_key: eventKey,
-    event_name: event,
-    order_id: orderId,
-  });
-  if (eventError?.code === "23505") return;
-  if (eventError) throw new Error("Não foi possível registrar o evento recebido.");
+  const { data: processed, error: lookupError } = await db.from("cakto_webhook_events")
+    .select("event_key").eq("event_key", eventKey).maybeSingle();
+  if (lookupError) throw new Error("Não foi possível verificar o evento recebido.");
+  if (processed) return;
 
   let userId: string | null = null;
   if (callback && /^[0-9a-f-]{36}$/i.test(callback)) {
@@ -75,7 +72,7 @@ async function processEvent(db: any, event: string, data: CaktoData, expectedPro
         updated_at: new Date().toISOString(),
       }, { onConflict: "provider_subscription_id" });
     }
-    await db.from("profiles").update({
+    const { error: profileError } = await db.from("profiles").update({
       plan: "complete",
       subscription_status: "active",
       cakto_subscription_id: providerSubscriptionId,
@@ -83,11 +80,17 @@ async function processEvent(db: any, event: string, data: CaktoData, expectedPro
       subscription_ends_at: null,
       subscription_updated_at: new Date().toISOString(),
     }).eq("id", userId);
+    if (profileError) throw new Error("Não foi possível liberar o plano após a confirmação.");
     if (callback) {
-      await db.from("cakto_checkout_sessions").update({
+      const { error: sessionError } = await db.from("cakto_checkout_sessions").update({
         status: "completed", order_id: orderId, completed_at: new Date().toISOString(),
       }).eq("id", callback);
+      if (sessionError) throw new Error("Não foi possível concluir a sessão de checkout.");
     }
+    const { error: saveEventError } = await db.from("cakto_webhook_events").insert({
+      event_key: eventKey, event_name: event, order_id: orderId,
+    });
+    if (saveEventError && saveEventError.code !== "23505") throw new Error("Não foi possível registrar o evento processado.");
     return;
   }
 
@@ -113,14 +116,20 @@ async function processEvent(db: any, event: string, data: CaktoData, expectedPro
   } else if (inactiveEvents[event]) {
     const status = inactiveEvents[event]!;
     if (providerSubscriptionId) {
-      await db.from("cakto_subscriptions").update({ status, updated_at: new Date().toISOString() })
+      const { error: subscriptionError } = await db.from("cakto_subscriptions").update({ status, updated_at: new Date().toISOString() })
         .eq("provider_subscription_id", providerSubscriptionId);
+      if (subscriptionError) throw new Error("Não foi possível atualizar a assinatura.");
     }
-    await db.from("profiles").update({
+    const { error: profileError } = await db.from("profiles").update({
       plan: "free", subscription_status: status,
       subscription_updated_at: new Date().toISOString(),
     }).eq("id", userId);
+    if (profileError) throw new Error("Não foi possível atualizar o acesso do usuário.");
   }
+  const { error: saveEventError } = await db.from("cakto_webhook_events").insert({
+    event_key: eventKey, event_name: event, order_id: orderId,
+  });
+  if (saveEventError && saveEventError.code !== "23505") throw new Error("Não foi possível registrar o evento processado.");
 }
 
 export const Route = createFileRoute("/api/public/cakto/webhook")({
