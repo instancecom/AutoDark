@@ -89,9 +89,13 @@ async function startDue(db: Admin, key: string, now: Date) {
         const isImage = video.media_type === "image";
         if (isImage && format === "REELS") throw new Error("Imagens não podem ser publicadas como Reels. Escolha Feed ou Stories.");
         const mediaParams: Record<string, string> = {
-          media_type: format === "REELS" ? "REELS" : format === "STORIES" ? "STORIES" : isImage ? "IMAGE" : "VIDEO",
           caption: instagramCaption(draft.caption, draft.hashtags),
         };
+        // Meta expects image_url without media_type for a normal Feed photo.
+        // Stories and video posts require an explicit media_type.
+        if (format === "REELS") mediaParams["media_type"] = "REELS";
+        else if (format === "STORIES") mediaParams["media_type"] = "STORIES";
+        else if (!isImage) mediaParams["media_type"] = "VIDEO";
         if (isImage) mediaParams["image_url"] = signed.signedUrl;
         else mediaParams["video_url"] = signed.signedUrl;
         if (format === "REELS") mediaParams["share_to_feed"] = "true";
@@ -101,7 +105,12 @@ async function startDue(db: Admin, key: string, now: Date) {
         });
         if (typeof container["id"] !== "string") throw new Error("Resposta inesperada do Instagram.");
         await db.from("publications" as any).update({
-          metadata: { account_id: account.provider_account_id, container_id: container["id"] },
+          metadata: {
+            account_id: account.provider_account_id,
+            container_id: container["id"],
+            instagram_format: format,
+            media_kind: isImage ? "image" : "video",
+          },
         }).eq("id", pub.id);
       } catch (e) {
         await fail(db, pub.id, video.id, e instanceof Error ? e.message : "Falha ao enviar o vídeo.");
@@ -129,11 +138,13 @@ async function finishProcessing(db: Admin, key: string, now: Date) {
     try {
       const token = pub.channel_id ? await channelToken(db, pub.channel_id, key) : null;
       if (!token) throw new Error("Conta do Instagram sem autorização. Conecte novamente.");
-      const status = await graph(containerId, token, { params: { fields: "status_code" } });
-      if (status["status_code"] === "ERROR" || status["status_code"] === "EXPIRED") throw new Error("O Instagram não conseguiu processar o vídeo (formato ou duração inválidos).");
-      if (status["status_code"] !== "FINISHED") {
-        if (now.getTime() - new Date(pub.scheduled_at).getTime() > 2 * 3600000) throw new Error("O Instagram demorou demais para processar o vídeo.");
-        continue;
+      if (meta["media_kind"] !== "image") {
+        const status = await graph(containerId, token, { params: { fields: "status_code" } });
+        if (status["status_code"] === "ERROR" || status["status_code"] === "EXPIRED") throw new Error("O Instagram não conseguiu processar a mídia (formato ou duração inválidos).");
+        if (status["status_code"] !== "FINISHED") {
+          if (now.getTime() - new Date(pub.scheduled_at).getTime() > 2 * 3600000) throw new Error("O Instagram demorou demais para processar a mídia.");
+          continue;
+        }
       }
       const published = await graph(`${accountId}/media_publish`, token, { method: "POST", params: { creation_id: containerId } });
       if (typeof published["id"] !== "string") throw new Error("Resposta inesperada do Instagram.");
