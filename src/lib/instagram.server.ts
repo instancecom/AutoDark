@@ -89,7 +89,7 @@ export async function callbackInstagram(request: Request) {
       return result("failed");
     }
     const token = z.object({ access_token: z.string().min(1), expires_in: z.number().positive().optional() }).parse(await response.json());
-    const business = z.object({ id: z.string().regex(/^\\d+$/), client_business_id: z.string().regex(/^\\d+$/) }).parse(
+    const business = z.object({ id: z.string().regex(/^\d+$/), client_business_id: z.string().regex(/^\d+$/) }).parse(
       await graph("me", token.access_token, { fields: "id,client_business_id" }),
     );
     const accountSchema = z.object({ id: z.string().regex(/^\d+$/), username: z.string().max(100) });
