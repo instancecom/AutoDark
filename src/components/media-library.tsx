@@ -1,6 +1,6 @@
 import { useRef, useState, type ChangeEvent } from "react";
 import { useRouter } from "@tanstack/react-router";
-import { Upload, Trash2, Scan, Clapperboard, Check, Search } from "lucide-react";
+import { Upload, Trash2, Scan, Clapperboard, Check, Search, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
@@ -19,6 +19,7 @@ export function MediaLibrary({ data, kind }: { data: WorkspaceData; kind: "video
   const [sortBy, setSortBy] = useState("newest");
   const [selected, setSelected] = useState<string[]>([]);
   const [review, setReview] = useState<string | null>(null);
+  const [bulkEditor, setBulkEditor] = useState(false);
   const [busy, setBusy] = useState(false);
   const frames = kind === "frames";
   const allItems = frames ? data.frames : data.videos;
@@ -204,6 +205,11 @@ export function MediaLibrary({ data, kind }: { data: WorkspaceData; kind: "video
         <select aria-label="Ordenar arquivos" value={sortBy} onChange={(e) => setSortBy(e.target.value)} className="library-filter"><option value="newest">Mais recentes</option><option value="oldest">Mais antigos</option><option value="name">Nome (A–Z)</option></select>
         <span className="eyebrow">{items.length} de {allItems.length} arquivos</span>
         {items.length > 0 && <Button variant="ghost" size="sm" onClick={() => setSelected(selected.length === items.length ? [] : items.map((v) => v.id))}>{selected.length === items.length ? "Limpar seleção" : "Selecionar todos"}</Button>}
+        {selected.length > 0 && !frames && (
+          <Button variant="outline" size="sm" onClick={() => setBulkEditor(true)}>
+            <Check /> Preparar publicações ({selected.length})
+          </Button>
+        )}
         {selected.length > 0 && (
           <Button variant="destructive" size="sm" onClick={() => remove(selected)}>
             <Trash2 /> Excluir ({selected.length})
@@ -275,9 +281,140 @@ export function MediaLibrary({ data, kind }: { data: WorkspaceData; kind: "video
         </div>
       )}
       {video && <Review data={data} video={video} close={() => setReview(null)} />}
+      {bulkEditor && <BulkPublicationEditor videos={data.videos.filter((v) => selected.includes(v.id))} close={() => setBulkEditor(false)} />}
     </WorkspaceShell>
   );
 }
+
+const captionPlatforms = ["instagram", "tiktok", "youtube"] as const;
+type BatchMode = "shared" | "individual";
+type BatchDraft = { caption: string; hashtags: string };
+
+function cleanHashtags(value: string) {
+  const tags = value.split(/[\s,]+/).map((tag) => tag.trim()).filter(Boolean);
+  return [...new Set(tags.map((tag) => tag.startsWith("#") ? tag : "#" + tag.replace(/^#+/, "")).filter((tag) => tag.length > 1))].join(" ");
+}
+
+function BulkPublicationEditor({
+  videos,
+  close,
+}: {
+  videos: WorkspaceData["videos"];
+  close: () => void;
+}) {
+  const router = useRouter();
+  const [captionMode, setCaptionMode] = useState<BatchMode>("shared");
+  const [hashtagMode, setHashtagMode] = useState<BatchMode>("shared");
+  const [sharedCaption, setSharedCaption] = useState("");
+  const [sharedHashtags, setSharedHashtags] = useState("");
+  const [drafts, setDrafts] = useState<Record<string, BatchDraft>>(() =>
+    Object.fromEntries(videos.map((video) => {
+      const draft = readCaption(video.metadata, "instagram");
+      return [video.id, { caption: draft.caption, hashtags: draft.hashtags }];
+    })),
+  );
+  const [saving, setSaving] = useState(false);
+
+  function updateDraft(id: string, field: keyof BatchDraft, value: string) {
+    setDrafts((current) => ({
+      ...current,
+      [id]: { ...(current[id] ?? { caption: "", hashtags: "" }), [field]: value },
+    }));
+  }
+
+  async function saveBatch() {
+    if (!videos.length || saving) return;
+    setSaving(true);
+    let saved = 0;
+    let failed = 0;
+    for (const video of videos) {
+      const draft = drafts[video.id] ?? { caption: "", hashtags: "" };
+      const caption = captionMode === "shared" ? sharedCaption : draft.caption;
+      const hashtags = cleanHashtags(hashtagMode === "shared" ? sharedHashtags : draft.hashtags);
+      let metadata = video.metadata;
+      for (const platform of captionPlatforms) {
+        const previous = readCaption(metadata, platform);
+        metadata = saveCaption(metadata, platform, { ...previous, caption, hashtags }) as typeof metadata;
+      }
+      const result = await supabase.from("videos").update({ metadata }).eq("id", video.id);
+      if (result.error) failed += 1;
+      else saved += 1;
+    }
+    if (failed) toast.error("\${saved} vídeo(s) salvos; \${failed} não puderam ser atualizados.");
+    else toast.success("Publicações preparadas para " + saved + " vídeo(s).");
+    setSaving(false);
+    if (!failed) close();
+    await router.invalidate();
+  }
+
+  return (
+    <div className="fixed inset-0 z-[60] bg-foreground/50 flex items-center justify-center p-3 sm:p-5" role="dialog" aria-modal="true" aria-label="Preparar publicações em lote">
+      <div className="form-dialog batch-editor bg-card border border-border rounded-lg w-full max-w-4xl max-h-[92vh] overflow-auto">
+        <div className="section-title">
+          <div>
+            <span className="eyebrow">PUBLICAÇÃO EM LOTE</span>
+            <h2 className="text-lg font-bold mt-1">Preparar {videos.length} vídeos</h2>
+            <p className="subtitle">Distribua legendas e hashtags para o lote ou personalize cada publicação.</p>
+          </div>
+          <Button variant="ghost" onClick={close}>Fechar</Button>
+        </div>
+        <section className="batch-editor-section">
+          <div className="batch-editor-heading">
+            <div><strong>Legendas</strong><p>Escolha como a legenda será aplicada aos vídeos.</p></div>
+            <div className="batch-mode-switch">
+              <button type="button" className={captionMode === "shared" ? "active" : ""} onClick={() => setCaptionMode("shared")}>Uma para todos</button>
+              <button type="button" className={captionMode === "individual" ? "active" : ""} onClick={() => setCaptionMode("individual")}>Individual</button>
+            </div>
+          </div>
+          {captionMode === "shared" ? (
+            <label className="field">Legenda-base do lote<textarea rows={4} value={sharedCaption} onChange={(e) => setSharedCaption(e.target.value)} placeholder="Escreva a legenda que será aplicada a todos os vídeos..." /></label>
+          ) : (
+            <div className="batch-video-list">
+              {videos.map((video, index) => (
+                <article className="batch-video-item" key={video.id}>
+                  <div className="batch-video-title"><span>{String(index + 1).padStart(2, "0")}</span><strong title={video.name}>{video.name}</strong></div>
+                  <label className="field">Legenda deste vídeo<textarea rows={3} value={drafts[video.id]?.caption ?? ""} onChange={(e) => updateDraft(video.id, "caption", e.target.value)} placeholder="Escreva uma legenda individual..." /></label>
+                </article>
+              ))}
+            </div>
+          )}
+          <div className="batch-variation">
+            <div className="batch-variation-copy"><Sparkles size={17} /><span><strong>Variar a legenda para cada vídeo</strong><small>Gera versões diferentes mantendo o contexto e a mensagem da legenda-base.</small></span></div>
+            <Button type="button" size="sm" variant="outline" disabled title="A geração inteligente ainda não está conectada"><Sparkles size={15} /> Variações com IA</Button>
+          </div>
+          <p className="batch-editor-note">A geração automática de variações depende da conexão com o serviço de IA. Nesta etapa, você já pode editar cada legenda individualmente.</p>
+        </section>
+        <section className="batch-editor-section">
+          <div className="batch-editor-heading">
+            <div><strong>Hashtags</strong><p>Digite uma vez para todo o lote ou escolha hashtags por vídeo.</p></div>
+            <div className="batch-mode-switch">
+              <button type="button" className={hashtagMode === "shared" ? "active" : ""} onClick={() => setHashtagMode("shared")}>Um conjunto para todos</button>
+              <button type="button" className={hashtagMode === "individual" ? "active" : ""} onClick={() => setHashtagMode("individual")}>Individual</button>
+            </div>
+          </div>
+          {hashtagMode === "shared" ? (
+            <label className="field">Hashtags do lote<input value={sharedHashtags} onChange={(e) => setSharedHashtags(e.target.value)} placeholder="#motivacao #curiosidades #historias" /></label>
+          ) : (
+            <div className="batch-video-list">
+              {videos.map((video, index) => (
+                <article className="batch-video-item" key={video.id}>
+                  <div className="batch-video-title"><span>{String(index + 1).padStart(2, "0")}</span><strong title={video.name}>{video.name}</strong></div>
+                  <label className="field">Hashtags deste vídeo<input value={drafts[video.id]?.hashtags ?? ""} onChange={(e) => updateDraft(video.id, "hashtags", e.target.value)} placeholder="#tema #assunto #canal" /></label>
+                </article>
+              ))}
+            </div>
+          )}
+          <div className="batch-hashtag-note"><strong>Um campo, vários destinos</strong><span>As hashtags serão organizadas e salvas nos rascunhos de Instagram Reels, TikTok e YouTube Shorts para cada vídeo. Você poderá revisar o conteúdo por plataforma antes da publicação.</span></div>
+        </section>
+        <div className="batch-editor-footer">
+          <span>{videos.length} vídeos selecionados · alterações salvas como rascunho</span>
+          <div><Button variant="ghost" onClick={close} disabled={saving}>Cancelar</Button><Button onClick={saveBatch} disabled={saving || !videos.length}><Check /> {saving ? "Salvando..." : "Salvar lote"}</Button></div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function Review({
   data,
   video,
