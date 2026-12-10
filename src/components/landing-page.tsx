@@ -363,9 +363,11 @@ export function LandingPage() {
                 <div className="marketing-plan-divider"/>
                 <p className="marketing-plan-includes">O essencial para começar</p>
                 <ul>
-                  <li><Check size={15}/> Acesso à plataforma</li>
-                  <li><Check size={15}/> Biblioteca de vídeos</li>
-                  <li><Check size={15}/> Recursos essenciais para começar</li>
+                  <li><Check size={15}/> 1 canal Instagram conectado</li>
+                  <li><Check size={15}/> Até 20 vídeos na biblioteca</li>
+                  <li><Check size={15}/> 1 modelo visual por canal</li>
+                  <li><Check size={15}/> Até 3 horários semanais para planejamento</li>
+                  <li><Check size={15}/> Painel básico de acompanhamento</li>
                 </ul>
               </article>
               <article className="marketing-plan-card marketing-plan-card-featured" data-reveal>
@@ -378,11 +380,13 @@ export function LandingPage() {
                 <div className="marketing-plan-divider"/>
                 <p className="marketing-plan-includes">A experiência completa da AutoDark</p>
                 <ul>
-                  <li><Check size={15}/> Todos os recursos da plataforma</li>
-                  <li><Check size={15}/> Modelos visuais reutilizáveis</li>
-                  <li><Check size={15}/> Programação de publicações</li>
-                  <li><Check size={15}/> Acompanhamento da fila e status</li>
-                  <li><Check size={15}/> Suporte à sua rotina de conteúdo</li>
+                  <li><Check size={15}/> Até 5 canais Instagram conectados</li>
+                  <li><Check size={15}/> Até 500 vídeos por canal</li>
+                  <li><Check size={15}/> Modelos visuais sem limite artificial</li>
+                  <li><Check size={15}/> Horários semanais ilimitados</li>
+                  <li><Check size={15}/> Publicação automática de Reels</li>
+                  <li><Check size={15}/> IA para variações de legendas e edição em lote</li>
+                  <li><Check size={15}/> Painel e histórico completos</li>
                 </ul>
               </article>
             </div>
@@ -397,11 +401,14 @@ export function LandingPage() {
                   <span>O que está incluído</span><strong>Freemium</strong><strong>Completo</strong>
                 </div>
                 <div className="marketing-plan-comparison-row"><span>Acesso à plataforma</span><span>Sim</span><strong>Sim</strong></div>
-                <div className="marketing-plan-comparison-row"><span>Organização da biblioteca</span><span>Recursos essenciais</span><strong>Recursos completos</strong></div>
-                <div className="marketing-plan-comparison-row"><span>Modelos visuais reutilizáveis</span><span>—</span><strong><Check size={16}/></strong></div>
-                <div className="marketing-plan-comparison-row"><span>Programação de publicações</span><span>—</span><strong><Check size={16}/></strong></div>
-                <div className="marketing-plan-comparison-row"><span>Acompanhamento da fila e status</span><span>—</span><strong><Check size={16}/></strong></div>
-                <div className="marketing-plan-comparison-row"><span>Suporte à rotina de conteúdo</span><span>—</span><strong><Check size={16}/></strong></div>
+                <div className="marketing-plan-comparison-row"><span>Canais Instagram</span><span>1</span><strong>Até 5</strong></div>
+                <div className="marketing-plan-comparison-row"><span>Vídeos por canal</span><span>Até 20</span><strong>Até 500</strong></div>
+                <div className="marketing-plan-comparison-row"><span>Modelos visuais</span><span>1 por canal</span><strong>Sem limite artificial</strong></div>
+                <div className="marketing-plan-comparison-row"><span>Horários semanais</span><span>Até 3</span><strong>Ilimitados</strong></div>
+                <div className="marketing-plan-comparison-row"><span>Publicação automática de Reels</span><span>—</span><strong><Check size={16}/></strong></div>
+                <div className="marketing-plan-comparison-row"><span>Variações de legendas com IA</span><span>—</span><strong><Check size={16}/></strong></div>
+                <div className="marketing-plan-comparison-row"><span>Edição e preparação em lote</span><span>—</span><strong><Check size={16}/></strong></div>
+                <div className="marketing-plan-comparison-row"><span>Painel e histórico</span><span>Básicos</span><strong>Completos</strong></div>
               </div>
               <p className="marketing-plan-comparison-footnote">Os recursos e condições de cada plano são apresentados na própria plataforma.</p>
             </div>
