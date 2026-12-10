@@ -538,7 +538,6 @@ function BulkPublicationEditor({
           <div><Button variant="ghost" onClick={close} disabled={saving}>Cancelar</Button><Button onClick={saveBatch} disabled={saving || !videos.length}><Check /> {saving ? "Salvando..." : "Salvar lote"}</Button></div>
         </div>
       </div>
-      {studioOpen && <PublicationStudio mediaUrl={video.url} mediaType={video.media_type === "image" ? "image" : "video"} initialDesign={initialDesign} onSave={saveDesign} onClose={() => setStudioOpen(false)} />}
     </div>
   );
 }
@@ -672,12 +671,13 @@ function Review({
               <Check /> Salvar rascunho
             </Button>
             <p className="subtitle">
-              A aprovação será liberada após configurar o processamento real do vídeo e a conta de
-              destino.
+              O projeto visual fica salvo no rascunho. A composição no arquivo final será aplicada
+              pela etapa de renderização antes da publicação.
             </p>
           </div>
         </div>
       </div>
+      {studioOpen && <PublicationStudio mediaUrl={video.url} mediaType={video.media_type === "image" ? "image" : "video"} initialDesign={initialDesign} onSave={saveDesign} onClose={() => setStudioOpen(false)} />}
     </div>
   );
 }
