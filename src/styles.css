@@ -1295,3 +1295,10 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 ::selection { background: color-mix(in oklch, var(--primary) 42%, transparent); color: var(--foreground); }
 ::-webkit-scrollbar-thumb { background: color-mix(in oklch, var(--primary) 38%, var(--muted)); border-radius: 999px; }
 ::-webkit-scrollbar-thumb:hover { background: color-mix(in oklch, var(--primary) 58%, var(--muted)); }
+
+
+/* AutoDark brand logo */
+.brand-logo{display:block;width:clamp(148px,18vw,218px);height:auto;object-fit:contain;max-height:68px}
+.marketing-header .brand-logo,.marketing-footer .brand-logo{width:clamp(160px,19vw,230px);max-height:76px}
+.auth-screen>.brand-logo{width:min(260px,72vw);margin:0 auto 2rem}
+@media(max-width:640px){.brand-logo{width:154px;max-height:50px}.marketing-header .brand-logo,.marketing-footer .brand-logo{width:164px}}
