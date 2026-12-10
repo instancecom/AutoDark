@@ -65,7 +65,7 @@ async function startDue(db: Admin, key: string, now: Date) {
         .eq("user_id", userId).eq("channel_id", channelId).eq("platform", "instagram")
         .eq("scheduled_at", at.toISOString()).neq("status", "cancelled").maybeSingle();
       if (existing) continue;
-      const { data: video } = await db.from("videos" as any).select("id, path, metadata")
+      const { data: video } = await db.from("videos" as any).select("id, path, metadata, media_type")
         .eq("user_id", userId).eq("channel_id", channelId)
         .in("status", ["imported", "customizing", "review", "approved"])
         .order("created_at").limit(1).maybeSingle();
@@ -83,9 +83,21 @@ async function startDue(db: Admin, key: string, now: Date) {
         const { data: signed } = await db.storage.from(BUCKET).createSignedUrl(video.path, 3600);
         if (!signed) throw new Error("Não foi possível preparar o arquivo do vídeo.");
         const draft = readCaption(video.metadata, "instagram");
+        const metadata = (video.metadata ?? {}) as Record<string, unknown>;
+        const requestedFormat = metadata["instagram_format"];
+        const format = requestedFormat === "FEED" || requestedFormat === "STORIES" ? requestedFormat : "REELS";
+        const isImage = video.media_type === "image";
+        if (isImage && format === "REELS") throw new Error("Imagens não podem ser publicadas como Reels. Escolha Feed ou Stories.");
+        const mediaParams: Record<string, string> = {
+          media_type: format === "REELS" ? "REELS" : format === "STORIES" ? "STORIES" : isImage ? "IMAGE" : "VIDEO",
+          caption: instagramCaption(draft.caption, draft.hashtags),
+        };
+        if (isImage) mediaParams["image_url"] = signed.signedUrl;
+        else mediaParams["video_url"] = signed.signedUrl;
+        if (format === "REELS") mediaParams["share_to_feed"] = "true";
         const container = await graph(`${account.provider_account_id}/media`, token, {
           method: "POST",
-          params: { media_type: "REELS", video_url: signed.signedUrl, caption: instagramCaption(draft.caption, draft.hashtags), share_to_feed: "true" },
+          params: mediaParams,
         });
         if (typeof container["id"] !== "string") throw new Error("Resposta inesperada do Instagram.");
         await db.from("publications" as any).update({
