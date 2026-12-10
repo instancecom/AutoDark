@@ -125,6 +125,7 @@ export function MediaLibrary({ data, kind }: { data: WorkspaceData; kind: "video
                 duration,
                 media_type: mediaType,
                 size_bytes: file.size,
+                metadata: mediaType === "image" ? { media_width: width, media_height: height } : {},
                 channel_id: data.channelId,
               });
         if (resultDb.error) throw resultDb.error;
@@ -434,7 +435,20 @@ function BulkPublicationEditor({
                 <label className="field">Publicar como
                   <select
                     value={formats[video.id] ?? (video.media_type === "image" ? "FEED" : "REELS")}
-                    onChange={(e) => setFormats((current) => ({ ...current, [video.id]: e.target.value as "REELS" | "FEED" | "STORIES" }))}
+                    onChange={(e) => {
+                      const next = e.target.value as "REELS" | "FEED" | "STORIES";
+                      if (next === "FEED" && video.media_type === "image") {
+                        const media = video.metadata as Record<string, unknown>;
+                        const width = Number(media.media_width ?? 0);
+                        const height = Number(media.media_height ?? 0);
+                        const ratio = width && height ? width / height : 1;
+                        if (ratio < 0.8 || ratio > 1.91) {
+                          toast.error("Para o Feed, a imagem precisa ter proporção entre 4:5 e 1,91:1. Use Stories para este formato.");
+                          return;
+                        }
+                      }
+                      setFormats((current) => ({ ...current, [video.id]: next }));
+                    }}
                   >
                     {video.media_type !== "image" && <option value="REELS">Reels</option>}
                     <option value="FEED">Feed</option>
