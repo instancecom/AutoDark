@@ -109,7 +109,6 @@ export interface FileRoutesByFullPath {
   '/data-deletion': typeof DataDeletionRoute
   '/api/public/meta/data-deletion': typeof ApiPublicMetaDataDeletionRoute
   '/api/public/meta/deauthorize': typeof ApiPublicMetaDeauthorizeRoute
-  '/api/public/meta/deauthorize': typeof ApiPublicMetaDeauthorizeRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/frames': typeof AuthenticatedFramesRoute
   '/publications': typeof AuthenticatedPublicationsRoute
@@ -128,6 +127,7 @@ export interface FileRoutesByTo {
   '/terms': typeof TermsRoute
   '/data-deletion': typeof DataDeletionRoute
   '/api/public/meta/data-deletion': typeof ApiPublicMetaDataDeletionRoute
+  '/api/public/meta/deauthorize': typeof ApiPublicMetaDeauthorizeRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/frames': typeof AuthenticatedFramesRoute
   '/publications': typeof AuthenticatedPublicationsRoute
@@ -148,6 +148,7 @@ export interface FileRoutesById {
   '/terms': typeof TermsRoute
   '/data-deletion': typeof DataDeletionRoute
   '/api/public/meta/data-deletion': typeof ApiPublicMetaDataDeletionRoute
+  '/api/public/meta/deauthorize': typeof ApiPublicMetaDeauthorizeRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/frames': typeof AuthenticatedFramesRoute
   '/_authenticated/publications': typeof AuthenticatedPublicationsRoute
@@ -169,7 +170,6 @@ export interface FileRouteTypes {
     | '/data-deletion'
     | '/api/public/meta/data-deletion'
     | '/api/public/meta/deauthorize'
-    | '/api/public/meta/deauthorize'
     | '/dashboard'
     | '/frames'
     | '/publications'
@@ -188,6 +188,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/data-deletion'
     | '/api/public/meta/data-deletion'
+    | '/api/public/meta/deauthorize'
     | '/dashboard'
     | '/frames'
     | '/publications'
@@ -207,6 +208,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/data-deletion'
     | '/api/public/meta/data-deletion'
+    | '/api/public/meta/deauthorize'
     | '/_authenticated/dashboard'
     | '/_authenticated/frames'
     | '/_authenticated/publications'
