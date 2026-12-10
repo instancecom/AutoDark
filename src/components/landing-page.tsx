@@ -155,7 +155,6 @@ export function LandingPage() {
 
         <section className="marketing-section" id="recursos">
           <div className="marketing-section-heading" data-reveal>
-            <div className="marketing-kicker">TUDO CONECTADO</div>
             <h2>Sua operação de conteúdo, <span>sob controle.</span></h2>
             <p>Da produção em escala de contas dark à gestão de um perfil pessoal ou comercial: mantenha vídeos, modelos e horários organizados em um só lugar.</p>
           </div>
@@ -174,7 +173,6 @@ export function LandingPage() {
         <section className="marketing-capabilities">
           <div className="marketing-capabilities-inner">
             <div className="marketing-capabilities-heading" data-reveal>
-              <div className="marketing-kicker">O QUE VOCÊ CONSEGUE FAZER</div>
               <h2>Ferramentas para gerenciar <span>toda a rotina de conteúdo.</span></h2>
               <p>Do arquivo de vídeo à publicação: conheça as funções que ajudam a organizar, preparar, programar e acompanhar sua operação — especialmente útil para contas dark e páginas de nicho.</p>
             </div>
@@ -227,7 +225,6 @@ export function LandingPage() {
 
         <section className="marketing-how" id="como-funciona">
           <div className="marketing-how-copy" data-reveal="left">
-            <div className="marketing-kicker">SIMPLES DE ACOMPANHAR</div>
             <h2>Da ideia à publicação. <span>Em um fluxo só.</span></h2>
             <p>Se você administra uma conta dark, um perfil de nicho ou uma marca pessoal, acompanhe o que está pronto e o que vem a seguir.</p>
             <Link to="/auth" className="marketing-inline-cta">Organizar meu conteúdo <ArrowRight size={16} /></Link>
@@ -245,10 +242,8 @@ export function LandingPage() {
 
         <section className="marketing-proof" id="provas-reais">
           <div className="marketing-proof-heading" data-reveal>
-            <div className="marketing-kicker">PARA QUEM LEVA CONTEÚDO A SÉRIO</div>
             <h2>Provas reais. <span>Experiências reais.</span></h2>
             <p>Espaço para mostrar experiências reais de quem organiza e publica conteúdo com a AutoDark — em contas dark e outros tipos de perfil.</p>
-            <div className="marketing-proof-hint"><span className="marketing-proof-hint-dot"/> Passe o mouse sobre os cards para pausar</div>
           </div>
           <div className="marketing-proof-marquee" aria-label="Carrossel de provas reais">
             <div className="marketing-proof-track">
@@ -272,14 +267,12 @@ export function LandingPage() {
               ))}
             </div>
           </div>
-          <p className="marketing-proof-caption">Os espaços estão preparados para receber imagens verticais no formato 9:16.</p>
         </section>
 
         <section className="marketing-pricing" id="assinatura">
           <div className="marketing-pricing-inner">
             <div className="marketing-pricing-heading" data-reveal>
-              <div className="marketing-kicker">PLANOS SIMPLES, SEM COMPLICAÇÃO</div>
-              <h2>Comece grátis. <span>Evolua quando quiser.</span></h2>
+                <h2>Comece grátis. <span>Evolua quando quiser.</span></h2>
               <p>Comece a estruturar sua operação de conteúdo gratuitamente. Quando quiser ampliar sua rotina, tenha acesso à experiência completa.</p>
             </div>
             <div className="marketing-pricing-grid">
@@ -315,14 +308,12 @@ export function LandingPage() {
                 </ul>
               </article>
             </div>
-            <p className="marketing-pricing-note">O plano completo custa R$ 29,90 por mês. O checkout será disponibilizado em breve.</p>
           </div>
         </section>
 
         <section className="marketing-faq" id="duvidas">
           <div className="marketing-faq-inner">
             <div className="marketing-faq-heading" data-reveal>
-              <div className="marketing-kicker">PERGUNTAS FREQUENTES</div>
               <h2>Ficou com alguma <span>dúvida?</span></h2>
               <p>Algumas respostas para você conhecer melhor a AutoDark.</p>
             </div>
