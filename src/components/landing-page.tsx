@@ -1,4 +1,8 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
+import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
+import { beginCaktoCheckout } from "@/lib/billing.functions";
 import { Link } from "@tanstack/react-router";
 import {
   ArrowRight,
@@ -51,6 +55,27 @@ const steps = [
 ];
 
 export function LandingPage() {
+  const startCheckout = useServerFn(beginCaktoCheckout);
+  const [checkoutLoading, setCheckoutLoading] = useState(false);
+
+  async function subscribe() {
+    const { data: sessionData } = await supabase.auth.getSession();
+    if (!sessionData.session) {
+      window.location.assign("/auth");
+      return;
+    }
+    setCheckoutLoading(true);
+    try {
+      const result = await startCheckout();
+      if (result.url) window.location.assign(result.url);
+      else toast.error(result.error ?? "Não foi possível iniciar o checkout.");
+    } catch {
+      toast.error("Não foi possível iniciar a contratação. Tente novamente.");
+    } finally {
+      setCheckoutLoading(false);
+    }
+  }
+
   useEffect(() => {
     const elements = document.querySelectorAll<HTMLElement>("[data-reveal]");
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -349,7 +374,7 @@ export function LandingPage() {
                 <h3>Completo</h3>
                 <p className="marketing-plan-description">Para quem publica com frequência e quer uma rotina mais organizada: reúna modelos visuais, programação e acompanhamento das publicações em um só lugar.</p>
                 <div className="marketing-plan-price"><strong>R$ 29,90</strong><span>/ mês</span></div>
-                <Link to="/auth" className="marketing-plan-button marketing-plan-button-primary">Quero o plano completo <ArrowRight size={16}/></Link>
+                <button type="button" className="marketing-plan-button marketing-plan-button-primary" onClick={subscribe} disabled={checkoutLoading}>{checkoutLoading ? "Preparando checkout…" : "Quero o plano completo"} {!checkoutLoading && <ArrowRight size={16}/>}</button>
                 <div className="marketing-plan-divider"/>
                 <p className="marketing-plan-includes">A experiência completa da AutoDark</p>
                 <ul>
