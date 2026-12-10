@@ -15,7 +15,7 @@ export function validateFrame(type: string, width: number, height: number, trans
 
 export const MAX_IMAGE_SIZE = 8 * 1024 * 1024;
 export function validateInstagramImage(file: { type: string; size: number }, width: number, height: number) {
-  if (file.type !== "image/jpeg") return "Para Feed e Stories, envie imagens em JPG/JPEG.";
+  if (!["image/jpeg", "image/png"].includes(file.type)) return "Use imagens JPG/JPEG ou PNG para Feed e Stories.";
   if (file.size === 0) return "A imagem está vazia.";
   if (file.size > MAX_IMAGE_SIZE) return "A imagem deve ter até 8 MB.";
   if (width < 320 || width > 1440) return "A largura da imagem deve ficar entre 320 e 1.440 pixels.";
