@@ -75,6 +75,7 @@ export function LandingPage() {
         <nav className="marketing-nav" aria-label="Navegação principal">
           <a href="#recursos">Recursos</a>
           <a href="#como-funciona">Como funciona</a>
+          <a href="#provas-reais">Provas reais</a>
           <a href="#assinatura">Planos</a>
           <a href="#duvidas">Dúvidas</a>
         </nav>
@@ -236,6 +237,38 @@ export function LandingPage() {
               </div>
             ))}
           </div>
+        </section>
+
+        <section className="marketing-proof" id="provas-reais">
+          <div className="marketing-proof-heading" data-reveal>
+            <div className="marketing-kicker">RESULTADOS DE QUEM USA</div>
+            <h2>Provas reais. <span>Experiências reais.</span></h2>
+            <p>Veja relatos e resultados compartilhados por quem já usa a AutoDark no dia a dia.</p>
+            <div className="marketing-proof-hint"><span className="marketing-proof-hint-dot"/> Passe o mouse sobre os cards para pausar</div>
+          </div>
+          <div className="marketing-proof-marquee" aria-label="Carrossel de provas reais">
+            <div className="marketing-proof-track">
+              {[1, 2, 3, 4, 5, 6].map((item) => (
+                <article className="marketing-proof-card" key={`proof-${item}`}>
+                  <div className="marketing-proof-placeholder">
+                    <span className="marketing-proof-placeholder-icon"><Instagram size={23}/></span>
+                    <strong>Seu print aqui</strong>
+                    <small>Adicione sua prova real {String(item).padStart(2, "0")}</small>
+                  </div>
+                </article>
+              ))}
+              {[1, 2, 3, 4, 5, 6].map((item) => (
+                <article className="marketing-proof-card" key={`proof-copy-${item}`} aria-hidden="true">
+                  <div className="marketing-proof-placeholder">
+                    <span className="marketing-proof-placeholder-icon"><Instagram size={23}/></span>
+                    <strong>Seu print aqui</strong>
+                    <small>Adicione sua prova real {String(item).padStart(2, "0")}</small>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+          <p className="marketing-proof-caption">Os espaços estão preparados para receber imagens verticais no formato 9:16.</p>
         </section>
 
         <section className="marketing-pricing" id="assinatura">
