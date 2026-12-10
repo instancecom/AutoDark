@@ -15,7 +15,7 @@ const navigation = [
   { to: '/publications', label: 'Publicações', icon: Send },
   { to: '/settings', label: 'Configurações', icon: Settings },
 ] as const;
-export function Brand() { return <img className="brand-logo" src="/autodark-logo.svg" alt="AutoDark — Crie. Agende. Publique. Automaticamente." />; }
+export function Brand() { return <img className="brand-logo" src="/autodark-logo.png" alt="AutoDark — Crie. Agende. Publique. Automaticamente." />; }
 export function WorkspaceShell({ children, data }: { children: ReactNode; data?: WorkspaceData }) {
   const [open,setOpen] = useState(false);
   const [shortcutsOpen,setShortcutsOpen] = useState(false);
