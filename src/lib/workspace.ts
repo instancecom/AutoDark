@@ -7,7 +7,7 @@ export const getWorkspace = createServerFn({ method: "GET" })
   .inputValidator(z.object({ channelId: z.string().uuid().optional() }).optional())
   .handler(async ({ context, data }) => {
     const db = context.supabase;
-    const { data: accountRows, error: accountsError } = await db.from("social_accounts")
+    const { data: accountRows, error: accountsError } = await db.from("social_accounts" as any)
       .select("id, platform, provider_account_id, username, status, connected_at, paused")
       .eq("user_id", context.userId).order("connected_at");
     if (accountsError) throw new Error("Não foi possível carregar suas contas. Tente novamente.");
