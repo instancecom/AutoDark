@@ -1525,3 +1525,71 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 @media(prefers-reduced-motion:reduce) {
   .marketing-plan-card,.marketing-plan-button { transition:none; }
 }
+
+/* Real proof carousel — portrait 9:16 cards with hover-to-pause */
+.marketing-proof {
+  position:relative; overflow:hidden; padding:108px 0 82px;
+  border-top:1px solid var(--border);
+  background:linear-gradient(180deg,color-mix(in oklch,var(--brand-violet) 5%,var(--background)),var(--background) 48%);
+}
+.marketing-proof-heading { max-width:760px; margin:0 auto 38px; padding:0 24px; text-align:center; }
+.marketing-proof-heading h2 { margin:17px 0 13px; font-size:clamp(34px,4vw,48px); line-height:1.1; letter-spacing:-.05em; }
+.marketing-proof-heading h2 span { color:var(--brand-violet); }
+.marketing-proof-heading p { max-width:590px; margin:0 auto; color:var(--muted-foreground); font-size:13px; line-height:1.85; }
+.marketing-proof-hint { display:flex; justify-content:center; align-items:center; gap:8px; margin-top:20px; color:var(--muted-foreground); font-size:10px; }
+.marketing-proof-hint-dot { width:7px; height:7px; border-radius:50%; background:var(--brand-cyan); box-shadow:0 0 12px color-mix(in oklch,var(--brand-cyan) 60%,transparent); }
+.marketing-proof-marquee { width:100%; overflow:hidden; padding:10px 0 20px; }
+.marketing-proof-track {
+  display:flex; width:max-content; gap:18px; padding-right:18px;
+  animation:marketing-proof-scroll 48s linear infinite;
+}
+.marketing-proof-marquee:hover .marketing-proof-track,
+.marketing-proof-marquee:focus-within .marketing-proof-track { animation-play-state:paused; }
+.marketing-proof-card {
+  position:relative; flex:0 0 auto; width:clamp(190px,17vw,238px);
+  aspect-ratio:9 / 16; overflow:hidden; border:1px solid var(--border);
+  border-radius:13px; background:var(--card);
+  box-shadow:0 18px 45px oklch(0 0 0 / 24%);
+  transition:transform .3s ease,border-color .3s ease,box-shadow .3s ease;
+}
+.marketing-proof-card:hover {
+  transform:translateY(-6px) scale(1.015);
+  border-color:color-mix(in oklch,var(--brand-violet) 65%,var(--border));
+  box-shadow:0 22px 55px color-mix(in oklch,var(--brand-violet) 18%,transparent);
+}
+.marketing-proof-placeholder {
+  position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;
+  gap:11px; padding:20px; text-align:center;
+  background:
+    radial-gradient(ellipse at 50% 22%,color-mix(in oklch,var(--brand-violet) 27%,transparent),transparent 58%),
+    linear-gradient(155deg,color-mix(in oklch,var(--brand-violet) 10%,var(--card)),var(--card) 58%,color-mix(in oklch,var(--brand-cyan) 8%,var(--card)));
+}
+.marketing-proof-placeholder::before {
+  position:absolute; inset:10px; border:1px dashed color-mix(in oklch,var(--brand-violet) 30%,var(--border));
+  border-radius:8px; content:""; pointer-events:none;
+}
+.marketing-proof-placeholder-icon {
+  width:52px; height:52px; display:grid; place-items:center;
+  border:1px solid color-mix(in oklch,var(--brand-violet) 45%,var(--border));
+  border-radius:15px; color:var(--brand-cyan);
+  background:color-mix(in oklch,var(--brand-violet) 17%,var(--card));
+  box-shadow:0 0 35px color-mix(in oklch,var(--brand-violet) 20%,transparent);
+}
+.marketing-proof-placeholder strong { font-size:14px; letter-spacing:-.02em; }
+.marketing-proof-placeholder small { max-width:145px; color:var(--muted-foreground); font-size:10px; line-height:1.6; }
+.marketing-proof-caption { margin:12px 20px 0; color:var(--muted-foreground); text-align:center; font-size:10px; }
+@keyframes marketing-proof-scroll { from{transform:translateX(0)} to{transform:translateX(-50%)} }
+@media(max-width:700px) {
+  .marketing-proof { padding:78px 0 65px; }
+  .marketing-proof-heading { margin-bottom:27px; text-align:left; }
+  .marketing-proof-heading h2 { font-size:35px; }
+  .marketing-proof-heading p { margin:0; }
+  .marketing-proof-hint { justify-content:flex-start; }
+  .marketing-proof-track { gap:12px; padding-right:12px; animation-duration:38s; }
+  .marketing-proof-card { width:185px; border-radius:11px; }
+  .marketing-proof-placeholder { padding:14px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .marketing-proof-track { animation:none; }
+  .marketing-proof-card { transition:none; }
+}
