@@ -11,7 +11,12 @@ const inputSchema = z.object({
 export const generateCaptionVariations = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator(inputSchema)
-  .handler(async ({ data }) => {
+  .handler(async ({ context, data }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: profile } = await supabaseAdmin.from("profiles").select("plan, subscription_status").eq("id", context.userId).maybeSingle();
+    if (profile?.plan !== "complete" || !["active", "trialing"].includes(profile.subscription_status ?? "")) {
+      return { variations: null, error: "A geração de variações com IA está disponível no plano Completo." };
+    }
     const apiKey = process.env["GROQ_API_KEY"];
     if (!apiKey) {
       return { variations: null, error: "A chave GROQ_API_KEY ainda não foi configurada no ambiente do servidor." };
