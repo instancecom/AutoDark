@@ -43,6 +43,13 @@
       "when": 1796812800000,
       "tag": "0005_multi_instagram_channels",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796900000000,
+      "tag": "0006_cakto_subscriptions",
+      "breakpoints": true
     }
   ]
 }
