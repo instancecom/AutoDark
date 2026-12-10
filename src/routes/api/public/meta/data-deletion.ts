@@ -6,11 +6,6 @@ function decodeBase64Url(value: string): Uint8Array {
   return Uint8Array.from(atob(padded), (character) => character.charCodeAt(0));
 }
 
-function encodeBase64Url(value: string): string {
-  return btoa(String.fromCharCode(...new Uint8Array(value.split("").map((character) => character.charCodeAt(0)))))
-    .replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
-}
-
 async function verifySignedRequest(signedRequest: string, appSecret: string) {
   const [encodedSignature, encodedPayload] = signedRequest.split(".");
   if (!encodedSignature || !encodedPayload) return null;
@@ -53,6 +48,9 @@ export const Route = createFileRoute("/api/public/meta/data-deletion")({
             const { error: deleteError } = await db.from("social_accounts")
               .delete().eq("connection_id", connection.id);
             if (deleteError) throw deleteError;
+            const { error: connectionError } = await db.from("social_connections")
+              .delete().eq("id", connection.id);
+            if (connectionError) throw connectionError;
           }
           return Response.json({
             url: `${origin}/data-deletion?code=${encodeURIComponent(confirmationCode)}`,
