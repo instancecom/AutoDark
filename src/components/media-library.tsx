@@ -209,17 +209,15 @@ export function MediaLibrary({ data, kind }: { data: WorkspaceData; kind: "video
         <select aria-label="Ordenar arquivos" value={sortBy} onChange={(e) => setSortBy(e.target.value)} className="library-filter"><option value="newest">Mais recentes</option><option value="oldest">Mais antigos</option><option value="name">Nome (A–Z)</option></select>
         <span className="eyebrow">{items.length} de {allItems.length} arquivos</span>
         {items.length > 0 && <Button variant="ghost" size="sm" onClick={() => setSelected(selected.length === items.length ? [] : items.map((v) => v.id))}>{selected.length === items.length ? "Limpar seleção" : "Selecionar todos"}</Button>}
-        {selected.length > 0 && !frames && (
-          {hasCompletePlan ? (
-            <Button variant="outline" size="sm" onClick={() => setBulkEditor(true)}>
-              <Check /> Preparar publicações ({selected.length})
-            </Button>
-          ) : (
-            <Button variant="outline" size="sm" onClick={() => window.location.assign("/settings")}>
-              <Sparkles /> Desbloquear edição em lote
-            </Button>
-          )}
-        )}
+        {selected.length > 0 && !frames && (hasCompletePlan ? (
+          <Button variant="outline" size="sm" onClick={() => setBulkEditor(true)}>
+            <Check /> Preparar publicações ({selected.length})
+          </Button>
+        ) : (
+          <Button variant="outline" size="sm" onClick={() => window.location.assign("/settings")}>
+            <Sparkles /> Desbloquear edição em lote
+          </Button>
+        ))}
         {selected.length > 0 && (
           <Button variant="destructive" size="sm" onClick={() => remove(selected)}>
             <Trash2 /> Excluir ({selected.length})
