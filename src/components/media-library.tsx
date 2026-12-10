@@ -562,7 +562,8 @@ function Review({
   const [savedMetadata, setSavedMetadata] = useState<Record<string, unknown>>((video.metadata ?? {}) as Record<string, unknown>);
   const metadata = savedMetadata;
   const designs = (metadata.publication_designs ?? {}) as Record<string, PublicationDesign>;
-  const initialDesign = designs[`${platform}:${video.media_type === "image" ? "FEED" : "REELS"}`] ?? null;
+  const platformDesigns = Object.entries(designs).filter(([key]) => key.startsWith(`${platform}:`));
+  const initialDesign = designs[`${platform}:${video.media_type === "image" ? "FEED" : "REELS"}`] ?? platformDesigns[platformDesigns.length - 1]?.[1] ?? null;
   const selected = data.frames.find((f) => f.id === frame);
   async function saveDesign(design: PublicationDesign) {
     const nextMetadata = { ...metadata, publication_designs: { ...designs, [`${design.platform}:${design.format}`]: design } };
