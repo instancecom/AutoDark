@@ -12,3 +12,14 @@ export function validateFrame(type: string, width: number, height: number, trans
   if (!transparent) return "A moldura precisa ter transparência.";
   return null;
 }
+
+export const MAX_IMAGE_SIZE = 8 * 1024 * 1024;
+export function validateInstagramImage(file: { type: string; size: number }, width: number, height: number) {
+  if (file.type !== "image/jpeg") return "Para Feed e Stories, envie imagens em JPG/JPEG.";
+  if (file.size === 0) return "A imagem está vazia.";
+  if (file.size > MAX_IMAGE_SIZE) return "A imagem deve ter até 8 MB.";
+  if (width < 320 || width > 1440) return "A largura da imagem deve ficar entre 320 e 1.440 pixels.";
+  const ratio = width / height;
+  if (ratio < 0.8 || ratio > 1.91) return "Para publicação no Feed, use proporção entre 4:5 e 1,91:1.";
+  return null;
+}
