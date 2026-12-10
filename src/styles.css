@@ -1593,3 +1593,58 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .marketing-proof-track { animation:none; }
   .marketing-proof-card { transition:none; }
 }
+
+
+/* Scrolling platform strip on the marketing landing page */
+.marketing-platforms {
+  overflow:hidden;
+  padding:25px 0 20px;
+  border-top:1px solid var(--border);
+  border-bottom:1px solid var(--border);
+  background:color-mix(in oklch,var(--card) 48%,var(--background));
+}
+.marketing-platforms-viewport { width:100%; overflow:hidden; }
+.marketing-platforms-track {
+  display:flex;
+  width:max-content;
+  animation:marketing-platforms-scroll 32s linear infinite;
+}
+.marketing-platforms:hover .marketing-platforms-track { animation-play-state:paused; }
+.marketing-platforms-group {
+  display:flex;
+  flex:0 0 auto;
+  align-items:center;
+  gap:clamp(32px,5vw,76px);
+  padding:0 clamp(32px,5vw,76px) 0 0;
+}
+.marketing-platform-item {
+  display:flex;
+  flex:0 0 auto;
+  align-items:center;
+  gap:12px;
+  color:var(--muted-foreground);
+  white-space:nowrap;
+}
+.marketing-platform-item>svg { color:var(--foreground); opacity:.82; }
+.marketing-platform-item span { display:grid; gap:3px; }
+.marketing-platform-item strong { color:var(--foreground); font-size:13px; font-weight:750; letter-spacing:-.02em; }
+.marketing-platform-item small { color:var(--muted-foreground); font-size:9px; letter-spacing:.04em; }
+.marketing-platform-active>svg { color:#d85b91; opacity:1; }
+.marketing-platform-active small { color:var(--brand-cyan); }
+.marketing-platforms-note {
+  margin:20px 20px 0;
+  color:var(--muted-foreground);
+  text-align:center;
+  font-size:10px;
+  line-height:1.65;
+}
+@keyframes marketing-platforms-scroll { from{transform:translateX(0)} to{transform:translateX(-50%)} }
+@media(max-width:700px) {
+  .marketing-platforms { padding:21px 0 17px; }
+  .marketing-platforms-track { animation-duration:25s; }
+  .marketing-platforms-group { gap:30px; padding-right:30px; }
+  .marketing-platforms-note { max-width:340px; margin:16px auto 0; padding:0 18px; font-size:9px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .marketing-platforms-track { animation:none; }
+}
