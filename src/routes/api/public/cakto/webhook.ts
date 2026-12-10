@@ -64,13 +64,14 @@ async function processEvent(db: any, event: string, data: CaktoData, expectedPro
   if (event === "purchase_approved") {
     if (productId !== expectedProductId || data.status !== "paid" || !userId) return;
     if (providerSubscriptionId) {
-      await db.from("cakto_subscriptions").upsert({
+      const { error: subscriptionError } = await db.from("cakto_subscriptions").upsert({
         user_id: userId,
         provider_subscription_id: providerSubscriptionId,
         provider_product_id: expectedProductId,
         status: "active",
         updated_at: new Date().toISOString(),
       }, { onConflict: "provider_subscription_id" });
+      if (subscriptionError) throw new Error("Não foi possível registrar a assinatura.");
     }
     const { error: profileError } = await db.from("profiles").update({
       plan: "complete",
@@ -106,13 +107,15 @@ async function processEvent(db: any, event: string, data: CaktoData, expectedPro
   };
   if (activeEvents.has(event)) {
     if (providerSubscriptionId) {
-      await db.from("cakto_subscriptions").update({ status: "active", updated_at: new Date().toISOString() })
+      const { error: subscriptionError } = await db.from("cakto_subscriptions").update({ status: "active", updated_at: new Date().toISOString() })
         .eq("provider_subscription_id", providerSubscriptionId);
+      if (subscriptionError) throw new Error("Não foi possível atualizar a assinatura.");
     }
-    await db.from("profiles").update({
+    const { error: profileError } = await db.from("profiles").update({
       plan: "complete", subscription_status: "active",
       subscription_updated_at: new Date().toISOString(),
     }).eq("id", userId);
+    if (profileError) throw new Error("Não foi possível liberar o plano renovado.");
   } else if (inactiveEvents[event]) {
     const status = inactiveEvents[event]!;
     if (providerSubscriptionId) {
