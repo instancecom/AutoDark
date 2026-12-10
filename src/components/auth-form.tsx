@@ -24,7 +24,7 @@ export function AuthForm() {
           password,
           options: {
             emailRedirectTo: window.location.origin,
-            data: { name: String(form.get("name")), terms_accepted: true },
+            data: { name: String(form.get("name")), terms_accepted: form.get("termsAccepted") === "on" },
           },
         });
         if (error) throw error;
