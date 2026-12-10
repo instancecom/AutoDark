@@ -81,6 +81,7 @@ DECLARE
   v_count bigint := 0;
   v_limit integer;
   v_channel uuid;
+  v_should_count boolean;
 BEGIN
   SELECT p.plan, p.subscription_status INTO v_plan, v_status
   FROM public.profiles p WHERE p.id = NEW.user_id;
@@ -92,7 +93,11 @@ BEGIN
 
   IF TG_TABLE_NAME = 'social_accounts' THEN
     IF NEW.platform = 'instagram' AND NEW.status = 'connected' THEN
-      IF TG_OP = 'INSERT' OR OLD.status IS DISTINCT FROM 'connected' THEN
+      v_should_count := true;
+      IF TG_OP <> 'INSERT' THEN
+        v_should_count := OLD.status IS DISTINCT FROM 'connected';
+      END IF;
+      IF v_should_count THEN
         SELECT count(*) INTO v_count FROM public.social_accounts
         WHERE user_id = NEW.user_id AND platform = 'instagram' AND status = 'connected'
           AND (TG_OP = 'INSERT' OR id <> NEW.id);
