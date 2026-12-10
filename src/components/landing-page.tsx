@@ -94,16 +94,14 @@ export function LandingPage() {
           <div className="marketing-hero-copy" data-reveal="left">
             <div className="marketing-kicker">
               <span className="marketing-kicker-dot" />
-              SEU CONTEÚDO, EM FLUXO
+              FEITA PARA CONTAS DARK. PRONTA PARA IR ALÉM.
             </div>
             <h1>
-              Menos tempo organizando.
-              <span> Mais tempo criando.</span>
+              Sua estrutura para crescer com conteúdo.
+              <span> Especialista em contas dark. Aberta a todos os perfis.</span>
             </h1>
             <p className="marketing-lead">
-              A AutoDark reúne seus vídeos, modelos visuais e programação de
-              publicações em um só espaço. Sua rotina de conteúdo fica mais
-              simples de acompanhar.
+              Crie e organize operações de conteúdo para contas dark com mais consistência e escala. Planeje vídeos, modelos e publicações em um só lugar — seja para perfis dark, páginas de nicho ou qualquer outra conta que você gerencie.
             </p>
             <div className="marketing-hero-actions">
               <Link to="/auth" className="marketing-button">
@@ -114,9 +112,9 @@ export function LandingPage() {
               </a>
             </div>
             <div className="marketing-proofline">
-              <span><Check size={14} /> Biblioteca de vídeos</span>
-              <span><Check size={14} /> Modelos reutilizáveis</span>
-              <span><Check size={14} /> Agenda de conteúdo</span>
+              <span><Check size={14} /> Estrutura para contas dark</span>
+              <span><Check size={14} /> Conteúdo organizado</span>
+              <span><Check size={14} /> Publicações programadas</span>
             </div>
           </div>
 
@@ -156,18 +154,18 @@ export function LandingPage() {
         </section>
 
         <section className="marketing-strip" data-reveal>
-          <span>UMA ROTINA MAIS ORGANIZADA</span>
+          <span>PENSADA PARA CONTAS DARK</span>
           <i />
-          <span>UM FLUXO MAIS CLARO</span>
+          <span>FLEXÍVEL PARA TODO TIPO DE PERFIL</span>
           <i />
-          <span>MAIS FOCO NA CRIAÇÃO</span>
+          <span>MAIS TEMPO PARA CRESCER</span>
         </section>
 
         <section className="marketing-section" id="recursos">
           <div className="marketing-section-heading" data-reveal>
             <div className="marketing-kicker">TUDO CONECTADO</div>
-            <h2>O trabalho de conteúdo, <span>sem a bagunça.</span></h2>
-            <p>Chega de espalhar arquivos, modelos e horários por ferramentas diferentes.</p>
+            <h2>Sua operação de conteúdo, <span>sob controle.</span></h2>
+            <p>Da produção em escala de contas dark à gestão de um perfil pessoal ou comercial: mantenha vídeos, modelos e horários organizados em um só lugar.</p>
           </div>
           <div className="marketing-feature-grid" data-reveal>
             {features.map((feature) => (
@@ -185,8 +183,8 @@ export function LandingPage() {
           <div className="marketing-capabilities-inner">
             <div className="marketing-capabilities-heading" data-reveal>
               <div className="marketing-kicker">MAIS CONTROLE, MENOS TAREFAS</div>
-              <h2>Uma rotina de conteúdo que <span>trabalha a seu favor.</span></h2>
-              <p>Centralize as etapas importantes da publicação e tenha uma visão clara do que precisa acontecer.</p>
+              <h2>A estrutura que contas dark precisam. <span>A liberdade que todo perfil merece.</span></h2>
+              <p>Organize operações com vários conteúdos e mantenha o processo previsível — sem deixar de atender perfis menores ou criadores independentes.</p>
             </div>
             <div className="marketing-capability-grid">
               <article className="marketing-capability-card" data-reveal>
@@ -224,8 +222,8 @@ export function LandingPage() {
         <section className="marketing-how" id="como-funciona">
           <div className="marketing-how-copy" data-reveal="left">
             <div className="marketing-kicker">SIMPLES DE ACOMPANHAR</div>
-            <h2>Do arquivo à publicação. <span>Em um fluxo só.</span></h2>
-            <p>Tenha clareza sobre o que já está pronto, o que vem depois e onde cada conteúdo está na sua rotina.</p>
+            <h2>Da ideia à publicação. <span>Em um fluxo só.</span></h2>
+            <p>Se você administra uma conta dark, um perfil de nicho ou uma marca pessoal, acompanhe o que está pronto e o que vem a seguir.</p>
             <Link to="/auth" className="marketing-inline-cta">Organizar meu conteúdo <ArrowRight size={16} /></Link>
           </div>
           <div className="marketing-steps" data-reveal="right">
@@ -241,9 +239,9 @@ export function LandingPage() {
 
         <section className="marketing-proof" id="provas-reais">
           <div className="marketing-proof-heading" data-reveal>
-            <div className="marketing-kicker">RESULTADOS DE QUEM USA</div>
+            <div className="marketing-kicker">PARA QUEM LEVA CONTEÚDO A SÉRIO</div>
             <h2>Provas reais. <span>Experiências reais.</span></h2>
-            <p>Veja relatos e resultados compartilhados por quem já usa a AutoDark no dia a dia.</p>
+            <p>Espaço para mostrar experiências reais de quem organiza e publica conteúdo com a AutoDark — em contas dark e outros tipos de perfil.</p>
             <div className="marketing-proof-hint"><span className="marketing-proof-hint-dot"/> Passe o mouse sobre os cards para pausar</div>
           </div>
           <div className="marketing-proof-marquee" aria-label="Carrossel de provas reais">
@@ -276,13 +274,13 @@ export function LandingPage() {
             <div className="marketing-pricing-heading" data-reveal>
               <div className="marketing-kicker">PLANOS SIMPLES, SEM COMPLICAÇÃO</div>
               <h2>Comece grátis. <span>Evolua quando quiser.</span></h2>
-              <p>Experimente a organização da AutoDark sem compromisso ou tenha acesso à experiência completa por um preço único.</p>
+              <p>Comece a estruturar sua operação de conteúdo gratuitamente. Quando quiser ampliar sua rotina, tenha acesso à experiência completa.</p>
             </div>
             <div className="marketing-pricing-grid">
               <article className="marketing-plan-card" data-reveal>
                 <div className="marketing-plan-label">PARA COMEÇAR</div>
                 <h3>Freemium</h3>
-                <p className="marketing-plan-description">Conheça a AutoDark e organize sua rotina de conteúdo.</p>
+                <p className="marketing-plan-description">Para começar a organizar uma conta dark ou qualquer perfil de conteúdo.</p>
                 <div className="marketing-plan-price"><strong>R$ 0</strong><span>para sempre</span></div>
                 <Link to="/auth" className="marketing-plan-button marketing-plan-button-secondary">Começar grátis <ArrowRight size={16}/></Link>
                 <div className="marketing-plan-divider"/>
@@ -297,7 +295,7 @@ export function LandingPage() {
                 <div className="marketing-plan-ribbon">MAIS COMPLETO</div>
                 <div className="marketing-plan-label">PARA SUA ROTINA CRESCER</div>
                 <h3>Completo</h3>
-                <p className="marketing-plan-description">Tenha a experiência completa para planejar e automatizar seu conteúdo.</p>
+                <p className="marketing-plan-description">Mais recursos para quem publica com frequência e quer profissionalizar a operação.</p>
                 <div className="marketing-plan-price"><strong>R$ 29,90</strong><span>/ mês</span></div>
                 <Link to="/auth" className="marketing-plan-button marketing-plan-button-primary">Quero o plano completo <ArrowRight size={16}/></Link>
                 <div className="marketing-plan-divider"/>
@@ -325,7 +323,7 @@ export function LandingPage() {
             <div className="marketing-faq-list" data-reveal>
               <details>
                 <summary>O que é a AutoDark?<span>+</span></summary>
-                <p>A AutoDark é uma plataforma para organizar vídeos, preparar modelos visuais e programar publicações no Instagram em um fluxo centralizado.</p>
+                <p>A AutoDark é uma plataforma de gestão e programação de conteúdo, especialmente útil para quem opera contas dark, páginas de nicho e também perfis pessoais ou comerciais.</p>
               </details>
               <details>
                 <summary>Preciso deixar o computador ligado para publicar?<span>+</span></summary>
