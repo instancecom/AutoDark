@@ -348,7 +348,7 @@ export function LandingPage() {
       <footer className="marketing-footer">
         <Link to="/" aria-label="AutoDark início"><Brand /></Link>
         <span>Seu conteúdo. Seu ritmo.</span>
-        <span>© {new Date().getFullYear()} AutoDark</span>
+        <span>© {new Date().getFullYear()} Todos os direitos reservados. AutoDark byInstance</span>
       </footer>
     </div>
   );
