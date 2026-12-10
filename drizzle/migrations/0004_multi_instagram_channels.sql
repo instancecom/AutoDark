@@ -121,3 +121,19 @@ GRANT EXECUTE ON FUNCTION public.store_instagram_connection(uuid,uuid,text,text,
 
 -- Drop the old single-token RPC; the legacy table is retained for rollback/audit.
 DROP FUNCTION IF EXISTS public.store_instagram_connection(uuid,text,text,timestamptz,jsonb);
+
+CREATE OR REPLACE FUNCTION public.cleanup_orphaned_social_connection()
+RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = '' AS $$
+BEGIN
+  IF OLD.connection_id IS NOT NULL AND NOT EXISTS (
+    SELECT 1 FROM public.social_accounts WHERE connection_id = OLD.connection_id
+  ) THEN
+    DELETE FROM public.social_connections
+    WHERE id = OLD.connection_id AND user_id = OLD.user_id;
+  END IF;
+  RETURN OLD;
+END;
+$$;
+CREATE TRIGGER cleanup_social_connection_after_account_delete
+AFTER DELETE ON public.social_accounts
+FOR EACH ROW EXECUTE FUNCTION public.cleanup_orphaned_social_connection();
