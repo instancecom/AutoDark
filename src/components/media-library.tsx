@@ -1,4 +1,4 @@
-import { useRef, useState, type ChangeEvent } from "react";
+import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { useRouter } from "@tanstack/react-router";
 import { Upload, Trash2, Scan, Clapperboard, Check, Search, Sparkles } from "lucide-react";
 import { toast } from "sonner";
@@ -560,6 +560,10 @@ function Review({
   const [saving, setSaving] = useState(false);
   const [studioOpen, setStudioOpen] = useState(false);
   const [savedMetadata, setSavedMetadata] = useState<Record<string, unknown>>((video.metadata ?? {}) as Record<string, unknown>);
+  const [renderJobId, setRenderJobId] = useState<string | null>(null);
+  const [renderStatus, setRenderStatus] = useState<string | null>(null);
+  const [renderedUrl, setRenderedUrl] = useState<string | null>(null);
+  const [renderError, setRenderError] = useState<string | null>(null);
   const metadata = savedMetadata;
   const designs = (metadata.publication_designs ?? {}) as Record<string, PublicationDesign>;
   const platformDesigns = Object.entries(designs).filter(([key]) => key.startsWith(`${platform}:`));
@@ -573,6 +577,60 @@ function Review({
     await router.invalidate();
     setStudioOpen(false);
   }
+  async function queueImageRender() {
+    if (video.media_type !== "image") {
+      toast.error("A renderização de vídeo será ativada na próxima etapa.");
+      return;
+    }
+    const design = initialDesign;
+    if (!design) {
+      toast.error("Abra o Estúdio, salve um projeto visual e tente novamente.");
+      return;
+    }
+    setRenderStatus("queued");
+    setRenderError(null);
+    setRenderedUrl(null);
+    const { data: job, error } = await supabase.from("render_jobs" as any).insert({
+      user_id: data.userId,
+      video_id: video.id,
+      source_bucket: "autodark-media",
+      source_path: video.path,
+      output_bucket: "autodark-media",
+      media_kind: "image",
+      platform: design.platform,
+      format: design.format,
+      design,
+      status: "queued",
+    }).select("id").single();
+    if (error || !job?.id) {
+      setRenderStatus(null);
+      toast.error("Não foi possível colocar a imagem na fila. Confirme se a migration 0009 foi aplicada.");
+      return;
+    }
+    setRenderJobId(job.id);
+    toast.success("Imagem enviada para a fila de renderização.");
+  }
+
+  useEffect(() => {
+    if (!renderJobId) return;
+    let active = true;
+    const check = async () => {
+      const { data: job } = await supabase.from("render_jobs" as any)
+        .select("status, output_path, error").eq("id", renderJobId).maybeSingle();
+      if (!active || !job) return;
+      setRenderStatus(job.status);
+      if (job.status === "completed" && job.output_path) {
+        const { data: signed } = await supabase.storage.from("autodark-media").createSignedUrl(job.output_path, 3600);
+        if (active && signed?.signedUrl) setRenderedUrl(signed.signedUrl);
+      } else if (job.status === "failed") {
+        setRenderError(job.error || "Falha ao renderizar a imagem.");
+      }
+    };
+    void check();
+    const timer = window.setInterval(() => void check(), 2500);
+    return () => { active = false; window.clearInterval(timer); };
+  }, [renderJobId]);
+
   async function save() {
     setSaving(true);
     const { error } = await supabase
@@ -671,6 +729,16 @@ function Review({
             <Button type="button" variant="outline" onClick={() => setStudioOpen(true)} className="w-full mb-2">
               <Scan /> Abrir estúdio de criação
             </Button>
+            {video.media_type === "image" ? (
+              <Button type="button" variant="outline" onClick={() => void queueImageRender()} disabled={renderStatus === "queued" || renderStatus === "processing"} className="w-full mb-2">
+                <Sparkles /> {renderStatus === "queued" || renderStatus === "processing" ? "Renderizando imagem..." : "Renderizar imagem final"}
+              </Button>
+            ) : (
+              <p className="text-xs text-muted-foreground mb-2">Renderização de vídeo com FFmpeg será conectada na próxima etapa.</p>
+            )}
+            {renderStatus && <p className="text-xs text-muted-foreground mb-2">Status da renderização: {renderStatus === "queued" ? "Na fila" : renderStatus === "processing" ? "Processando" : renderStatus === "completed" ? "Concluída" : renderStatus === "failed" ? "Falhou" : renderStatus}</p>}
+            {renderError && <p className="text-xs text-destructive mb-2">{renderError}</p>}
+            {renderedUrl && <div className="rounded-md border border-border p-2 mb-2"><img src={renderedUrl} alt="Imagem final renderizada" className="w-full rounded"/><a href={renderedUrl} target="_blank" rel="noreferrer" className="text-sm text-primary underline mt-2 inline-block">Abrir imagem final</a></div>}
             <Button disabled={saving} onClick={save} className="w-full">
               <Check /> Salvar rascunho
             </Button>
