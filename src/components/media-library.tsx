@@ -7,6 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { validateFrame, validateVideo } from "@/lib/media-rules";
 import { videoStatus } from "@/lib/queue";
 import { readCaption, saveCaption } from "@/lib/captions";
+import { generateCaptionVariations } from "@/lib/caption-ai.functions";
 import type { WorkspaceData } from "@/lib/workspace";
 import { WorkspaceShell, Empty } from "./workspace-shell";
 export function MediaLibrary({ data, kind }: { data: WorkspaceData; kind: "videos" | "frames" }) {
@@ -314,6 +315,38 @@ function BulkPublicationEditor({
     })),
   );
   const [saving, setSaving] = useState(false);
+  const [generating, setGenerating] = useState(false);
+
+  async function generateVariations() {
+    if (!sharedCaption.trim() || generating) return;
+    setGenerating(true);
+    try {
+      const result = await generateCaptionVariations({
+        data: {
+          caption: sharedCaption,
+          count: videos.length,
+          videoNames: videos.map((video) => video.name),
+        },
+      });
+      if (result.error || !result.variations) {
+        toast.error(result.error ?? "Não foi possível gerar as variações.");
+        return;
+      }
+      setDrafts((current) => Object.fromEntries(videos.map((video, index) => [
+        video.id,
+        {
+          caption: result.variations?.[index] ?? current[video.id]?.caption ?? "",
+          hashtags: current[video.id]?.hashtags ?? "",
+        },
+      ])));
+      setCaptionMode("individual");
+      toast.success(`Foram geradas ${result.variations.length} variações. Revise antes de salvar.`);
+    } catch {
+      toast.error("Falha ao conectar com a IA. Tente novamente.");
+    } finally {
+      setGenerating(false);
+    }
+  }
 
   function updateDraft(id: string, field: keyof BatchDraft, value: string) {
     setDrafts((current) => ({
@@ -380,9 +413,9 @@ function BulkPublicationEditor({
           )}
           <div className="batch-variation">
             <div className="batch-variation-copy"><Sparkles size={17} /><span><strong>Variar a legenda para cada vídeo</strong><small>Gera versões diferentes mantendo o contexto e a mensagem da legenda-base.</small></span></div>
-            <Button type="button" size="sm" variant="outline" disabled title="A geração inteligente ainda não está conectada"><Sparkles size={15} /> Variações com IA</Button>
+            <Button type="button" size="sm" variant="outline" disabled={generating || !sharedCaption.trim()} onClick={generateVariations}><Sparkles size={15} /> {generating ? "Gerando..." : "Variar com IA"}</Button>
           </div>
-          <p className="batch-editor-note">A geração automática de variações depende da conexão com o serviço de IA. Nesta etapa, você já pode editar cada legenda individualmente.</p>
+          <p className="batch-editor-note">Escreva a legenda-base no modo “Uma para todos” e gere uma versão contextual para cada vídeo. As variações abrem no modo individual para revisão antes de salvar.</p>
         </section>
         <section className="batch-editor-section">
           <div className="batch-editor-heading">
