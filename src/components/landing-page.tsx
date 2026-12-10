@@ -488,8 +488,10 @@ export function LandingPage() {
         <Link to="/" aria-label="AutoDark início"><Brand /></Link>
         <span>Seu conteúdo. Seu ritmo.</span>
         <nav className="marketing-footer-links" aria-label="Links institucionais">
-          <a href="#seguranca">Segurança e transparência</a>
-          <a href="#duvidas">Central de dúvidas</a>
+          <Link to="/privacy">Política de Privacidade</Link>
+          <Link to="/terms">Termos de Uso</Link>
+          <Link to="/data-deletion">Exclusão de dados</Link>
+          <a href="mailto:instance.com@gmail.com">Contato</a>
         </nav>
         <span>© {new Date().getFullYear()} Todos os direitos reservados. AutoDark byInstance</span>
       </footer>
