@@ -1462,3 +1462,66 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .marketing-glow,.marketing-float-card { animation:none; }
   .marketing-window,.marketing-capability-card,.marketing-button { transition:none; }
 }
+
+/* Subscription plans */
+.marketing-pricing {
+  position:relative; overflow:hidden; padding:112px 5% 105px;
+  border-top:1px solid var(--border); border-bottom:1px solid var(--border);
+  background:linear-gradient(145deg,color-mix(in oklch,var(--brand-violet) 9%,var(--background)),var(--background) 48%,color-mix(in oklch,var(--brand-cyan) 5%,var(--background)));
+}
+.marketing-pricing-inner { position:relative; z-index:1; max-width:1080px; margin:auto; }
+.marketing-pricing-heading { max-width:690px; margin:0 auto 46px; text-align:center; }
+.marketing-pricing-heading h2 { margin:17px 0 14px; font-size:clamp(34px,4vw,48px); line-height:1.1; letter-spacing:-.05em; }
+.marketing-pricing-heading h2 span { color:var(--brand-violet); }
+.marketing-pricing-heading p { max-width:580px; margin:auto; color:var(--muted-foreground); font-size:13px; line-height:1.85; }
+.marketing-pricing-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px; max-width:850px; margin:auto; align-items:stretch; }
+.marketing-plan-card {
+  position:relative; display:flex; flex-direction:column; min-width:0; padding:30px;
+  border:1px solid var(--border); border-radius:13px; background:var(--card);
+  box-shadow:0 18px 55px oklch(0 0 0 / 13%);
+  transition:transform .3s ease,border-color .3s ease,box-shadow .3s ease;
+}
+.marketing-plan-card:hover { transform:translateY(-5px); border-color:color-mix(in oklch,var(--brand-violet) 45%,var(--border)); }
+.marketing-plan-card-featured {
+  border-color:color-mix(in oklch,var(--brand-violet) 68%,var(--border));
+  background:linear-gradient(155deg,color-mix(in oklch,var(--brand-violet) 11%,var(--card)),var(--card) 46%);
+  box-shadow:0 22px 70px color-mix(in oklch,var(--brand-violet) 13%,transparent);
+}
+.marketing-plan-ribbon {
+  position:absolute; top:0; right:25px; padding:8px 12px;
+  border-radius:0 0 7px 7px; color:white;
+  background:linear-gradient(100deg,var(--brand-violet),#5425df);
+  font-size:9px; font-weight:850; letter-spacing:.1em;
+}
+.marketing-plan-label { color:var(--brand-cyan); font-size:9px; font-weight:850; letter-spacing:.14em; }
+.marketing-plan-card h3 { margin:13px 0 8px; font-size:24px; letter-spacing:-.04em; }
+.marketing-plan-description { min-height:42px; color:var(--muted-foreground); font-size:12px; line-height:1.75; }
+.marketing-plan-price { display:flex; align-items:baseline; gap:8px; margin:25px 0 22px; }
+.marketing-plan-price strong { font-size:clamp(34px,4vw,42px); letter-spacing:-.06em; }
+.marketing-plan-price span { color:var(--muted-foreground); font-size:11px; }
+.marketing-plan-button {
+  min-height:48px; display:flex; align-items:center; justify-content:center; gap:10px;
+  padding:0 17px; border-radius:7px; font-size:12px; font-weight:800;
+  transition:transform .2s ease,filter .2s ease,box-shadow .2s ease;
+}
+.marketing-plan-button:hover { transform:translateY(-2px); filter:brightness(1.08); }
+.marketing-plan-button-secondary { border:1px solid var(--border); background:color-mix(in oklch,var(--foreground) 4%,var(--card)); color:var(--foreground); }
+.marketing-plan-button-primary { color:white; background:linear-gradient(100deg,var(--brand-violet),#4f24db); box-shadow:0 8px 25px color-mix(in oklch,var(--brand-violet) 28%,transparent); }
+.marketing-plan-divider { height:1px; margin:25px 0 18px; background:var(--border); }
+.marketing-plan-includes { margin-bottom:12px; font-size:11px; font-weight:750; }
+.marketing-plan-card ul { display:grid; gap:12px; padding:0; margin:0; list-style:none; }
+.marketing-plan-card li { display:flex; align-items:flex-start; gap:9px; color:var(--muted-foreground); font-size:11px; line-height:1.55; }
+.marketing-plan-card li svg { flex:0 0 auto; margin-top:1px; color:var(--brand-cyan); }
+.marketing-pricing-note { margin:25px auto 0; color:var(--muted-foreground); text-align:center; font-size:10px; line-height:1.7; }
+@media(max-width:700px) {
+  .marketing-pricing { padding:78px 20px 82px; }
+  .marketing-pricing-heading { margin-bottom:30px; text-align:left; }
+  .marketing-pricing-heading h2 { font-size:35px; }
+  .marketing-pricing-grid { grid-template-columns:1fr; gap:13px; }
+  .marketing-plan-card { padding:25px 21px; }
+  .marketing-plan-description { min-height:0; }
+  .marketing-plan-price { margin:20px 0; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .marketing-plan-card,.marketing-plan-button { transition:none; }
+}
