@@ -437,6 +437,11 @@ function BulkPublicationEditor({
                     value={formats[video.id] ?? (video.media_type === "image" ? "FEED" : "REELS")}
                     onChange={(e) => {
                       const next = e.target.value as "REELS" | "FEED" | "STORIES";
+                      if (next === "STORIES" && video.media_type !== "image" &&
+                        (Number(video.duration) < 3 || Number(video.duration) > 60 || Number(video.size_bytes) > 100 * 1024 * 1024)) {
+                        toast.error("Para Stories, o vídeo precisa ter entre 3 e 60 segundos e até 100 MB.");
+                        return;
+                      }
                       if (next === "FEED" && video.media_type === "image") {
                         const media = video.metadata as Record<string, unknown>;
                         const width = Number(media.media_width ?? 0);
