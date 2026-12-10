@@ -95,27 +95,22 @@ export function LandingPage() {
           <div className="marketing-hero-copy" data-reveal="left">
             <div className="marketing-kicker">
               <span className="marketing-kicker-dot" />
-              FEITA PARA CONTAS DARK. PRONTA PARA IR ALÉM.
+              FEITA PARA CONTAS DARK
             </div>
             <h1>
-              Sua estrutura para crescer com conteúdo.
-              <span> Especialista em contas dark. Aberta a todos os perfis.</span>
+              Cresça com conteúdo.
+              <span> Organize tudo em um só lugar.</span>
             </h1>
             <p className="marketing-lead">
-              Crie e organize operações de conteúdo para contas dark com mais consistência e escala. Planeje vídeos, modelos e publicações em um só lugar — seja para perfis dark, páginas de nicho ou qualquer outra conta que você gerencie.
+              Planeje, organize e programe publicações com mais controle — para contas dark e qualquer perfil que você gerencie.
             </p>
             <div className="marketing-hero-actions">
               <Link to="/auth" className="marketing-button">
                 Começar agora <ArrowRight size={17} />
               </Link>
-              <a href="#como-funciona" className="marketing-text-link">
+              <a href="#recursos" className="marketing-text-link">
                 Conhecer a plataforma <Play size={14} />
               </a>
-            </div>
-            <div className="marketing-proofline">
-              <span><Check size={14} /> Estrutura para contas dark</span>
-              <span><Check size={14} /> Conteúdo organizado</span>
-              <span><Check size={14} /> Publicações programadas</span>
             </div>
           </div>
 
