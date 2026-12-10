@@ -91,13 +91,14 @@ BEGIN
   END IF;
 
   IF TG_TABLE_NAME = 'social_accounts' THEN
-    IF NEW.platform = 'instagram' AND NEW.status = 'connected'
-      AND (TG_OP = 'INSERT' OR OLD.status IS DISTINCT FROM 'connected') THEN
-      SELECT count(*) INTO v_count FROM public.social_accounts
-      WHERE user_id = NEW.user_id AND platform = 'instagram' AND status = 'connected'
-        AND (TG_OP = 'INSERT' OR id <> NEW.id);
-      v_limit := CASE WHEN v_plan = 'complete' THEN 5 ELSE 1 END;
-      IF v_count >= v_limit THEN RAISE EXCEPTION 'Limite do plano atingido: até % canal(is) Instagram.', v_limit; END IF;
+    IF NEW.platform = 'instagram' AND NEW.status = 'connected' THEN
+      IF TG_OP = 'INSERT' OR OLD.status IS DISTINCT FROM 'connected' THEN
+        SELECT count(*) INTO v_count FROM public.social_accounts
+        WHERE user_id = NEW.user_id AND platform = 'instagram' AND status = 'connected'
+          AND (TG_OP = 'INSERT' OR id <> NEW.id);
+        v_limit := CASE WHEN v_plan = 'complete' THEN 5 ELSE 1 END;
+        IF v_count >= v_limit THEN RAISE EXCEPTION 'Limite do plano atingido: até % canal(is) Instagram.', v_limit; END IF;
+      END IF;
     END IF;
   ELSIF TG_TABLE_NAME = 'videos' THEN
     v_channel := NEW.channel_id;
