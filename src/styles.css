@@ -1648,3 +1648,101 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 @media(prefers-reduced-motion:reduce) {
   .marketing-platforms-track { animation:none; }
 }
+
+
+/* Landing refinements: plan comparison, product preview and trust */
+.marketing-plan-comparison { max-width:850px; margin:48px auto 0; padding:26px; border:1px solid var(--border); border-radius:12px; background:color-mix(in oklch,var(--card) 82%,transparent); }
+.marketing-plan-comparison-heading { margin-bottom:22px; }
+.marketing-plan-comparison-heading>span,.marketing-product-tour-heading>span,.marketing-trust-heading>span { color:var(--brand-cyan); font-size:9px; font-weight:850; letter-spacing:.15em; }
+.marketing-plan-comparison-heading h3 { margin:9px 0 5px; font-size:19px; letter-spacing:-.03em; }
+.marketing-plan-comparison-heading p { color:var(--muted-foreground); font-size:11px; line-height:1.7; }
+.marketing-plan-comparison-table { border-top:1px solid var(--border); }
+.marketing-plan-comparison-row { display:grid; grid-template-columns:minmax(0,1.6fr) minmax(105px,.8fr) minmax(130px,1fr); gap:12px; align-items:center; min-height:48px; border-bottom:1px solid var(--border); color:var(--muted-foreground); font-size:10px; }
+.marketing-plan-comparison-row>span:first-child { color:var(--foreground); font-weight:650; }
+.marketing-plan-comparison-row strong { color:var(--brand-cyan); }
+.marketing-plan-comparison-row strong svg { display:block; }
+.marketing-plan-comparison-head { min-height:42px; color:var(--foreground); font-weight:800; }
+.marketing-plan-comparison-head strong { color:var(--foreground); font-size:10px; }
+.marketing-plan-comparison-footnote { margin-top:14px; color:var(--muted-foreground); font-size:9px; line-height:1.6; }
+.marketing-product-tour { padding:108px 5% 112px; border-top:1px solid var(--border); }
+.marketing-product-tour-inner { max-width:1120px; margin:auto; }
+.marketing-product-tour-heading { max-width:680px; margin:0 auto 42px; text-align:center; }
+.marketing-product-tour-heading h2,.marketing-trust-heading h2 { margin:15px 0 13px; font-size:clamp(34px,4vw,47px); line-height:1.1; letter-spacing:-.05em; }
+.marketing-product-tour-heading h2 em,.marketing-trust-heading h2 em { color:var(--brand-violet); font-style:normal; }
+.marketing-product-tour-heading p,.marketing-trust-heading p { color:var(--muted-foreground); font-size:12px; line-height:1.85; }
+.marketing-product-frame { display:grid; grid-template-columns:190px minmax(0,1fr); overflow:hidden; border:1px solid var(--border); border-radius:13px; background:var(--card); box-shadow:0 28px 90px oklch(0 0 0 / 28%); }
+.marketing-product-sidebar { display:flex; flex-direction:column; gap:7px; padding:22px 13px; border-right:1px solid var(--border); background:color-mix(in oklch,var(--background) 75%,var(--card)); }
+.marketing-product-brand { display:flex; align-items:center; gap:9px; margin-bottom:26px; padding:0 7px; font-size:12px; }
+.marketing-product-brand>span { display:grid; place-items:center; width:27px; height:27px; border-radius:7px; background:linear-gradient(135deg,var(--brand-cyan),var(--brand-violet)); color:white; font-size:9px; font-weight:900; }
+.marketing-product-nav { display:flex; align-items:center; gap:9px; padding:10px 9px; border-radius:6px; color:var(--muted-foreground); font-size:10px; }
+.marketing-product-nav.active { background:color-mix(in oklch,var(--brand-violet) 17%,transparent); color:var(--foreground); }
+.marketing-product-nav.active svg { color:var(--brand-cyan); }
+.marketing-product-sidebar-bottom { display:flex; align-items:center; gap:8px; margin-top:auto; padding:15px 5px 0; border-top:1px solid var(--border); }
+.marketing-product-avatar { display:grid; place-items:center; width:27px; height:27px; border-radius:50%; background:var(--accent); color:var(--foreground); font-size:8px; font-weight:800; }
+.marketing-product-sidebar-bottom b,.marketing-product-sidebar-bottom small { display:block; font-size:9px; }
+.marketing-product-sidebar-bottom small { margin-top:3px; color:var(--muted-foreground); font-size:8px; }
+.marketing-product-content { min-width:0; padding:26px; }
+.marketing-product-topline { display:flex; align-items:center; justify-content:space-between; gap:15px; }
+.marketing-product-topline small { color:var(--muted-foreground); font-size:8px; letter-spacing:.12em; }
+.marketing-product-topline h3 { margin-top:6px; font-size:19px; letter-spacing:-.03em; }
+.marketing-product-add { padding:9px 12px; border-radius:6px; background:var(--brand-violet); color:white; font-size:9px; font-weight:750; white-space:nowrap; }
+.marketing-product-metrics { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin:23px 0; }
+.marketing-product-metrics>div { display:grid; gap:5px; padding:13px; border:1px solid var(--border); border-radius:7px; background:color-mix(in oklch,var(--background) 55%,var(--card)); }
+.marketing-product-metrics small { color:var(--muted-foreground); font-size:7px; letter-spacing:.08em; }
+.marketing-product-metrics strong { font-size:22px; letter-spacing:-.05em; }
+.marketing-product-metrics span { color:var(--muted-foreground); font-size:8px; }
+.marketing-product-list-head { display:flex; justify-content:space-between; gap:10px; padding:0 0 10px; border-bottom:1px solid var(--border); font-size:9px; }
+.marketing-product-list-head>span { color:var(--muted-foreground); font-size:8px; }
+.marketing-product-list-head i { display:inline-block; width:4px; height:4px; margin:0 7px 2px; border-radius:50%; background:var(--brand-cyan); }
+.marketing-product-video-row { display:grid; grid-template-columns:35px minmax(95px,1fr) 75px 55px 65px; align-items:center; gap:10px; min-height:58px; border-bottom:1px solid var(--border); }
+.marketing-product-thumb { display:grid; place-items:center; width:32px; height:39px; border-radius:4px; color:white; }
+.thumb-a { background:linear-gradient(145deg,#1a9b9b,#172e58); }
+.thumb-b { background:linear-gradient(145deg,#a34c88,#34235f); }
+.thumb-c { background:linear-gradient(145deg,#b27b35,#45305e); }
+.marketing-product-video-row b,.marketing-product-video-row small { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:9px; }
+.marketing-product-video-row small { margin-top:4px; color:var(--muted-foreground); font-size:8px; }
+.marketing-product-video-row em { justify-self:start; padding:4px 6px; border-radius:4px; font-size:8px; font-style:normal; }
+.marketing-product-video-row .ready { background:var(--success-soft); color:var(--success); }
+.marketing-product-video-row .scheduled { background:color-mix(in oklch,var(--brand-cyan) 13%,transparent); color:var(--brand-cyan); }
+.marketing-product-video-row .draft { background:var(--muted); color:var(--muted-foreground); }
+.marketing-product-video-row time,.marketing-product-video-row>strong { color:var(--muted-foreground); font-size:8px; font-weight:500; }
+.marketing-trust { padding:92px 5%; border-top:1px solid var(--border); border-bottom:1px solid var(--border); background:linear-gradient(135deg,color-mix(in oklch,var(--brand-violet) 7%,var(--background)),var(--background) 65%); }
+.marketing-trust-inner { max-width:1120px; margin:auto; }
+.marketing-trust-heading { max-width:650px; margin-bottom:34px; }
+.marketing-trust-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:13px; }
+.marketing-trust-grid article { padding:23px; border:1px solid var(--border); border-radius:9px; background:color-mix(in oklch,var(--card) 78%,transparent); }
+.marketing-trust-grid article>span { display:grid; place-items:center; width:40px; height:40px; margin-bottom:19px; border:1px solid color-mix(in oklch,var(--brand-violet) 28%,var(--border)); border-radius:8px; color:var(--brand-cyan); }
+.marketing-trust-grid h3 { margin-bottom:8px; font-size:13px; }
+.marketing-trust-grid p { color:var(--muted-foreground); font-size:10px; line-height:1.8; }
+.marketing-footer-links { display:flex; gap:18px; flex-wrap:wrap; }
+.marketing-footer-links a { color:var(--muted-foreground); font-size:10px; }
+.marketing-footer-links a:hover { color:var(--foreground); }
+@media(max-width:760px) {
+  .marketing-plan-comparison { margin-top:28px; padding:18px 14px; }
+  .marketing-plan-comparison-row { grid-template-columns:minmax(0,1.25fr) minmax(72px,.8fr) minmax(95px,1fr); gap:6px; font-size:8px; }
+  .marketing-plan-comparison-head strong { font-size:8px; }
+  .marketing-product-tour { padding:76px 20px; }
+  .marketing-product-tour-heading { margin-bottom:27px; text-align:left; }
+  .marketing-product-frame { grid-template-columns:1fr; }
+  .marketing-product-sidebar { display:none; }
+  .marketing-product-content { padding:17px 13px; }
+  .marketing-product-topline h3 { font-size:16px; }
+  .marketing-product-add { padding:8px; font-size:8px; }
+  .marketing-product-metrics { gap:6px; margin:17px 0; }
+  .marketing-product-metrics>div { padding:9px 7px; }
+  .marketing-product-metrics strong { font-size:18px; }
+  .marketing-product-metrics small { font-size:6px; }
+  .marketing-product-metrics span { font-size:7px; }
+  .marketing-product-list-head>span { display:none; }
+  .marketing-product-video-row { grid-template-columns:30px minmax(70px,1fr) 62px 44px; gap:6px; }
+  .marketing-product-video-row>strong { display:none; }
+  .marketing-product-video-row time { font-size:7px; }
+  .marketing-product-video-row em { font-size:7px; }
+  .marketing-trust { padding:74px 20px; }
+  .marketing-trust-grid { grid-template-columns:1fr; }
+  .marketing-trust-grid article { padding:19px; }
+  .marketing-footer-links { gap:12px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .marketing-product-frame,.marketing-trust-grid article { transition:none; }
+}
