@@ -10,6 +10,7 @@ import { readCaption, saveCaption } from "@/lib/captions";
 import { generateCaptionVariations } from "@/lib/caption-ai.functions";
 import type { WorkspaceData } from "@/lib/workspace";
 import { WorkspaceShell, Empty } from "./workspace-shell";
+import { PublicationStudio, type PublicationDesign } from "./publication-studio";
 export function MediaLibrary({ data, kind }: { data: WorkspaceData; kind: "videos" | "frames" }) {
   const input = useRef<HTMLInputElement>(null);
   const router = useRouter();
@@ -537,6 +538,7 @@ function BulkPublicationEditor({
           <div><Button variant="ghost" onClick={close} disabled={saving}>Cancelar</Button><Button onClick={saveBatch} disabled={saving || !videos.length}><Check /> {saving ? "Salvando..." : "Salvar lote"}</Button></div>
         </div>
       </div>
+      {studioOpen && <PublicationStudio mediaUrl={video.url} mediaType={video.media_type === "image" ? "image" : "video"} initialDesign={initialDesign} onSave={saveDesign} onClose={() => setStudioOpen(false)} />}
     </div>
   );
 }
@@ -557,7 +559,18 @@ function Review({
   const [title, setTitle] = useState(() => readCaption(video.metadata, "instagram").title);
   const [hashtags, setHashtags] = useState(() => readCaption(video.metadata, "instagram").hashtags);
   const [saving, setSaving] = useState(false);
+  const [studioOpen, setStudioOpen] = useState(false);
+  const metadata = (video.metadata ?? {}) as Record<string, unknown>;
+  const designs = (metadata.publication_designs ?? {}) as Record<string, PublicationDesign>;
+  const initialDesign = designs[`${platform}:${video.media_type === "image" ? "FEED" : "REELS"}`] ?? null;
   const selected = data.frames.find((f) => f.id === frame);
+  async function saveDesign(design: PublicationDesign) {
+    const nextMetadata = { ...metadata, publication_designs: { ...designs, [`${design.platform}:${design.format}`]: design } };
+    const { error } = await supabase.from("videos").update({ metadata: nextMetadata, status: "customizing" }).eq("id", video.id);
+    if (error) throw error;
+    await router.invalidate();
+    setStudioOpen(false);
+  }
   async function save() {
     setSaving(true);
     const { error } = await supabase
@@ -652,6 +665,9 @@ function Review({
               Hashtags
               <input value={hashtags} onChange={(e) => setHashtags(e.target.value)} />
             </label>
+            <Button type="button" variant="outline" onClick={() => setStudioOpen(true)} className="w-full mb-2">
+              <Scan /> Abrir estúdio de criação
+            </Button>
             <Button disabled={saving} onClick={save} className="w-full">
               <Check /> Salvar rascunho
             </Button>
