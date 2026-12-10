@@ -100,7 +100,7 @@ export function MediaLibrary({ data, kind }: { data: WorkspaceData; kind: "video
               .from("frames")
               .insert({ user_id: data.userId, name: file.name, path, width, height, channel_id: data.channelId } as any)
           : await supabase
-              .from("videos")
+              .from("videos" as any)
               .insert({
                 user_id: data.userId,
                 name: file.name,
