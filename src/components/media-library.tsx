@@ -4,7 +4,7 @@ import { Upload, Trash2, Scan, Clapperboard, Check, Search, Sparkles } from "luc
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
-import { validateFrame, validateVideo } from "@/lib/media-rules";
+import { validateFrame, validateInstagramImage, validateVideo } from "@/lib/media-rules";
 import { videoStatus } from "@/lib/queue";
 import { readCaption, saveCaption } from "@/lib/captions";
 import { generateCaptionVariations } from "@/lib/caption-ai.functions";
@@ -51,6 +51,7 @@ export function MediaLibrary({ data, kind }: { data: WorkspaceData; kind: "video
         let duration = 0,
           width = 0,
           height = 0;
+        let mediaType: "video" | "image" = "video";
         if (frames) {
           const url = URL.createObjectURL(file);
           try {
@@ -73,6 +74,20 @@ export function MediaLibrary({ data, kind }: { data: WorkspaceData; kind: "video
                 break;
               }
             const error = validateFrame(file.type, width, height, transparent);
+            if (error) throw new Error(error);
+          } finally {
+            URL.revokeObjectURL(url);
+          }
+        } else if (file.type.startsWith("image/")) {
+          mediaType = "image";
+          const url = URL.createObjectURL(file);
+          try {
+            const image = new Image();
+            image.src = url;
+            await image.decode();
+            width = image.width;
+            height = image.height;
+            const error = validateInstagramImage(file, width, height);
             if (error) throw new Error(error);
           } finally {
             URL.revokeObjectURL(url);
@@ -108,6 +123,7 @@ export function MediaLibrary({ data, kind }: { data: WorkspaceData; kind: "video
                 name: file.name,
                 path,
                 duration,
+                media_type: mediaType,
                 size_bytes: file.size,
                 channel_id: data.channelId,
               });
@@ -162,7 +178,7 @@ export function MediaLibrary({ data, kind }: { data: WorkspaceData; kind: "video
         type="file"
         hidden
         multiple
-        accept={frames ? "image/png" : "video/mp4,video/webm,video/quicktime"}
+        accept={frames ? "image/png" : "video/mp4,video/webm,video/quicktime,image/jpeg"}
         onChange={(e: ChangeEvent<HTMLInputElement>) => upload(e.target.files)}
       />
       <div
@@ -192,7 +208,7 @@ export function MediaLibrary({ data, kind }: { data: WorkspaceData; kind: "video
         <span className="text-xs text-muted-foreground">
           {frames
             ? "PNG com transparência · 1080 × 1920 pixels"
-            : "MP4, MOV ou WebM · até 250 MB por vídeo"}
+            : "Vídeos MP4, MOV ou WebM até 250 MB · fotos JPG até 8 MB"}
         </span>
         {progress && <progress className="w-48" />}
       </div>
@@ -231,7 +247,7 @@ export function MediaLibrary({ data, kind }: { data: WorkspaceData; kind: "video
               {frames ? (
                 <img src={item.url} alt={item.name} />
               ) : (
-                <video src={item.url} controls preload="metadata" />
+                {item.media_type === "image" ? <img src={item.url} alt={item.name} /> : <video src={item.url} controls preload="metadata" />}
               )}
               <div className="media-info">
                 <div className="flex items-start gap-2">
@@ -321,6 +337,14 @@ function BulkPublicationEditor({
       return [video.id, { caption: draft.caption, hashtags: draft.hashtags }];
     })),
   );
+  const [formats, setFormats] = useState<Record<string, "REELS" | "FEED" | "STORIES">>(() =>
+    Object.fromEntries(videos.map((video) => {
+      const metadata = video.metadata as Record<string, unknown>;
+      const saved = metadata.instagram_format;
+      const fallback = video.media_type === "image" ? "FEED" : "REELS";
+      return [video.id, saved === "FEED" || saved === "STORIES" || saved === "REELS" ? saved : fallback];
+    })) as Record<string, "REELS" | "FEED" | "STORIES">,
+  );
   const [saving, setSaving] = useState(false);
   const [generating, setGenerating] = useState(false);
 
@@ -376,6 +400,7 @@ function BulkPublicationEditor({
         const previous = readCaption(metadata, platform);
         metadata = saveCaption(metadata, platform, { ...previous, caption, hashtags }) as typeof metadata;
       }
+      metadata = { ...(metadata as Record<string, unknown>), instagram_format: formats[video.id] ?? (video.media_type === "image" ? "FEED" : "REELS") } as typeof metadata;
       const result = await supabase.from("videos").update({ metadata }).eq("id", video.id);
       if (result.error) failed += 1;
       else saved += 1;
@@ -393,11 +418,33 @@ function BulkPublicationEditor({
         <div className="section-title">
           <div>
             <span className="eyebrow">PUBLICAÇÃO EM LOTE</span>
-            <h2 className="text-lg font-bold mt-1">Preparar {videos.length} vídeos</h2>
-            <p className="subtitle">Distribua legendas e hashtags para o lote ou personalize cada publicação.</p>
+            <h2 className="text-lg font-bold mt-1">Preparar {videos.length} publicações</h2>
+            <p className="subtitle">Escolha o formato de cada arquivo e distribua legendas e hashtags pelo lote.</p>
           </div>
           <Button variant="ghost" onClick={close}>Fechar</Button>
         </div>
+        <section className="batch-editor-section">
+          <div className="batch-editor-heading">
+            <div><strong>Formato de publicação</strong><p>Defina o destino de cada arquivo. Imagens não podem ser Reels.</p></div>
+          </div>
+          <div className="batch-video-list">
+            {videos.map((video, index) => (
+              <article className="batch-video-item" key={video.id}>
+                <div className="batch-video-title"><span>{String(index + 1).padStart(2, "0")}</span><strong title={video.name}>{video.name}</strong></div>
+                <label className="field">Publicar como
+                  <select
+                    value={formats[video.id] ?? (video.media_type === "image" ? "FEED" : "REELS")}
+                    onChange={(e) => setFormats((current) => ({ ...current, [video.id]: e.target.value as "REELS" | "FEED" | "STORIES" }))}
+                  >
+                    {video.media_type !== "image" && <option value="REELS">Reels</option>}
+                    <option value="FEED">Feed</option>
+                    <option value="STORIES">Stories</option>
+                  </select>
+                </label>
+              </article>
+            ))}
+          </div>
+        </section>
         <section className="batch-editor-section">
           <div className="batch-editor-heading">
             <div><strong>Legendas</strong><p>Escolha como a legenda será aplicada aos vídeos.</p></div>
@@ -506,7 +553,7 @@ function Review({
         <div className="settings-grid">
           <div>
             <div className="relative bg-muted aspect-[9/16] max-h-[440px] mx-auto">
-              <video src={video.url} controls className="w-full h-full object-contain" />
+              {video.media_type === "image" ? <img src={video.url} alt={video.name} className="w-full h-full object-contain" /> : <video src={video.url} controls className="w-full h-full object-contain" />}
               {selected && (
                 <img
                   src={selected.url}
