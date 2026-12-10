@@ -36,3 +36,50 @@ export const beginCaktoCheckout = createServerFn({ method: "POST" })
     checkout.searchParams.set("callback", token);
     return { url: checkout.toString(), error: null };
   });
+
+
+export const cancelCaktoSubscription = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const clientId = process.env["CAKTO_CLIENT_ID"];
+    const clientSecret = process.env["CAKTO_CLIENT_SECRET"];
+    if (!clientId || !clientSecret) {
+      return { ok: false, error: "O gerenciamento de assinatura aguarda a configuração da API Cakto." };
+    }
+
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: profile, error: profileError } = await supabaseAdmin
+      .from("profiles" as any).select("plan, cakto_subscription_id")
+      .eq("id", context.userId).maybeSingle();
+    if (profileError || profile?.plan !== "complete" || !profile.cakto_subscription_id) {
+      return { ok: false, error: "Não encontramos uma assinatura ativa para cancelar." };
+    }
+
+    const credentials = new URLSearchParams({ client_id: clientId, client_secret: clientSecret });
+    const tokenResponse = await fetch("https://api.cakto.com.br/public_api/token/", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: credentials,
+      signal: AbortSignal.timeout(15000),
+    });
+    if (!tokenResponse.ok) {
+      console.error("cakto_auth_failed", { status: tokenResponse.status });
+      return { ok: false, error: "Não foi possível autenticar na Cakto. Confira as credenciais e permissões." };
+    }
+    const tokenPayload = await tokenResponse.json() as { access_token?: string };
+    if (!tokenPayload.access_token) return { ok: false, error: "A Cakto não retornou um token de acesso válido." };
+
+    const cancelResponse = await fetch(
+      `https://api.cakto.com.br/public_api/subscriptions/${encodeURIComponent(profile.cakto_subscription_id)}/cancel/`,
+      {
+        method: "POST",
+        headers: { Authorization: `Bearer ${tokenPayload.access_token}` },
+        signal: AbortSignal.timeout(15000),
+      },
+    );
+    if (!cancelResponse.ok) {
+      console.error("cakto_cancel_failed", { status: cancelResponse.status });
+      return { ok: false, error: "A Cakto não conseguiu cancelar a assinatura. Tente novamente ou acesse o suporte." };
+    }
+    return { ok: true, error: null };
+  });
