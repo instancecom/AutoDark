@@ -98,7 +98,7 @@ export function MediaLibrary({ data, kind }: { data: WorkspaceData; kind: "video
         const resultDb = frames
           ? await supabase
               .from("frames")
-              .insert({ user_id: data.userId, name: file.name, path, width, height })
+              .insert({ user_id: data.userId, name: file.name, path, width, height, channel_id: data.channelId } as any)
           : await supabase
               .from("videos")
               .insert({
@@ -107,6 +107,7 @@ export function MediaLibrary({ data, kind }: { data: WorkspaceData; kind: "video
                 path,
                 duration,
                 size_bytes: file.size,
+                channel_id: data.channelId,
               });
         if (resultDb.error) throw resultDb.error;
         toast.success(`${file.name} importado.`);
