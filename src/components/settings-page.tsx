@@ -1,9 +1,10 @@
 import { useState, type FormEvent } from "react";
 import { useRouter } from "@tanstack/react-router";
-import { Save, LockKeyhole, Instagram, Trash2 } from "lucide-react";
+import { Save, LockKeyhole, Instagram, Trash2, CreditCard } from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
 import { beginInstagram } from "@/lib/instagram.functions";
 import { disconnectInstagramAccount } from "@/lib/channel.functions";
+import { beginCaktoCheckout } from "@/lib/billing.functions";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
@@ -15,6 +16,9 @@ export function SettingsPage({ data, instagramResult = "" }: { data: WorkspaceDa
   const [connecting, setConnecting] = useState(false);
   const begin = useServerFn(beginInstagram);
   const disconnect = useServerFn(disconnectInstagramAccount);
+  const startCheckout = useServerFn(beginCaktoCheckout);
+  const [checkoutBusy, setCheckoutBusy] = useState(false);
+  const billing = data.profile as typeof data.profile & { plan?: string; subscription_status?: string; subscription_ends_at?: string | null };
   const instagramAccounts = data.accounts.filter((a) => a.platform === "instagram");
   const connectedAccounts = instagramAccounts.filter((a) => a.status === "connected");
   const connected = connectedAccounts.length > 0;
@@ -26,6 +30,16 @@ export function SettingsPage({ data, instagramResult = "" }: { data: WorkspaceDa
     setup_required: "A conexão aguarda a configuração do aplicativo Meta.",
     failed: "Não foi possível concluir a conexão com o Instagram. Tente novamente.",
   };
+  async function subscribe() {
+    setCheckoutBusy(true);
+    try {
+      const result = await startCheckout();
+      if (result.url) window.location.assign(result.url);
+      else toast.error(result.error ?? "Não foi possível iniciar a contratação.");
+    } catch {
+      toast.error("Não foi possível iniciar a contratação. Tente novamente.");
+    } finally { setCheckoutBusy(false); }
+  }
   async function connectInstagram() {
     setConnecting(true);
     try {
@@ -156,6 +170,20 @@ export function SettingsPage({ data, instagramResult = "" }: { data: WorkspaceDa
           </form>
         </div>
         <div>
+          <section className="rounded-xl border border-border p-5 mb-8">
+            <div className="flex items-center justify-between gap-3">
+              <div>
+                <span className="eyebrow">SUA ASSINATURA</span>
+                <h2 className="text-lg font-bold mt-1">{billing?.plan === "complete" ? "Plano Completo" : "Plano Free"}</h2>
+                <p className="subtitle mt-1">{billing?.plan === "complete" ? "Acesso aos recursos completos da AutoDark." : "Você está usando a experiência gratuita."}</p>
+              </div>
+              <CreditCard className="text-primary" size={22}/>
+            </div>
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+              <span className="text-xs text-muted-foreground">{billing?.subscription_status === "active" ? "Assinatura ativa" : billing?.subscription_status === "past_due" ? "Pagamento pendente" : billing?.subscription_status === "canceled" ? "Assinatura cancelada" : "Sem cobrança recorrente"}</span>
+              {billing?.plan !== "complete" && <Button onClick={subscribe} disabled={checkoutBusy}>{checkoutBusy ? "Preparando…" : "Assinar Completo · R$ 29,90/mês"}</Button>}
+            </div>
+          </section>
           <h2 className="text-sm font-bold mb-6">Contas sociais</h2>
           <Accounts accounts={data.accounts} />
           <div className="mt-4 space-y-2">
