@@ -110,7 +110,7 @@ export async function callbackInstagram(request: Request) {
     }
     if (!accounts.length) return result("no_accounts");
     const connectionId = crypto.randomUUID();
-    const { error } = await supabaseAdmin.rpc("store_instagram_connection", {
+    const { error } = await (supabaseAdmin as any).rpc("store_instagram_connection", {
       p_connection_id: connectionId,
       p_user_id: state.user_id,
       p_ciphertext: await encryptToken(token.access_token, config.encryptionKey, connectionId),
