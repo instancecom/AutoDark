@@ -47,6 +47,7 @@ export function WorkspaceShell({ children, data }: { children: ReactNode; data?:
   return <div className="workspace">
     <header className="stream-header">
       <Link to={data ? '/dashboard' : '/'} aria-label="AutoDark início"><Brand /></Link>
+      {data?.accounts.some((account) => account.platform === 'instagram' && account.status === 'connected') && <label className="channel-switcher" aria-label="Canal ativo"><Instagram size={16}/><select value={data.channelId ?? ''} onChange={(event) => { const value = event.target.value; window.location.assign(value === '__add' ? '/settings' : `${path}?channel=${encodeURIComponent(value)}`); }}><option value="" disabled>Selecione um canal</option>{data.accounts.filter((account) => account.platform === 'instagram' && account.status === 'connected').map((account) => <option key={account.id} value={account.id}>@{account.username ?? account.provider_account_id}</option>)}<option value="__add">+ Adicionar conta</option></select></label>}
       <nav className="stream-nav" aria-label="Navegação principal">
         <div className="stream-nav-group">
           <span className="stream-nav-label">Planejamento</span>
