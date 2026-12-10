@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link, useLocation, useNavigate, useRouter } from '@tanstack/react-router';
 import { useQueryClient } from '@tanstack/react-query';
-import { LayoutDashboard, Clapperboard, Scan, CalendarDays, Send, Settings, Zap, Menu, LogOut, ArrowUpRight, Instagram, Youtube, Music2, Clock, Plus, ArrowRight, Film, X, ChevronLeft, ChevronRight, Keyboard } from 'lucide-react';
+import { LayoutDashboard, Clapperboard, Scan, CalendarDays, Send, Settings, Zap, Menu, LogOut, ArrowUpRight, Instagram, Youtube, Music2, Clock, Plus, ArrowRight, Film, X, ChevronLeft, ChevronRight, Keyboard, CheckCircle2, AlertTriangle, CalendarClock } from 'lucide-react';
 import { useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { supabase } from '@/integrations/supabase/client';
@@ -89,20 +89,92 @@ export function FlowSteps({ current }: { current: number }) {
   return <nav className="flow-steps" aria-label="Fluxo de publicação">{[{ to:'/frames', name:'Modelo visual' }, { to:'/videos', name:'Vídeos e fila' }, { to:'/schedule', name:'Agendamento' }].map((s,i) => <Link to={s.to} key={s.to} className={current === i ? 'current' : ''}><span>0{i+1}</span>{s.name}{i<2 && <ArrowRight size={14}/>}</Link>)}</nav>;
 }
 export function Dashboard({ data }: { data?: WorkspaceData }) {
-  const videos = data?.videos ?? []; const pubs = data?.publications ?? [];
-  const queue = queuedVideos(videos); const ready = queue.filter(v => !needsRendering(v));
+  const videos = data?.videos ?? [];
+  const pubs = data?.publications ?? [];
+  const queue = queuedVideos(videos);
+  const ready = queue.filter(v => !needsRendering(v));
   const timezone = data?.profile?.timezone ?? 'America/Sao_Paulo';
   const projected = projectQueue(ready, data?.slots ?? [], timezone, new Date(), pubs.filter(p => p.status !== 'cancelled').map(p => p.scheduled_at));
-  const last = projected.at(-1)?.at; const days = last ? Math.max(1,Math.ceil((last.getTime()-Date.now())/86400000)) : 0;
+  const last = projected.at(-1)?.at;
+  const days = last ? Math.max(1, Math.ceil((last.getTime() - Date.now()) / 86400000)) : 0;
   const connected = data?.accounts.find(a => a.platform === 'instagram' && a.status === 'connected');
+  const failedCount = pubs.filter(p => p.status === 'failed').length;
+  const attentionCount = Number(!connected) + Number(!data?.slots.length) + Number(!queue.length) + Number(failedCount > 0);
+  const publishedCount = pubs.filter(p => p.status === 'published').length;
+  const firstName = data?.profile?.name?.split(' ')[0];
   return <WorkspaceShell {...(data ? {data} : {})}>
-    <div className="dashboard-intro"><div><div className="eyebrow">SEU ESPAÇO DE CRIAÇÃO</div><h1>{data?.profile?.name ? `Olá, ${data.profile.name.split(' ')[0]}.` : 'Seu próximo conteúdo começa aqui.'}</h1><p className="subtitle">{data?.profile?.paused ? 'Sua programação está pausada.' : 'Sua biblioteca, seus modelos e suas próximas publicações.'}</p></div><Button asChild size="lg"><Link to={data ? '/videos' : '/auth'}><Plus/> Adicionar vídeos</Link></Button></div>
-    <div className="overview-strip"><div><span className="eyebrow">NA FILA</span><strong>{queue.length.toString().padStart(2,'0')}<small>vídeos</small></strong></div><div><span className="eyebrow">AUTONOMIA ESTIMADA</span><strong>{days ? `${days} dias` : '—'}</strong><p>{data?.profile?.paused ? 'Programação pausada' : ready.length && days ? 'Conforme sua grade semanal' : 'Sem vídeos prontos e horários'}</p></div><div><span className="eyebrow">PUBLICADOS</span><strong>{pubs.filter(p => p.status === 'published').length.toString().padStart(2,'0')}</strong><p>Confirmados pelo Instagram</p></div><div><span className="eyebrow">INSTAGRAM</span><div className="connection-label"><Instagram size={19}/><span>{connected ? `@${connected.username ?? connected.provider_account_id}` : 'Não conectado'}</span></div><Button variant="link" size="sm" asChild><Link to={data ? '/settings' : '/auth'} search={{ instagram:'' }}>{connected ? 'Gerenciar conta' : 'Conectar conta'} <ArrowUpRight/></Link></Button></div></div>
-    {queue.some(needsRendering) && <div className="notice"><Clock size={17}/>{queue.filter(needsRendering).length} vídeos aguardam renderização da moldura. O serviço de processamento ainda não está conectado.</div>}
-    {(!connected || !data?.slots.length || !queue.length || pubs.some((p) => p.status === 'failed')) && <section className="dashboard-alerts"><div className="section-title"><h2>Pontos de atenção</h2><span className="eyebrow">AÇÕES RECOMENDADAS</span></div><div className="dashboard-alert-grid">{!connected && <Link to="/settings" className="dashboard-alert"><span className="alert-dot warning"/><span><strong>Conecte seu Instagram</strong><small>É necessário ter uma conta conectada para publicar.</small></span><ArrowRight size={16}/></Link>}{!data?.slots.length && <Link to="/schedule" className="dashboard-alert"><span className="alert-dot warning"/><span><strong>Configure sua grade semanal</strong><small>Defina os dias e horários de publicação.</small></span><ArrowRight size={16}/></Link>}{!queue.length && <Link to="/videos" className="dashboard-alert"><span className="alert-dot"/><span><strong>Adicione vídeos à fila</strong><small>Sua fila está vazia no momento.</small></span><ArrowRight size={16}/></Link>}{pubs.some((p) => p.status === 'failed') && <Link to="/publications" className="dashboard-alert"><span className="alert-dot danger"/><span><strong>{pubs.filter((p) => p.status === 'failed').length} publicação(ões) com falha</strong><small>Confira o histórico para entender o que aconteceu.</small></span><ArrowRight size={16}/></Link>}</div></section>}
-    <FlowSteps current={queue.length ? 2 : data?.frames.length ? 1 : 0}/>
-    <PosterRail title="Na sua fila" link="/videos" empty={!queue.length}>{queue.length ? queue.slice(0,12).map((v,i) => <article className="poster-item" key={v.id}><div className="poster-cover"><video src={v.url} preload="metadata" muted playsInline/><span className="poster-badge">{needsRendering(v) ? 'Aguardando renderização' : 'Na fila'}</span><span className="poster-index">{String(i+1).padStart(2,'0')}</span></div><h3>{v.name}</h3><p>{Math.round(v.duration)}s · Instagram Reels</p></article>) : <Empty title="Sua fila está vazia" description="Nenhum vídeo aguardando publicação."><Button variant="outline" asChild><Link to={data ? '/videos' : '/auth'}><Plus/> Adicionar vídeos</Link></Button></Empty>}</PosterRail>
-    <div className="dashboard-bottom"><section><div className="section-title"><h2>Próximos horários</h2><Button variant="ghost" size="sm" asChild><Link to={data ? '/schedule' : '/auth'}>Ver agenda <ArrowRight/></Link></Button></div>{projected.some(p => p.at) ? projected.slice(0,4).map(p => <div className="activity-row" key={p.video.id}><div><strong>{p.video.name}</strong><p className="subtitle">{p.at?.toLocaleString('pt-BR',{timeZone:timezone,day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})}</p></div><span className="status-pill">Estimado</span></div>) : <Empty icon={CalendarDays} title="Nenhum horário previsto" description="Sua grade aparece aqui quando houver horários e vídeos prontos."/>}</section><section><div className="section-title"><h2>Seus modelos</h2><Button variant="ghost" size="sm" asChild><Link to={data ? '/frames' : '/auth'}>Ver modelos <ArrowRight/></Link></Button></div>{data?.frames.length ? <div className="mini-models">{data.frames.slice(0,3).map(f => <Link to="/frames" key={f.id}><img src={f.url} alt={f.name}/><span>{f.name}</span></Link>)}</div> : <Empty icon={Scan} title="Sua identidade visual" description="Nenhum modelo salvo."><Button variant="outline" asChild><Link to={data ? '/frames' : '/auth'}><Plus/> Criar modelo</Link></Button></Empty>}</section></div>
+    <section className="ops-welcome">
+      <div className="ops-welcome-copy">
+        <span className="eyebrow">PAINEL DE OPERAÇÕES</span>
+        <h1>{firstName ? `Olá, ${firstName}.` : 'Sua operação, em um só lugar.'}</h1>
+        <p>{data?.profile?.paused ? 'Sua programação está pausada. Você pode revisar a fila e retomar quando estiver pronto.' : 'Acompanhe seus conteúdos, organize a programação e veja o que precisa da sua atenção.'}</p>
+      </div>
+      <div className="ops-welcome-actions">
+        <Button asChild size="lg"><Link to={data ? '/videos' : '/auth'}><Plus/> Adicionar vídeos</Link></Button>
+        <Button asChild variant="outline" size="lg"><Link to={data ? '/schedule' : '/auth'}><CalendarDays/> Ver agenda</Link></Button>
+      </div>
+    </section>
+
+    <section className="ops-metrics" aria-label="Resumo da operação">
+      <article className="ops-metric">
+        <div className="ops-metric-top"><span>Conteúdos na fila</span><span className="ops-metric-icon"><Clapperboard size={17}/></span></div>
+        <strong>{queue.length.toString().padStart(2,'0')}</strong>
+        <small>{ready.length} prontos para seguir na programação</small>
+      </article>
+      <article className="ops-metric">
+        <div className="ops-metric-top"><span>Autonomia estimada</span><span className="ops-metric-icon"><CalendarClock size={17}/></span></div>
+        <strong>{days ? `${days} dias` : '—'}</strong>
+        <small>{data?.profile?.paused ? 'Programação pausada' : ready.length && days ? 'Com base na sua grade semanal' : 'Adicione vídeos e configure horários'}</small>
+      </article>
+      <article className="ops-metric">
+        <div className="ops-metric-top"><span>Publicações concluídas</span><span className="ops-metric-icon"><CheckCircle2 size={17}/></span></div>
+        <strong>{publishedCount.toString().padStart(2,'0')}</strong>
+        <small>Confirmadas pelo Instagram</small>
+      </article>
+      <article className="ops-metric ops-account-metric">
+        <div className="ops-metric-top"><span>Conta de publicação</span><span className={`ops-connection-dot ${connected ? 'is-connected' : ''}`}/></div>
+        <div className="ops-account-name"><Instagram size={19}/><strong>{connected ? `@${connected.username ?? connected.provider_account_id}` : 'Instagram não conectado'}</strong></div>
+        <Link to={data ? '/settings' : '/auth'} search={{ instagram:'' }}>{connected ? 'Gerenciar conexão' : 'Conectar Instagram'} <ArrowUpRight size={14}/></Link>
+      </article>
+    </section>
+
+    <section className="ops-section ops-attention-section">
+      <div className="ops-section-heading">
+        <div><span className="eyebrow">VISÃO GERAL</span><h2>O que precisa da sua atenção</h2><p>Resolva os pontos abaixo para manter sua operação pronta.</p></div>
+        <span className={`ops-count ${attentionCount ? 'has-attention' : ''}`}>{attentionCount ? `${attentionCount} ${attentionCount === 1 ? 'item' : 'itens'}` : 'Tudo em ordem'}</span>
+      </div>
+      {attentionCount ? <div className="ops-attention-grid">
+        {!connected && <Link to="/settings" className="ops-attention-card"><span className="ops-attention-icon"><Instagram size={18}/></span><span><strong>Conectar Instagram</strong><small>Conecte sua conta para habilitar as publicações.</small></span><ArrowRight size={17}/></Link>}
+        {!data?.slots.length && <Link to="/schedule" className="ops-attention-card"><span className="ops-attention-icon"><CalendarDays size={18}/></span><span><strong>Configurar grade semanal</strong><small>Escolha os dias e horários da sua programação.</small></span><ArrowRight size={17}/></Link>}
+        {!queue.length && <Link to="/videos" className="ops-attention-card"><span className="ops-attention-icon"><Clapperboard size={18}/></span><span><strong>Adicionar conteúdos</strong><small>Sua fila está vazia. Importe vídeos para começar.</small></span><ArrowRight size={17}/></Link>}
+        {failedCount > 0 && <Link to="/publications" className="ops-attention-card is-warning"><span className="ops-attention-icon"><AlertTriangle size={18}/></span><span><strong>{failedCount} publicação(ões) com falha</strong><small>Abra o histórico para consultar os detalhes.</small></span><ArrowRight size={17}/></Link>}
+      </div> : <div className="ops-all-clear"><CheckCircle2 size={20}/><div><strong>Está tudo em ordem por aqui.</strong><p>Continue acompanhando sua fila e os próximos horários.</p></div></div>}
+      {queue.some(needsRendering) && <div className="ops-processing-note"><Clock size={16}/><span>{queue.filter(needsRendering).length} vídeo(s) aguardam renderização da moldura. O serviço de processamento ainda não está conectado.</span></div>}
+    </section>
+
+    <section className="ops-section">
+      <div className="ops-section-heading"><div><span className="eyebrow">FLUXO DE TRABALHO</span><h2>Organize sua próxima publicação</h2><p>Siga estas etapas para preparar seus conteúdos.</p></div></div>
+      <div className="ops-action-grid">
+        <Link to={data ? '/videos' : '/auth'} className="ops-action-card"><span className="ops-action-number">01</span><span className="ops-action-icon"><Clapperboard size={20}/></span><strong>Biblioteca de vídeos</strong><p>Importe, encontre e revise os conteúdos que deseja publicar.</p><span className="ops-action-link">Abrir biblioteca <ArrowRight size={15}/></span></Link>
+        <Link to={data ? '/frames' : '/auth'} className="ops-action-card"><span className="ops-action-number">02</span><span className="ops-action-icon"><Scan size={20}/></span><strong>Modelos visuais</strong><p>Organize sua identidade visual e escolha as molduras disponíveis.</p><span className="ops-action-link">Ver modelos <ArrowRight size={15}/></span></Link>
+        <Link to={data ? '/schedule' : '/auth'} className="ops-action-card"><span className="ops-action-number">03</span><span className="ops-action-icon"><CalendarDays size={20}/></span><strong>Programação</strong><p>Defina os horários recorrentes e acompanhe o calendário.</p><span className="ops-action-link">Organizar agenda <ArrowRight size={15}/></span></Link>
+      </div>
+    </section>
+
+    <section className="ops-section ops-queue-section">
+      <PosterRail title="Sua fila de conteúdos" link="/videos" empty={!queue.length}>{queue.length ? queue.slice(0,12).map((v,i) => <article className="poster-item" key={v.id}><div className="poster-cover"><video src={v.url} preload="metadata" muted playsInline/><span className="poster-badge">{needsRendering(v) ? 'Aguardando renderização' : 'Na fila'}</span><span className="poster-index">{String(i+1).padStart(2,'0')}</span></div><h3>{v.name}</h3><p>{Math.round(v.duration)}s · Instagram Reels</p></article>) : <Empty title="Sua fila está vazia" description="Adicione vídeos para começar a organizar suas próximas publicações."><Button variant="outline" asChild><Link to={data ? '/videos' : '/auth'}><Plus/> Adicionar vídeos</Link></Button></Empty>}</PosterRail>
+    </section>
+
+    <div className="ops-lower-grid">
+      <section className="ops-lower-card">
+        <div className="section-title"><div><span className="eyebrow">PLANEJAMENTO</span><h2>Próximos horários</h2></div><Button variant="ghost" size="sm" asChild><Link to={data ? '/schedule' : '/auth'}>Ver agenda <ArrowRight/></Link></Button></div>
+        {projected.some(p => p.at) ? projected.slice(0,4).map(p => <div className="activity-row" key={p.video.id}><div><strong>{p.video.name}</strong><p className="subtitle">{p.at?.toLocaleString('pt-BR',{timeZone:timezone,day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})}</p></div><span className="status-pill">Estimado</span></div>) : <Empty icon={CalendarDays} title="Nenhum horário previsto" description="Os próximos horários aparecem aqui quando houver vídeos prontos e uma grade configurada."/>}
+      </section>
+      <section className="ops-lower-card">
+        <div className="section-title"><div><span className="eyebrow">IDENTIDADE VISUAL</span><h2>Seus modelos</h2></div><Button variant="ghost" size="sm" asChild><Link to={data ? '/frames' : '/auth'}>Ver modelos <ArrowRight/></Link></Button></div>
+        {data?.frames.length ? <div className="mini-models">{data.frames.slice(0,3).map(f => <Link to="/frames" key={f.id}><img src={f.url} alt={f.name}/><span>{f.name}</span></Link>)}</div> : <Empty icon={Scan} title="Nenhum modelo salvo" description="Adicione uma moldura para manter sua identidade visual nas publicações."><Button variant="outline" asChild><Link to={data ? '/frames' : '/auth'}><Plus/> Adicionar modelo</Link></Button></Empty>}
+      </section>
+    </div>
     {videos.some(v => v.status === 'published') && <PosterRail title="Publicados recentemente" link="/publications">{videos.filter(v => v.status==='published').slice(0,8).map(v => <article className="poster-item" key={v.id}><div className="poster-cover"><video src={v.url} muted preload="metadata"/><span className="poster-badge connected">{videoStatus[v.status]}</span></div><h3>{v.name}</h3></article>)}</PosterRail>}
   </WorkspaceShell>;
 }
