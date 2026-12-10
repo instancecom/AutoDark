@@ -303,8 +303,8 @@ function BulkPublicationEditor({
   close: () => void;
 }) {
   const router = useRouter();
-  const [captionMode, setCaptionMode] = useState<BatchMode>("shared");
-  const [hashtagMode, setHashtagMode] = useState<BatchMode>("shared");
+  const [captionMode, setCaptionMode] = useState<BatchMode>("individual");
+  const [hashtagMode, setHashtagMode] = useState<BatchMode>("individual");
   const [sharedCaption, setSharedCaption] = useState("");
   const [sharedHashtags, setSharedHashtags] = useState("");
   const [drafts, setDrafts] = useState<Record<string, BatchDraft>>(() =>
@@ -340,7 +340,7 @@ function BulkPublicationEditor({
       if (result.error) failed += 1;
       else saved += 1;
     }
-    if (failed) toast.error("\${saved} vídeo(s) salvos; \${failed} não puderam ser atualizados.");
+    if (failed) toast.error(`${saved} vídeo(s) salvos; ${failed} não puderam ser atualizados.`);
     else toast.success("Publicações preparadas para " + saved + " vídeo(s).");
     setSaving(false);
     if (!failed) close();
