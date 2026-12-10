@@ -13,6 +13,7 @@ import {
   Layers3,
   Play,
   Sparkles,
+  Send,
 } from "lucide-react";
 import { Brand } from "@/components/workspace-shell";
 
