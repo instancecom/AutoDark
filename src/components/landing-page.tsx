@@ -261,6 +261,37 @@ export function LandingPage() {
           </div>
         </section>
 
+        <section className="marketing-product-tour" id="visao-geral">
+          <div className="marketing-product-tour-inner">
+            <div className="marketing-product-tour-heading" data-reveal>
+              <span>POR DENTRO DA AUTODARK</span>
+              <h2>Uma visão clara de <em>toda a sua rotina.</em></h2>
+              <p>Biblioteca, programação e publicações reunidas em um fluxo visual. Esta prévia é ilustrativa e representa as áreas principais da plataforma.</p>
+            </div>
+            <div className="marketing-product-frame" data-reveal>
+              <aside className="marketing-product-sidebar">
+                <div className="marketing-product-brand"><span>AD</span><b>AutoDark</b></div>
+                <div className="marketing-product-nav active"><Clapperboard size={15}/> Biblioteca</div>
+                <div className="marketing-product-nav"><CalendarClock size={15}/> Agendamento</div>
+                <div className="marketing-product-nav"><Gauge size={15}/> Visão geral</div>
+                <div className="marketing-product-sidebar-bottom"><span className="marketing-product-avatar">AD</span><span><b>Seu workspace</b><small>Área de conteúdo</small></span></div>
+              </aside>
+              <div className="marketing-product-content">
+                <div className="marketing-product-topline"><div><small>WORKSPACE / BIBLIOTECA</small><h3>Seus conteúdos</h3></div><span className="marketing-product-add">+ Adicionar vídeo</span></div>
+                <div className="marketing-product-metrics">
+                  <div><small>NA BIBLIOTECA</small><strong>24</strong><span>vídeos organizados</span></div>
+                  <div><small>NA PROGRAMAÇÃO</small><strong>08</strong><span>próximos conteúdos</span></div>
+                  <div><small>PUBLICADOS</small><strong>16</strong><span>no seu histórico</span></div>
+                </div>
+                <div className="marketing-product-list-head"><b>Conteúdos recentes</b><span>Status <i/> Data <i/> Canal</span></div>
+                <div className="marketing-product-video-row"><span className="marketing-product-thumb thumb-a"><Play size={13} fill="currentColor"/></span><span><b>Conteúdo 01</b><small>Vídeo vertical · 00:32</small></span><em className="ready">Pronto</em><time>Hoje</time><strong>Instagram</strong></div>
+                <div className="marketing-product-video-row"><span className="marketing-product-thumb thumb-b"><Play size={13} fill="currentColor"/></span><span><b>Conteúdo 02</b><small>Vídeo vertical · 00:48</small></span><em className="scheduled">Agendado</em><time>Amanhã</time><strong>Instagram</strong></div>
+                <div className="marketing-product-video-row"><span className="marketing-product-thumb thumb-c"><Play size={13} fill="currentColor"/></span><span><b>Conteúdo 03</b><small>Vídeo vertical · 00:27</small></span><em className="draft">Na biblioteca</em><time>—</time><strong>—</strong></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
         <section className="marketing-proof" id="provas-reais">
           <div className="marketing-proof-heading" data-reveal>
             <h2>Provas reais. <span>Experiências reais.</span></h2>
@@ -329,6 +360,40 @@ export function LandingPage() {
                 </ul>
               </article>
             </div>
+            <div className="marketing-plan-comparison" aria-label="Comparação dos planos">
+              <div className="marketing-plan-comparison-heading">
+                <span>COMPARE AS EXPERIÊNCIAS</span>
+                <h3>Escolha o ritmo da sua operação.</h3>
+                <p>Comece com o essencial e avance para uma rotina com mais ferramentas.</p>
+              </div>
+              <div className="marketing-plan-comparison-table">
+                <div className="marketing-plan-comparison-row marketing-plan-comparison-head">
+                  <span>O que está incluído</span><strong>Freemium</strong><strong>Completo</strong>
+                </div>
+                <div className="marketing-plan-comparison-row"><span>Acesso à plataforma</span><span>Sim</span><strong>Sim</strong></div>
+                <div className="marketing-plan-comparison-row"><span>Organização da biblioteca</span><span>Recursos essenciais</span><strong>Experiência completa</strong></div>
+                <div className="marketing-plan-comparison-row"><span>Modelos visuais reutilizáveis</span><span>—</span><strong><Check size={16}/></strong></div>
+                <div className="marketing-plan-comparison-row"><span>Programação de publicações</span><span>—</span><strong><Check size={16}/></strong></div>
+                <div className="marketing-plan-comparison-row"><span>Acompanhamento da fila e status</span><span>—</span><strong><Check size={16}/></strong></div>
+                <div className="marketing-plan-comparison-row"><span>Suporte à rotina de conteúdo</span><span>—</span><strong><Check size={16}/></strong></div>
+              </div>
+              <p className="marketing-plan-comparison-footnote">Os recursos e condições de cada plano são apresentados na própria plataforma.</p>
+            </div>
+          </div>
+        </section>
+
+        <section className="marketing-trust" id="seguranca">
+          <div className="marketing-trust-inner">
+            <div className="marketing-trust-heading" data-reveal>
+              <span>CONEXÃO E TRANSPARÊNCIA</span>
+              <h2>Seu conteúdo sob controle. <em>Sua conta também.</em></h2>
+              <p>A AutoDark foi pensada para organizar sua operação sem complicar o acesso aos seus canais.</p>
+            </div>
+            <div className="marketing-trust-grid">
+              <article data-reveal><span><ShieldCheck size={21}/></span><h3>Autorização oficial da Meta</h3><p>A conexão com o Instagram acontece pelo fluxo oficial de autorização da Meta.</p></article>
+              <article data-reveal><span><LockKeyhole size={21}/></span><h3>Sem informar sua senha aqui</h3><p>Você autoriza o acesso pela Meta, sem precisar digitar sua senha do Instagram na AutoDark.</p></article>
+              <article data-reveal><span><Layers3 size={21}/></span><h3>Canais apresentados com clareza</h3><p>O Instagram está disponível. YouTube Shorts, TikTok e Telegram aparecem como próximos canais, sem confundir previsão com integração ativa.</p></article>
+            </div>
           </div>
         </section>
 
@@ -357,7 +422,23 @@ export function LandingPage() {
               </details>
               <details>
                 <summary>Como conecto minha conta do Instagram?<span>+</span></summary>
-                <p>A conexão é feita pela autenticação oficial da Meta, dentro das configurações da plataforma. É necessário utilizar uma conta compatível com os requisitos do Instagram.</p>
+                <p>A conexão é feita pela autorização oficial da Meta, dentro das configurações da AutoDark. Você revisa e concede as permissões solicitadas por esse fluxo.</p>
+              </details>
+              <details>
+                <summary>Posso usar a AutoDark em perfis que não são dark?<span>+</span></summary>
+                <p>Sim. A plataforma é especialmente útil para operações de contas dark e páginas de nicho, mas também pode ajudar a organizar perfis pessoais, criadores e marcas.</p>
+              </details>
+              <details>
+                <summary>Como funciona a publicação automática?<span>+</span></summary>
+                <p>Depois de conectar uma conta compatível e configurar seus horários, os vídeos entram na fila e são publicados conforme a programação definida. Atualmente, a publicação automática disponível é para Instagram Reels.</p>
+              </details>
+              <details>
+                <summary>Posso cancelar ou alterar meu plano?<span>+</span></summary>
+                <p>As opções de gerenciamento da assinatura serão apresentadas na área da conta quando a contratação do plano estiver habilitada.</p>
+              </details>
+              <details>
+                <summary>Como consigo ajuda se tiver algum problema?<span>+</span></summary>
+                <p>Consulte os canais de atendimento disponibilizados na plataforma. Se a dúvida for sobre a conexão do Instagram, você também pode revisar as permissões no fluxo de autorização da Meta.</p>
               </details>
             </div>
           </div>
@@ -373,6 +454,10 @@ export function LandingPage() {
       <footer className="marketing-footer">
         <Link to="/" aria-label="AutoDark início"><Brand /></Link>
         <span>Seu conteúdo. Seu ritmo.</span>
+        <nav className="marketing-footer-links" aria-label="Links institucionais">
+          <a href="#seguranca">Segurança e transparência</a>
+          <a href="#duvidas">Central de dúvidas</a>
+        </nav>
         <span>© {new Date().getFullYear()} Todos os direitos reservados. AutoDark byInstance</span>
       </footer>
     </div>
