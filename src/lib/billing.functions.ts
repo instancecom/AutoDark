@@ -26,7 +26,7 @@ export const beginCaktoCheckout = createServerFn({ method: "POST" })
       id: token,
       user_id: context.userId,
       status: "pending",
-      expires_at: new Date(Date.now() + 60 * 60 * 1000).toISOString(),
+      expires_at: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
     });
     if (error) {
       console.error("cakto_checkout_session_create_failed", { code: error.code });
