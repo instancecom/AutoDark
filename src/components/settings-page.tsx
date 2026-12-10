@@ -3,6 +3,7 @@ import { useRouter } from "@tanstack/react-router";
 import { Save, LockKeyhole, Instagram, Trash2 } from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
 import { beginInstagram } from "@/lib/instagram.functions";
+import { disconnectInstagramAccount } from "@/lib/channel.functions";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
@@ -13,7 +14,9 @@ export function SettingsPage({ data, instagramResult = "" }: { data: WorkspaceDa
   const [busy, setBusy] = useState(false);
   const [connecting, setConnecting] = useState(false);
   const begin = useServerFn(beginInstagram);
-  const connectedAccounts = data.accounts.filter((a) => a.platform === "instagram" && a.status === "connected");
+  const disconnect = useServerFn(disconnectInstagramAccount);
+  const instagramAccounts = data.accounts.filter((a) => a.platform === "instagram");
+  const connectedAccounts = instagramAccounts.filter((a) => a.status === "connected");
   const connected = connectedAccounts.length > 0;
   const messages: Record<string, string> = {
     connected: connected ? "Sua conta profissional está conectada." : "Atualize as contas para conferir a conexão.",
@@ -34,10 +37,14 @@ export function SettingsPage({ data, instagramResult = "" }: { data: WorkspaceDa
     } finally { setConnecting(false); }
   }
   async function disconnectInstagram(id: string) {
-    if (!window.confirm("Remover esta conta Instagram da AutoDark? Os vídeos, molduras e horários deste canal também serão removidos do espaço de trabalho.")) return;
-    const { error } = await supabase.from("social_accounts" as any).delete().eq("id", id);
-    if (error) toast.error("Não foi possível remover a conta.");
-    else { toast.success("Conta removida."); await router.invalidate(); }
+    if (!window.confirm("Desconectar esta conta? Seus vídeos, molduras, horários e histórico serão preservados e continuarão acessíveis neste canal.")) return;
+    try {
+      await disconnect({ data: { accountId: id } });
+      toast.success("Conta desconectada. Os dados deste canal foram preservados.");
+      await router.invalidate();
+    } catch {
+      toast.error("Não foi possível desconectar a conta.");
+    }
   }
   async function save(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -152,9 +159,9 @@ export function SettingsPage({ data, instagramResult = "" }: { data: WorkspaceDa
           <h2 className="text-sm font-bold mb-6">Contas sociais</h2>
           <Accounts accounts={data.accounts} />
           <div className="mt-4 space-y-2">
-            {connectedAccounts.map((account) => <div key={account.id} className="flex items-center justify-between gap-3 rounded-lg border border-border p-3">
-              <div className="min-w-0"><strong className="block truncate">@{account.username ?? account.provider_account_id}</strong><span className="subtitle">Canal Instagram conectado</span></div>
-              <Button variant="ghost" size="sm" onClick={() => disconnectInstagram(account.id)} aria-label={`Remover @${account.username ?? account.provider_account_id}`}><Trash2 /> Remover</Button>
+            {instagramAccounts.map((account) => <div key={account.id} className="flex items-center justify-between gap-3 rounded-lg border border-border p-3">
+              <div className="min-w-0"><strong className="block truncate">@{account.username ?? account.provider_account_id}</strong><span className="subtitle">{account.status === "connected" ? "Conectado" : "Desconectado · dados preservados"}</span></div>
+              {account.status === "connected" && <Button variant="ghost" size="sm" onClick={() => disconnectInstagram(account.id)} aria-label={`Desconectar @${account.username ?? account.provider_account_id}`}><Trash2 /> Desconectar</Button>}
             </div>)}
           </div>
           <Button className="mt-5" disabled={connecting} onClick={connectInstagram}>
