@@ -4,7 +4,7 @@ import { Save, LockKeyhole, Instagram, Trash2, CreditCard } from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
 import { beginInstagram } from "@/lib/instagram.functions";
 import { disconnectInstagramAccount } from "@/lib/channel.functions";
-import { beginCaktoCheckout } from "@/lib/billing.functions";
+import { beginCaktoCheckout, cancelCaktoSubscription } from "@/lib/billing.functions";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
@@ -17,8 +17,10 @@ export function SettingsPage({ data, instagramResult = "" }: { data: WorkspaceDa
   const begin = useServerFn(beginInstagram);
   const disconnect = useServerFn(disconnectInstagramAccount);
   const startCheckout = useServerFn(beginCaktoCheckout);
+  const cancelCheckout = useServerFn(cancelCaktoSubscription);
   const [checkoutBusy, setCheckoutBusy] = useState(false);
-  const billing = data.profile as (NonNullable<typeof data.profile> & { plan?: string; subscription_status?: string; subscription_ends_at?: string | null }) | null;
+  const [cancelBusy, setCancelBusy] = useState(false);
+  const billing = data.profile as (NonNullable<typeof data.profile> & { plan?: string; subscription_status?: string; subscription_ends_at?: string | null; cakto_subscription_id?: string | null }) | null;
   const instagramAccounts = data.accounts.filter((a) => a.platform === "instagram");
   const connectedAccounts = instagramAccounts.filter((a) => a.status === "connected");
   const connected = connectedAccounts.length > 0;
@@ -30,6 +32,21 @@ export function SettingsPage({ data, instagramResult = "" }: { data: WorkspaceDa
     setup_required: "A conexão aguarda a configuração do aplicativo Meta.",
     failed: "Não foi possível concluir a conexão com o Instagram. Tente novamente.",
   };
+  async function cancelSubscription() {
+    if (!window.confirm("Deseja cancelar sua assinatura do AutoDark Completo? A Cakto processa o cancelamento e o acesso pago será atualizado após a confirmação.")) return;
+    setCancelBusy(true);
+    try {
+      const result = await cancelCheckout();
+      if (result.ok) {
+        toast.success("Solicitação de cancelamento enviada à Cakto.");
+        await router.invalidate();
+      } else {
+        toast.error(result.error ?? "Não foi possível cancelar a assinatura.");
+      }
+    } catch {
+      toast.error("Não foi possível cancelar a assinatura. Tente novamente.");
+    } finally { setCancelBusy(false); }
+  }
   async function subscribe() {
     setCheckoutBusy(true);
     try {
@@ -181,7 +198,11 @@ export function SettingsPage({ data, instagramResult = "" }: { data: WorkspaceDa
             </div>
             <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
               <span className="text-xs text-muted-foreground">{billing?.subscription_status === "active" ? "Assinatura ativa" : billing?.subscription_status === "past_due" ? "Pagamento pendente" : billing?.subscription_status === "canceled" ? "Assinatura cancelada" : "Sem cobrança recorrente"}</span>
-              {billing?.plan !== "complete" && <Button onClick={subscribe} disabled={checkoutBusy}>{checkoutBusy ? "Preparando…" : "Assinar Completo · R$ 29,90/mês"}</Button>}
+              {billing?.plan !== "complete" ? (
+                <Button onClick={subscribe} disabled={checkoutBusy}>{checkoutBusy ? "Preparando…" : "Assinar Completo · R$ 29,90/mês"}</Button>
+              ) : billing?.cakto_subscription_id ? (
+                <Button variant="outline" onClick={cancelSubscription} disabled={cancelBusy}>{cancelBusy ? "Enviando…" : "Cancelar assinatura"}</Button>
+              ) : null}
             </div>
           </section>
           <h2 className="text-sm font-bold mb-6">Contas sociais</h2>
