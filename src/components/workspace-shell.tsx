@@ -46,7 +46,7 @@ export function WorkspaceShell({ children, data }: { children: ReactNode; data?:
   }, [data, navigate]);
   return <div className="workspace">
     <header className="stream-header">
-      <Link to={data ? '/dashboard' : '/'} aria-label="AutoDark início"><Brand /></Link>
+      <Link to={data ? '/dashboard' : '/'} search={{ channel: data?.channelId ?? undefined }} aria-label="AutoDark início"><Brand /></Link>
       {data?.accounts.some((account) => account.platform === 'instagram') && <label className="channel-switcher" aria-label="Canal ativo"><Instagram size={16}/><select value={data.channelId ?? ''} onChange={(event) => { const value = event.target.value; window.location.assign(value === '__add' ? '/settings' : `${path}?channel=${encodeURIComponent(value)}`); }}><option value="" disabled>Selecione um canal</option>{data.accounts.filter((account) => account.platform === 'instagram').map((account) => <option key={account.id} value={account.id}>@{account.username ?? account.provider_account_id}{account.status !== 'connected' ? ' · desconectada' : ''}</option>)}<option value="__add">+ Adicionar conta</option></select></label>}
       <nav className="stream-nav" aria-label="Navegação principal">
         <div className="stream-nav-group">
@@ -164,7 +164,7 @@ export function Dashboard({ data }: { data?: WorkspaceData }) {
     </section>
 
     <section className="ops-section ops-queue-section">
-      <PosterRail title="Sua fila de conteúdos" link="/videos" channelId={data?.channelId} empty={!queue.length}>{queue.length ? queue.slice(0,12).map((v,i) => <article className="poster-item" key={v.id}><div className="poster-cover"><video src={v.url} preload="metadata" muted playsInline/><span className="poster-badge">{needsRendering(v) ? 'Aguardando renderização' : 'Na fila'}</span><span className="poster-index">{String(i+1).padStart(2,'0')}</span></div><h3>{v.name}</h3><p>{Math.round(v.duration)}s · Instagram Reels</p></article>) : <Empty title="Sua fila está vazia" description="Adicione vídeos para começar a organizar suas próximas publicações."><Button variant="outline" asChild><Link to={data ? '/videos' : '/auth'}><Plus/> Adicionar vídeos</Link></Button></Empty>}</PosterRail>
+      <PosterRail title="Sua fila de conteúdos" link="/videos" channelId={data?.channelId} empty={!queue.length}>{queue.length ? queue.slice(0,12).map((v,i) => <article className="poster-item" key={v.id}><div className="poster-cover"><video src={v.url} preload="metadata" muted playsInline/><span className="poster-badge">{needsRendering(v) ? 'Aguardando renderização' : 'Na fila'}</span><span className="poster-index">{String(i+1).padStart(2,'0')}</span></div><h3>{v.name}</h3><p>{Math.round(v.duration)}s · Instagram Reels</p></article>) : <Empty title="Sua fila está vazia" description="Adicione vídeos para começar a organizar suas próximas publicações."><Button variant="outline" asChild><Link to={data ? '/videos' : '/auth'} search={{ channel: data?.channelId ?? undefined }}><Plus/> Adicionar vídeos</Link></Button></Empty>}</PosterRail>
     </section>
 
     <div className="ops-lower-grid">
