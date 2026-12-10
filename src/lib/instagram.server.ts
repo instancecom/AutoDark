@@ -109,9 +109,11 @@ export async function callbackInstagram(request: Request) {
       if (!after || page === 19) throw new Error("Invalid account pagination");
     }
     if (!accounts.length) return result("no_accounts");
+    const connectionId = crypto.randomUUID();
     const { error } = await supabaseAdmin.rpc("store_instagram_connection", {
+      p_connection_id: connectionId,
       p_user_id: state.user_id,
-      p_ciphertext: await encryptToken(token.access_token, config.encryptionKey, state.user_id),
+      p_ciphertext: await encryptToken(token.access_token, config.encryptionKey, connectionId),
       p_business_id: business.client_business_id,
       ...(token.expires_in ? { p_expires_at: new Date(Date.now() + token.expires_in * 1000).toISOString() } : {}),
       p_accounts: accounts,
