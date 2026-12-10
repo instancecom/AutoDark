@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
 import { pageHead } from "@/lib/workspace";
 
 export const Route = createFileRoute("/data-deletion")({
@@ -7,7 +8,8 @@ export const Route = createFileRoute("/data-deletion")({
 });
 
 function DataDeletionPage() {
-  const code = typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("code") : null;
+  const [code, setCode] = useState<string | null>(null);
+  useEffect(() => { setCode(new URLSearchParams(window.location.search).get("code")); }, []);
   return <main className="legal-page"><div className="legal-container">
     <Link to="/" className="legal-back">← Voltar à AutoDark</Link>
     <p className="legal-eyebrow">AUTODARK · SEUS DADOS</p>
