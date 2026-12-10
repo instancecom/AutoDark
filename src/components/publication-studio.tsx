@@ -74,7 +74,6 @@ export function PublicationStudio({ mediaUrl, mediaType, initialDesign, onSave, 
   const [elements, setElements] = useState<StudioElement[]>(initialDesign?.elements ?? []);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
-  const [videoTick, setVideoTick] = useState(0);
   const stageRef = useRef<Konva.Stage>(null);
   const transformerRef = useRef<Konva.Transformer>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -98,19 +97,6 @@ export function PublicationStudio({ mediaUrl, mediaType, initialDesign, onSave, 
     transformerRef.current.nodes(node ? [node] : []);
     transformerRef.current.getLayer()?.batchDraw();
   }, [selectedId, elements]);
-
-  useEffect(() => {
-    if (mediaType !== "video" || !videoRef.current) return;
-    let frame = 0;
-    let active = true;
-    const tick = () => {
-      if (!active) return;
-      setVideoTick((value) => value + 1);
-      frame = requestAnimationFrame(tick);
-    };
-    frame = requestAnimationFrame(tick);
-    return () => { active = false; cancelAnimationFrame(frame); };
-  }, [mediaType]);
 
   function update(id: string, patch: Partial<StudioElement>) {
     setElements((current) => current.map((item) => item.id === id ? { ...item, ...patch } as StudioElement : item));
@@ -147,7 +133,10 @@ export function PublicationStudio({ mediaUrl, mediaType, initialDesign, onSave, 
       ctx.drawImage(img, 0, 0, width, height);
       const optimized = canvas.toDataURL("image/png");
       const id = crypto.randomUUID();
-      const item: StudioElement = { id, type: "image", role, src: optimized, x: role === "logo" ? 70 : 0, y: role === "logo" ? 70 : 0, width: role === "logo" ? Math.min(180, width) : dimensions.width, height: role === "logo" ? Math.min(180, height) : dimensions.height, rotation: 0 };
+      const fit = role === "logo" ? Math.min(180 / width, 180 / height, 1) : Math.min(dimensions.width / width, dimensions.height / height);
+      const displayWidth = width * fit;
+      const displayHeight = height * fit;
+      const item: StudioElement = { id, type: "image", role, src: optimized, x: role === "logo" ? 70 : (dimensions.width - displayWidth) / 2, y: role === "logo" ? 70 : (dimensions.height - displayHeight) / 2, width: displayWidth, height: displayHeight, rotation: 0 };
       setElements((current) => [...current, item]);
       setSelectedId(id);
     };
@@ -164,8 +153,6 @@ export function PublicationStudio({ mediaUrl, mediaType, initialDesign, onSave, 
     } finally { setSaving(false); }
   }
 
-  const video = videoRef.current;
-  void videoTick;
   return (
     <div className="fixed inset-0 z-[90] bg-background flex flex-col overflow-hidden" role="dialog" aria-modal="true" aria-label="Estúdio de criação">
       <header className="flex items-center justify-between gap-3 border-b border-border px-4 py-3">
@@ -190,7 +177,7 @@ export function PublicationStudio({ mediaUrl, mediaType, initialDesign, onSave, 
           </div>
         </aside>
         <main className="min-h-0 flex items-center justify-center overflow-auto bg-muted/40 p-3 sm:p-6">
-          <div className="relative shadow-2xl" style={{ width: stageWidth, height: stageHeight, maxWidth: "100%" }}>
+          <div className="relative shadow-2xl overflow-hidden" style={{ width: stageWidth, height: stageHeight, maxWidth: "100%" }}>
             <div className="absolute inset-0" style={{ backgroundColor: background }} />
             {mediaType === "video" ? <video ref={videoRef} src={mediaUrl} muted autoPlay loop playsInline className="absolute inset-0 w-full h-full object-cover" style={{ objectPosition: `${mediaCrop.x}% ${mediaCrop.y}%`, transform: `scale(${mediaCrop.zoom})` }} /> : <img src={mediaUrl} alt="Mídia principal" className="absolute inset-0 w-full h-full object-cover" style={{ objectPosition: `${mediaCrop.x}% ${mediaCrop.y}%`, transform: `scale(${mediaCrop.zoom})` }} /> }
             <Stage ref={stageRef} width={stageWidth} height={stageHeight} scaleX={scale} scaleY={scale} onMouseDown={(e) => { if (e.target === e.target.getStage()) setSelectedId(null); }} onTouchStart={(e) => { if (e.target === e.target.getStage()) setSelectedId(null); }}>
@@ -202,7 +189,6 @@ export function PublicationStudio({ mediaUrl, mediaType, initialDesign, onSave, 
                 <Transformer ref={transformerRef} rotateEnabled keepRatio={false} enabledAnchors={["top-left","top-right","bottom-left","bottom-right","middle-left","middle-right","top-center","bottom-center"]}/>
               </Layer>
             </Stage>
-            {mediaType === "video" && !video?.paused && <span className="absolute bottom-2 left-2 rounded bg-black/60 px-2 py-1 text-[10px] text-white pointer-events-none">PRÉVIA DO VÍDEO</span>}
           </div>
         </main>
         <aside className="border-t lg:border-t-0 lg:border-l border-border p-4 overflow-y-auto space-y-4">
