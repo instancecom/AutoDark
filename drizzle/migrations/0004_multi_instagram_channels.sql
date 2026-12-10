@@ -41,10 +41,12 @@ WHERE c.user_id = a.user_id AND c.platform = a.platform
 ALTER TABLE public.videos ADD COLUMN channel_id uuid REFERENCES public.social_accounts(id) ON DELETE SET NULL;
 ALTER TABLE public.frames ADD COLUMN channel_id uuid REFERENCES public.social_accounts(id) ON DELETE SET NULL;
 ALTER TABLE public.weekly_slots ADD COLUMN channel_id uuid REFERENCES public.social_accounts(id) ON DELETE CASCADE;
+ALTER TABLE public.weekly_slots DROP CONSTRAINT IF EXISTS weekly_slots_user_id_day_time_key;
 ALTER TABLE public.publications ADD COLUMN channel_id uuid REFERENCES public.social_accounts(id) ON DELETE SET NULL;
 
 -- Attach existing assets and schedules to the user's first connected Instagram
 -- channel so the current workspace is preserved instead of appearing empty.
+UPDATE public.social_accounts a SET paused = p.paused FROM public.profiles p WHERE p.id = a.user_id AND a.platform = 'instagram';
 UPDATE public.videos v SET channel_id = a.id
 FROM public.social_accounts a
 WHERE a.user_id = v.user_id AND a.platform = 'instagram' AND a.status = 'connected'
@@ -114,6 +116,10 @@ BEGIN
   ON CONFLICT (user_id, platform, provider_account_id)
   DO UPDATE SET username = EXCLUDED.username, connection_id = EXCLUDED.connection_id,
                 status = 'connected', connected_at = now();
+
+  DELETE FROM public.social_connections c
+  WHERE c.user_id = p_user_id AND c.id <> p_connection_id
+    AND NOT EXISTS (SELECT 1 FROM public.social_accounts a WHERE a.connection_id = c.id);
 END;
 $$;
 REVOKE ALL ON FUNCTION public.store_instagram_connection(uuid,uuid,text,text,timestamptz,jsonb) FROM PUBLIC, anon, authenticated;
@@ -137,3 +143,18 @@ $$;
 CREATE TRIGGER cleanup_social_connection_after_account_delete
 AFTER DELETE ON public.social_accounts
 FOR EACH ROW EXECUTE FUNCTION public.cleanup_orphaned_social_connection();
+
+CREATE OR REPLACE FUNCTION public.guard_video_state() RETURNS trigger
+LANGUAGE plpgsql SET search_path = '' AS $$
+BEGIN
+  IF current_user IN ('authenticated','anon') AND NEW.status IN ('approved','scheduled','published') THEN
+    RAISE EXCEPTION 'A aprovação exige processamento e validação no servidor.';
+  END IF;
+  IF NEW.frame_id IS NOT NULL AND NOT EXISTS (
+    SELECT 1 FROM public.frames f
+    WHERE f.id = NEW.frame_id AND f.user_id = NEW.user_id
+      AND f.channel_id IS NOT DISTINCT FROM NEW.channel_id
+  ) THEN RAISE EXCEPTION 'Moldura inválida para este canal'; END IF;
+  RETURN NEW;
+END;
+$$;
