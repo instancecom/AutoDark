@@ -1976,3 +1976,61 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 @media(prefers-reduced-motion:reduce) {
   .ops-attention-card,.ops-action-card { transition:none; }
 }
+
+
+/* Minimal, consistent form language across the workspace */
+.field { gap:7px; margin-bottom:16px; color:var(--muted-foreground); font-size:11px; font-weight:650; letter-spacing:.01em; }
+.field input,.field select,.field textarea {
+  min-height:42px; padding:10px 12px; border:1px solid color-mix(in oklch,var(--border) 88%,var(--foreground));
+  border-radius:8px; background:color-mix(in oklch,var(--card) 94%,var(--background));
+  color:var(--foreground); font-size:12px; letter-spacing:normal; transition:border-color .16s ease,box-shadow .16s ease,background .16s ease;
+}
+.field textarea { min-height:96px; resize:vertical; line-height:1.6; }
+.field input::placeholder,.field textarea::placeholder { color:var(--muted-foreground); opacity:.7; }
+.field input:hover,.field select:hover,.field textarea:hover { border-color:color-mix(in oklch,var(--primary) 35%,var(--border)); }
+.field input:focus,.field select:focus,.field textarea:focus {
+  outline:none; border-color:var(--primary); background:var(--card);
+  box-shadow:0 0 0 3px color-mix(in oklch,var(--primary) 13%,transparent);
+}
+.field input:disabled,.field select:disabled,.field textarea:disabled { opacity:.55; cursor:not-allowed; }
+.form-dialog { padding:25px; border-radius:14px; box-shadow:0 24px 80px oklch(0 0 0 / 28%); }
+.form-dialog .section-title { padding-bottom:14px; border-bottom:1px solid var(--border); margin-bottom:20px; }
+.form-dialog .field { margin-bottom:17px; }
+.form-dialog .settings-grid { gap:24px; }
+.form-dialog .subtitle { font-size:10px; line-height:1.65; }
+.form-dialog button[type="submit"],.form-dialog button[type="button"] { min-height:38px; }
+.upload-zone.upload-zone--compact {
+  position:relative; min-height:112px; margin:0 0 24px; padding:18px 22px;
+  display:flex; flex-direction:row; align-items:center; justify-content:flex-start; gap:14px;
+  border:1px dashed color-mix(in oklch,var(--primary) 38%,var(--border)); border-radius:11px;
+  background:color-mix(in oklch,var(--primary) 4%,var(--card)); text-align:left;
+  transition:border-color .16s ease,background .16s ease;
+}
+.upload-zone.upload-zone--compact:hover,.upload-zone.upload-zone--compact.dragging {
+  border-color:var(--primary); background:color-mix(in oklch,var(--primary) 8%,var(--card));
+}
+.upload-zone-icon {
+  display:grid; flex:0 0 42px; width:42px; height:42px; place-items:center;
+  border-radius:10px; color:var(--primary); background:color-mix(in oklch,var(--primary) 12%,var(--background));
+}
+.upload-zone.upload-zone--compact strong { display:block; color:var(--foreground); font-size:12px; font-weight:700; line-height:1.5; }
+.upload-zone.upload-zone--compact>span { display:block; margin-top:4px; font-size:10px; line-height:1.5; }
+.upload-zone.upload-zone--compact progress { width:100%; max-width:180px; height:4px; margin-top:7px; accent-color:var(--primary); }
+.library-toolbar { padding:10px 12px; border:1px solid var(--border); border-radius:10px; background:var(--card); }
+.library-toolbar>input:not([type="checkbox"]) { min-width:150px; min-height:34px; padding:7px 8px; color:var(--foreground); font-size:11px; }
+.library-filter { min-height:34px; padding:6px 28px 6px 10px; border:1px solid var(--border); border-radius:7px; background:var(--background); color:var(--foreground); font-size:10px; }
+.form-dialog .coordinate-grid { gap:10px; }
+.form-dialog .field input[type="number"] { font-variant-numeric:tabular-nums; }
+@media(max-width:600px) {
+  .upload-zone.upload-zone--compact { min-height:100px; padding:14px; gap:11px; }
+  .upload-zone-icon { flex-basis:36px; width:36px; height:36px; }
+  .upload-zone.upload-zone--compact strong { font-size:11px; }
+  .upload-zone.upload-zone--compact>span { font-size:9px; }
+  .form-dialog { padding:18px; border-radius:12px; }
+  .form-dialog .settings-grid { grid-template-columns:1fr; gap:18px; }
+  .library-toolbar { gap:8px; padding:10px; }
+  .library-toolbar>input:not([type="checkbox"]) { flex-basis:100%; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .field input,.field select,.field textarea,.upload-zone.upload-zone--compact { transition:none; }
+}
