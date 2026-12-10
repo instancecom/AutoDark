@@ -56,3 +56,18 @@ O produto na Cakto deve ser do tipo assinatura, com cobrança mensal de R$ 29,90
 O checkout é iniciado por usuário autenticado com um identificador opaco no parâmetro `callback`; a liberação do plano acontece exclusivamente pelo webhook, nunca pelo redirect do navegador. A URL do checkout e as credenciais ficam no servidor. Não coloque segredos no frontend nem no Git.
 
 Limites implementados no banco: Free — 1 canal Instagram, 20 vídeos por canal, 1 modelo visual por canal e 3 horários semanais por canal; Completo ativo — 5 canais, 500 vídeos por canal, modelos e horários sem limite artificial. A publicação automática e as variações de legendas por IA são reservadas ao Completo ativo.
+
+
+## Meta App Review — privacidade e exclusão de dados
+
+Páginas públicas:
+- Política de Privacidade: `https://autodarkia.lovable.app/privacy`
+- Termos de Uso: `https://autodarkia.lovable.app/terms`
+- Instruções de exclusão: `https://autodarkia.lovable.app/data-deletion`
+- Callback de exclusão de dados (POST): `https://autodarkia.lovable.app/api/public/meta/data-deletion`
+
+Antes de configurar o callback no Meta App Dashboard, aplique **uma única vez** a migration `drizzle/migrations/0007_meta_privacy_compliance.sql` no banco conectado ao Lovable Cloud. Ela adiciona o identificador Meta à conexão e atualiza a RPC que armazena novas autorizações. Conexões antigas não têm esse identificador; para que sejam vinculadas ao callback, o usuário deverá reconectar o Instagram após a migration.
+
+A callback valida a assinatura HMAC-SHA256 do `signed_request` com `META_APP_SECRET`, remove as autorizações e identificadores Meta associados ao usuário Meta e retorna `confirmation_code` e URL de confirmação. Arquivos e conteúdos criados pelo próprio usuário na AutoDark são preservados; a solicitação de exclusão integral da conta AutoDark deve ser feita pelo canal de privacidade informado na página pública.
+
+No Meta App Dashboard, configure a URL de Política de Privacidade, a URL de instruções de exclusão e o callback de solicitação de exclusão com os endereços acima. Revise também as permissões solicitadas, as instruções de análise e as gravações de tela antes de enviar o app para análise.
