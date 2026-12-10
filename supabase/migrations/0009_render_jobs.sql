@@ -43,12 +43,5 @@ create policy "Users can create their own render jobs"
   to authenticated
   with check (auth.uid() = user_id);
 
-drop policy if exists "Users can cancel their own queued render jobs" on public.render_jobs;
-create policy "Users can cancel their own queued render jobs"
-  on public.render_jobs for update
-  to authenticated
-  using (auth.uid() = user_id and status = 'queued')
-  with check (auth.uid() = user_id and status = 'cancelled');
-
 comment on table public.render_jobs is
   'Fila de renderização do AutoDark Studio. O worker usa service role; usuários só consultam/criam/cancelam os próprios jobs.';
