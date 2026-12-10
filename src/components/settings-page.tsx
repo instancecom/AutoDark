@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { useRouter } from "@tanstack/react-router";
-import { Save, LockKeyhole, Instagram } from "lucide-react";
+import { Save, LockKeyhole, Instagram, Trash2 } from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
 import { beginInstagram } from "@/lib/instagram.functions";
 import { toast } from "sonner";
@@ -13,7 +13,8 @@ export function SettingsPage({ data, instagramResult = "" }: { data: WorkspaceDa
   const [busy, setBusy] = useState(false);
   const [connecting, setConnecting] = useState(false);
   const begin = useServerFn(beginInstagram);
-  const connected = data.accounts.some((a) => a.platform === "instagram" && a.status === "connected");
+  const connectedAccounts = data.accounts.filter((a) => a.platform === "instagram" && a.status === "connected");
+  const connected = connectedAccounts.length > 0;
   const messages: Record<string, string> = {
     connected: connected ? "Sua conta profissional está conectada." : "Atualize as contas para conferir a conexão.",
     cancelled: "A autorização foi cancelada. Você pode tentar novamente.",
@@ -31,6 +32,12 @@ export function SettingsPage({ data, instagramResult = "" }: { data: WorkspaceDa
     } catch {
       toast.error("Não foi possível iniciar a conexão. Tente novamente.");
     } finally { setConnecting(false); }
+  }
+  async function disconnectInstagram(id: string) {
+    if (!window.confirm("Remover esta conta Instagram da AutoDark? Os vídeos, molduras e horários deste canal também serão removidos do espaço de trabalho.")) return;
+    const { error } = await supabase.from("social_accounts" as any).delete().eq("id", id);
+    if (error) toast.error("Não foi possível remover a conta.");
+    else { toast.success("Conta removida."); await router.invalidate(); }
   }
   async function save(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -144,13 +151,18 @@ export function SettingsPage({ data, instagramResult = "" }: { data: WorkspaceDa
         <div>
           <h2 className="text-sm font-bold mb-6">Contas sociais</h2>
           <Accounts accounts={data.accounts} />
+          <div className="mt-4 space-y-2">
+            {connectedAccounts.map((account) => <div key={account.id} className="flex items-center justify-between gap-3 rounded-lg border border-border p-3">
+              <div className="min-w-0"><strong className="block truncate">@{account.username ?? account.provider_account_id}</strong><span className="subtitle">Canal Instagram conectado</span></div>
+              <Button variant="ghost" size="sm" onClick={() => disconnectInstagram(account.id)} aria-label={`Remover @${account.username ?? account.provider_account_id}`}><Trash2 /> Remover</Button>
+            </div>)}
+          </div>
           <Button className="mt-5" disabled={connecting} onClick={connectInstagram}>
-            <Instagram /> {connecting ? "Conectando…" : connected ? "Reconectar Instagram" : "Conectar Instagram"}
+            <Instagram /> {connecting ? "Conectando…" : "Adicionar conta Instagram"}
           </Button>
           {messages[instagramResult] && <p className="subtitle mt-4" role="status">{messages[instagramResult]}</p>}
           <p className="subtitle mt-5">
-            Autorize o acesso à sua conta profissional e a permissão de conteúdo na Meta.
-            Os vídeos são publicados nos horários do Agendamento.
+            Você pode adicionar contas vinculadas a logins diferentes do Facebook/Meta. Cada canal mantém sua própria biblioteca, molduras, programação e publicações. A autorização é feita diretamente pela Meta; a AutoDark não solicita nem armazena sua senha.
           </p>
         </div>
       </div>
