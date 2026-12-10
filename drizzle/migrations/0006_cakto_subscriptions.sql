@@ -127,11 +127,11 @@ CREATE TRIGGER enforce_plan_social_accounts
 BEFORE INSERT OR UPDATE OF status ON public.social_accounts
 FOR EACH ROW EXECUTE FUNCTION public.enforce_autodark_plan_limits();
 CREATE TRIGGER enforce_plan_videos
-BEFORE INSERT ON public.videos
+BEFORE INSERT OR UPDATE OF channel_id ON public.videos
 FOR EACH ROW EXECUTE FUNCTION public.enforce_autodark_plan_limits();
 CREATE TRIGGER enforce_plan_frames
-BEFORE INSERT ON public.frames
+BEFORE INSERT OR UPDATE OF channel_id ON public.frames
 FOR EACH ROW EXECUTE FUNCTION public.enforce_autodark_plan_limits();
 CREATE TRIGGER enforce_plan_weekly_slots
-BEFORE INSERT ON public.weekly_slots
+BEFORE INSERT OR UPDATE OF channel_id ON public.weekly_slots
 FOR EACH ROW EXECUTE FUNCTION public.enforce_autodark_plan_limits();
