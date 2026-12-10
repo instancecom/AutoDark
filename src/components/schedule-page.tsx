@@ -36,7 +36,7 @@ export function SchedulePage({ data }: { data: WorkspaceData }) {
   async function add() {
     if (day === null) return;
     setBusy(true);
-    const { error } = await supabase.from("weekly_slots").insert({ user_id: data.userId, day, time });
+    const { error } = await supabase.from("weekly_slots" as any).insert({ user_id: data.userId, channel_id: data.channelId, day, time });
     if (error) toast.error("Esse horário já existe ou não pôde ser salvo.");
     else { toast.success("Horário salvo."); setDay(null); await router.invalidate(); }
     setBusy(false);
@@ -46,10 +46,12 @@ export function SchedulePage({ data }: { data: WorkspaceData }) {
     if (error) toast.error("Não foi possível remover.");
     else await router.invalidate();
   }
+  const activeAccount = data.accounts.find((account) => account.id === data.channelId);
   async function pause() {
-    const { error } = await supabase.from("profiles").update({ paused: !data.profile?.paused }).eq("id", data.userId);
+    if (!data.channelId) return;
+    const { error } = await supabase.from("social_accounts" as any).update({ paused: !activeAccount?.paused }).eq("id", data.channelId);
     if (error) toast.error("Não foi possível alterar a programação.");
-    else { toast.success(data.profile?.paused ? "Programação retomada." : "Programação pausada."); await router.invalidate(); }
+    else { toast.success(activeAccount?.paused ? "Programação retomada neste canal." : "Programação pausada neste canal."); await router.invalidate(); }
   }
   const scheduledByDate = new Map<string, typeof data.publications>();
   for (const publication of data.publications) {
@@ -61,10 +63,10 @@ export function SchedulePage({ data }: { data: WorkspaceData }) {
     <WorkspaceShell data={data}>
       <div className="page-heading">
         <div><h1>Agendamento<span className="text-primary">.</span></h1><p className="subtitle">Sua programação semanal e o histórico de publicações.</p></div>
-        <Button variant="outline" onClick={pause}>{data.profile?.paused ? <Play /> : <Pause />}{data.profile?.paused ? "Retomar programação" : "Pausar programação"}</Button>
+        <Button variant="outline" onClick={pause}>{activeAccount?.paused ? <Play /> : <Pause />}{activeAccount?.paused ? "Retomar canal" : "Pausar canal"}</Button>
       </div>
       <div className="flex flex-wrap gap-3 items-center justify-between border-y border-border py-5 mb-5">
-        <div className="flex gap-3 items-center"><Clock size={18} className="text-primary" /><div><div className="text-xs font-semibold">{timezone}</div><p className="subtitle">{data.slots.length} horários recorrentes por semana · {data.profile?.paused ? "Programação pausada" : "Programação ativa"}</p></div></div>
+        <div className="flex gap-3 items-center"><Clock size={18} className="text-primary" /><div><div className="text-xs font-semibold">{timezone}</div><p className="subtitle">{data.slots.length} horários recorrentes por semana · {activeAccount?.paused ? "Canal pausado" : "Canal ativo"}</p></div></div>
         <div className="flex gap-2 items-center">
           <div className="view-toggle"><button type="button" className={view === "calendar" ? "active" : ""} onClick={() => setView("calendar")}>Calendário</button><button type="button" className={view === "list" ? "active" : ""} onClick={() => setView("list")}>Lista</button></div>
           <Button size="sm" onClick={() => setDay(1)}><Plus /> Novo horário</Button>
