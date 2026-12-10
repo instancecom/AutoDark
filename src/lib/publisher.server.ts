@@ -55,11 +55,11 @@ async function startDue(db: Admin, key: string, now: Date) {
   for (const [channelId, channelSlots] of byChannel) {
     const userId = channelSlots[0]?.userId;
     if (!userId) continue;
-    const { data: profile } = await db.from("profiles").select("timezone").eq("id", userId).maybeSingle();
+    const { data: profile } = await db.from("profiles").select("timezone, plan, subscription_status").eq("id", userId).maybeSingle();
     const { data: account } = await db.from("social_accounts" as any)
       .select("provider_account_id, paused, status").eq("id", channelId)
       .eq("user_id", userId).eq("platform", "instagram").maybeSingle();
-    if (!profile || !account || account.paused || account.status !== "connected") continue;
+    if (!profile || profile.plan !== "complete" || !["active", "trialing"].includes(profile.subscription_status) || !account || account.paused || account.status !== "connected") continue;
     for (const at of dueOccurrences(channelSlots, profile.timezone, now, WINDOW_MINUTES)) {
       const { data: existing } = await db.from("publications" as any).select("id")
         .eq("user_id", userId).eq("channel_id", channelId).eq("platform", "instagram")
