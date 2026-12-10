@@ -20,6 +20,6 @@ export function validateInstagramImage(file: { type: string; size: number }, wid
   if (file.size > MAX_IMAGE_SIZE) return "A imagem deve ter até 8 MB.";
   if (width < 320 || width > 1440) return "A largura da imagem deve ficar entre 320 e 1.440 pixels.";
   const ratio = width / height;
-  if (ratio < 0.8 || ratio > 1.91) return "Para publicação no Feed, use proporção entre 4:5 e 1,91:1.";
+  if (ratio < 0.1 || ratio > 10) return "A proporção da imagem não é compatível com o Instagram.";
   return null;
 }
