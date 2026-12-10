@@ -13,7 +13,7 @@ export const generateCaptionVariations = createServerFn({ method: "POST" })
   .inputValidator(inputSchema)
   .handler(async ({ context, data }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data: profile } = await supabaseAdmin.from("profiles").select("plan, subscription_status").eq("id", context.userId).maybeSingle();
+    const { data: profile } = await supabaseAdmin.from("profiles" as any).select("plan, subscription_status").eq("id", context.userId).maybeSingle();
     if (profile?.plan !== "complete" || !["active", "trialing"].includes(profile.subscription_status ?? "")) {
       return { variations: null, error: "A geração de variações com IA está disponível no plano Completo." };
     }
