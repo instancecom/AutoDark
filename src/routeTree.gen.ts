@@ -120,6 +120,10 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/privacy': typeof PrivacyRoute
+  '/terms': typeof TermsRoute
+  '/data-deletion': typeof DataDeletionRoute
+  '/api/public/meta/data-deletion': typeof ApiPublicMetaDataDeletionRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/frames': typeof AuthenticatedFramesRoute
   '/publications': typeof AuthenticatedPublicationsRoute
@@ -136,6 +140,10 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/privacy': typeof PrivacyRoute
+  '/terms': typeof TermsRoute
+  '/data-deletion': typeof DataDeletionRoute
+  '/api/public/meta/data-deletion': typeof ApiPublicMetaDataDeletionRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/frames': typeof AuthenticatedFramesRoute
   '/_authenticated/publications': typeof AuthenticatedPublicationsRoute
@@ -170,6 +178,10 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/reset-password'
+    | '/privacy'
+    | '/terms'
+    | '/data-deletion'
+    | '/api/public/meta/data-deletion'
     | '/dashboard'
     | '/frames'
     | '/publications'
@@ -185,6 +197,10 @@ export interface FileRouteTypes {
     | '/_authenticated'
     | '/auth'
     | '/reset-password'
+    | '/privacy'
+    | '/terms'
+    | '/data-deletion'
+    | '/api/public/meta/data-deletion'
     | '/_authenticated/dashboard'
     | '/_authenticated/frames'
     | '/_authenticated/publications'
