@@ -3,6 +3,8 @@ import { useRouter } from "@tanstack/react-router";
 import { Plus, X, Pause, Play, Clock, ChevronLeft, ChevronRight } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { useServerFn } from "@tanstack/react-start";
+import { setInstagramChannelPaused } from "@/lib/channel.functions";
 import { supabase } from "@/integrations/supabase/client";
 import type { WorkspaceData } from "@/lib/workspace";
 import { WorkspaceShell } from "./workspace-shell";
@@ -21,6 +23,7 @@ export function SchedulePage({ data }: { data: WorkspaceData }) {
   const [weekOffset, setWeekOffset] = useState(0);
   const [view, setView] = useState<"calendar" | "list">("calendar");
   const timezone = data.profile?.timezone ?? "America/Sao_Paulo";
+  const setPaused = useServerFn(setInstagramChannelPaused);
   const weekDays = useMemo(() => {
     const today = new Date();
     const monday = new Date(today.getFullYear(), today.getMonth(), today.getDate());
@@ -49,9 +52,11 @@ export function SchedulePage({ data }: { data: WorkspaceData }) {
   const activeAccount = data.accounts.find((account) => account.id === data.channelId);
   async function pause() {
     if (!data.channelId) return;
-    const { error } = await supabase.from("social_accounts" as any).update({ paused: !activeAccount?.paused }).eq("id", data.channelId);
-    if (error) toast.error("Não foi possível alterar a programação.");
-    else { toast.success(activeAccount?.paused ? "Programação retomada neste canal." : "Programação pausada neste canal."); await router.invalidate(); }
+    try {
+      await setPaused({ data: { channelId: data.channelId, paused: !activeAccount?.paused } });
+      toast.success(activeAccount?.paused ? "Programação retomada neste canal." : "Programação pausada neste canal.");
+      await router.invalidate();
+    } catch { toast.error("Não foi possível alterar a programação."); }
   }
   const scheduledByDate = new Map<string, typeof data.publications>();
   for (const publication of data.publications) {
@@ -63,7 +68,7 @@ export function SchedulePage({ data }: { data: WorkspaceData }) {
     <WorkspaceShell data={data}>
       <div className="page-heading">
         <div><h1>Agendamento<span className="text-primary">.</span></h1><p className="subtitle">Sua programação semanal e o histórico de publicações.</p></div>
-        <Button variant="outline" onClick={pause}>{activeAccount?.paused ? <Play /> : <Pause />}{activeAccount?.paused ? "Retomar canal" : "Pausar canal"}</Button>
+        <Button variant="outline" onClick={pause} disabled={!activeAccount || activeAccount.status !== "connected"}>{activeAccount?.paused ? <Play /> : <Pause />}{activeAccount?.paused ? "Retomar canal" : "Pausar canal"}</Button>
       </div>
       <div className="flex flex-wrap gap-3 items-center justify-between border-y border-border py-5 mb-5">
         <div className="flex gap-3 items-center"><Clock size={18} className="text-primary" /><div><div className="text-xs font-semibold">{timezone}</div><p className="subtitle">{data.slots.length} horários recorrentes por semana · {activeAccount?.paused ? "Canal pausado" : "Canal ativo"}</p></div></div>
