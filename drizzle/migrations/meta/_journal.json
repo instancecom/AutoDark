@@ -36,6 +36,13 @@
       "when": 1796725161339,
       "tag": "0004_frame_model_layout",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796812800000,
+      "tag": "0005_multi_instagram_channels",
+      "breakpoints": true
     }
   ]
 }
