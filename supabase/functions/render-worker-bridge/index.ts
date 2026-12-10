@@ -42,6 +42,17 @@ Deno.serve(async (req) => {
   }
   const supabase = createClient(supabaseUrl, adminKey, {
     auth: { persistSession: false, autoRefreshToken: false },
+    global: {
+      fetch: (input, init) => {
+        const headers = new Headers(input instanceof Request ? input.headers : undefined);
+        if (init?.headers) new Headers(init.headers).forEach((value, key) => headers.set(key, value));
+        // Supabase's new sb_secret_* keys belong in apikey, not Authorization.
+        if (adminKey.startsWith("sb_secret_") && headers.get("Authorization") === `Bearer ${adminKey}`) {
+          headers.delete("Authorization");
+        }
+        return fetch(input, { ...init, headers });
+      },
+    },
   });
 
   const action = req.headers.get("x-render-action") ?? (await req.clone().json().catch(() => ({}))).action;
