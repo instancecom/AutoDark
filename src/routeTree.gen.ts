@@ -13,6 +13,10 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as TermsRouteImport } from './routes/terms'
+import { Route as DataDeletionRouteImport } from './routes/data-deletion'
+import { Route as ApiPublicMetaDataDeletionRouteImport } from './routes/api/public/meta/data-deletion'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedFramesRouteImport } from './routes/_authenticated/frames'
 import { Route as AuthenticatedPublicationsRouteImport } from './routes/_authenticated/publications'
@@ -42,6 +46,10 @@ const ResetPasswordRoute = ResetPasswordRouteImport.update({
   path: '/reset-password',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PrivacyRoute = PrivacyRouteImport.update({ id: '/privacy', path: '/privacy', getParentRoute: () => rootRouteImport } as any)
+const TermsRoute = TermsRouteImport.update({ id: '/terms', path: '/terms', getParentRoute: () => rootRouteImport } as any)
+const DataDeletionRoute = DataDeletionRouteImport.update({ id: '/data-deletion', path: '/data-deletion', getParentRoute: () => rootRouteImport } as any)
+const ApiPublicMetaDataDeletionRoute = ApiPublicMetaDataDeletionRouteImport.update({ id: '/api/public/meta/data-deletion', path: '/api/public/meta/data-deletion', getParentRoute: () => rootRouteImport } as any)
 const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
@@ -94,6 +102,10 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/privacy': typeof PrivacyRoute
+  '/terms': typeof TermsRoute
+  '/data-deletion': typeof DataDeletionRoute
+  '/api/public/meta/data-deletion': typeof ApiPublicMetaDataDeletionRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/frames': typeof AuthenticatedFramesRoute
   '/publications': typeof AuthenticatedPublicationsRoute
@@ -140,6 +152,10 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/reset-password'
+    | '/privacy'
+    | '/terms'
+    | '/data-deletion'
+    | '/api/public/meta/data-deletion'
     | '/dashboard'
     | '/frames'
     | '/publications'
@@ -185,6 +201,10 @@ export interface RootRouteChildren {
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
+  PrivacyRoute: typeof PrivacyRoute
+  TermsRoute: typeof TermsRoute
+  DataDeletionRoute: typeof DataDeletionRoute
+  ApiPublicMetaDataDeletionRoute: typeof ApiPublicMetaDataDeletionRoute
   ApiPublicInstagramCallbackRoute: typeof ApiPublicInstagramCallbackRoute
   ApiPublicInstagramStartRoute: typeof ApiPublicInstagramStartRoute
   ApiPublicJobsPublishRoute: typeof ApiPublicJobsPublishRoute
@@ -220,6 +240,10 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ResetPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/privacy': { id: '/privacy'; path: '/privacy'; fullPath: '/privacy'; preLoaderRoute: typeof PrivacyRouteImport; parentRoute: typeof rootRouteImport }
+    '/terms': { id: '/terms'; path: '/terms'; fullPath: '/terms'; preLoaderRoute: typeof TermsRouteImport; parentRoute: typeof rootRouteImport }
+    '/data-deletion': { id: '/data-deletion'; path: '/data-deletion'; fullPath: '/data-deletion'; preLoaderRoute: typeof DataDeletionRouteImport; parentRoute: typeof rootRouteImport }
+    '/api/public/meta/data-deletion': { id: '/api/public/meta/data-deletion'; path: '/api/public/meta/data-deletion'; fullPath: '/api/public/meta/data-deletion'; preLoaderRoute: typeof ApiPublicMetaDataDeletionRouteImport; parentRoute: typeof rootRouteImport }
     '/_authenticated/dashboard': {
       id: '/_authenticated/dashboard'
       path: '/dashboard'
@@ -312,6 +336,10 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
   ResetPasswordRoute: ResetPasswordRoute,
+  PrivacyRoute: PrivacyRoute,
+  TermsRoute: TermsRoute,
+  DataDeletionRoute: DataDeletionRoute,
+  ApiPublicMetaDataDeletionRoute: ApiPublicMetaDataDeletionRoute,
   ApiPublicInstagramCallbackRoute: ApiPublicInstagramCallbackRoute,
   ApiPublicInstagramStartRoute: ApiPublicInstagramStartRoute,
   ApiPublicJobsPublishRoute: ApiPublicJobsPublishRoute,
