@@ -28,22 +28,22 @@ async function graph(path: string, token: string, init: { method?: string; param
 type Admin = (typeof import("@/integrations/supabase/client.server"))["supabaseAdmin"];
 
 async function channelToken(db: Admin, channelId: string, key: string) {
-  const { data: account } = await db.from("social_accounts").select("connection_id")
+  const { data: account } = await db.from("social_accounts" as any).select("connection_id")
     .eq("id", channelId).eq("platform", "instagram").eq("status", "connected").maybeSingle();
   if (!account?.connection_id) return null;
-  const { data: connection } = await db.from("social_connections")
+  const { data: connection } = await db.from("social_connections" as any)
     .select("token_ciphertext, encryption_subject").eq("id", account.connection_id).maybeSingle();
   return connection ? decryptToken(connection.token_ciphertext, key, connection.encryption_subject) : null;
 }
 
 async function fail(db: Admin, id: string, videoId: string, message: string) {
-  await db.from("publications").update({ status: "failed", error: message }).eq("id", id);
-  await db.from("videos").update({ status: "failed" }).eq("id", videoId);
+  await db.from("publications" as any).update({ status: "failed", error: message }).eq("id", id);
+  await db.from("videos" as any).update({ status: "failed" }).eq("id", videoId);
 }
 
 /** Phase 1: for every due slot, reserve the next video and create an Instagram Reels container. */
 async function startDue(db: Admin, key: string, now: Date) {
-  const { data: slots } = await db.from("weekly_slots").select("user_id, channel_id, day, time")
+  const { data: slots } = await db.from("weekly_slots" as any).select("user_id, channel_id, day, time")
     .not("channel_id", "is", null);
   const byChannel = new Map<string, { userId: string; day: number; time: string }[]>();
   for (const slot of slots ?? []) {
@@ -56,27 +56,27 @@ async function startDue(db: Admin, key: string, now: Date) {
     const userId = channelSlots[0]?.userId;
     if (!userId) continue;
     const { data: profile } = await db.from("profiles").select("timezone, paused").eq("id", userId).maybeSingle();
-    const { data: account } = await db.from("social_accounts")
+    const { data: account } = await db.from("social_accounts" as any)
       .select("provider_account_id, paused, status").eq("id", channelId)
       .eq("user_id", userId).eq("platform", "instagram").maybeSingle();
     if (!profile || profile.paused || !account || account.paused || account.status !== "connected") continue;
     for (const at of dueOccurrences(channelSlots, profile.timezone, now, WINDOW_MINUTES)) {
-      const { data: existing } = await db.from("publications").select("id")
+      const { data: existing } = await db.from("publications" as any).select("id")
         .eq("user_id", userId).eq("channel_id", channelId).eq("platform", "instagram")
         .eq("scheduled_at", at.toISOString()).neq("status", "cancelled").maybeSingle();
       if (existing) continue;
-      const { data: video } = await db.from("videos").select("id, path, metadata")
+      const { data: video } = await db.from("videos" as any).select("id, path, metadata")
         .eq("user_id", userId).eq("channel_id", channelId)
         .in("status", ["imported", "customizing", "review", "approved"])
         .order("created_at").limit(1).maybeSingle();
       if (!video) continue;
-      const { data: pub, error } = await db.from("publications").insert({
+      const { data: pub, error } = await db.from("publications" as any).insert({
         user_id: userId, channel_id: channelId, video_id: video.id, platform: "instagram",
         scheduled_at: at.toISOString(), status: "processing",
         metadata: { account_id: account.provider_account_id },
       }).select("id").single();
       if (error || !pub) continue;
-      await db.from("videos").update({ status: "scheduled" }).eq("id", video.id);
+      await db.from("videos" as any).update({ status: "scheduled" }).eq("id", video.id);
       try {
         const token = await channelToken(db, channelId, key);
         if (!token) throw new Error("Conta do Instagram sem autorização. Conecte novamente.");
@@ -88,7 +88,7 @@ async function startDue(db: Admin, key: string, now: Date) {
           params: { media_type: "REELS", video_url: signed.signedUrl, caption: instagramCaption(draft.caption, draft.hashtags), share_to_feed: "true" },
         });
         if (typeof container["id"] !== "string") throw new Error("Resposta inesperada do Instagram.");
-        await db.from("publications").update({
+        await db.from("publications" as any).update({
           metadata: { account_id: account.provider_account_id, container_id: container["id"] },
         }).eq("id", pub.id);
       } catch (e) {
@@ -100,7 +100,7 @@ async function startDue(db: Admin, key: string, now: Date) {
 
 /** Phase 2: publish containers Instagram has finished processing. */
 async function finishProcessing(db: Admin, key: string, now: Date) {
-  const { data: pubs } = await db.from("publications").select("id, user_id, channel_id, video_id, metadata, scheduled_at").eq("platform", "instagram").eq("status", "processing").limit(25);
+  const { data: pubs } = await db.from("publications" as any).select("id, user_id, channel_id, video_id, metadata, scheduled_at").eq("platform", "instagram").eq("status", "processing").limit(25);
   for (const pub of pubs ?? []) {
     const meta = (pub.metadata ?? {}) as Record<string, unknown>;
     const containerId = meta["container_id"], accountId = meta["account_id"];
@@ -119,8 +119,8 @@ async function finishProcessing(db: Admin, key: string, now: Date) {
       }
       const published = await graph(`${accountId}/media_publish`, token, { method: "POST", params: { creation_id: containerId } });
       if (typeof published["id"] !== "string") throw new Error("Resposta inesperada do Instagram.");
-      await db.from("publications").update({ status: "published", provider_id: published["id"], error: null }).eq("id", pub.id);
-      await db.from("videos").update({ status: "published" }).eq("id", pub.video_id);
+      await db.from("publications" as any).update({ status: "published", provider_id: published["id"], error: null }).eq("id", pub.id);
+      await db.from("videos" as any).update({ status: "published" }).eq("id", pub.video_id);
     } catch (e) {
       await fail(db, pub.id, pub.video_id, e instanceof Error ? e.message : "Falha ao publicar.");
     }
