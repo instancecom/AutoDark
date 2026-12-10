@@ -27,11 +27,13 @@ No painel Lovable, em **Secrets**, crie `RENDER_WORKER_SECRET` com um valor alea
 
 A função usa as variáveis internas `SUPABASE_URL` e `SUPABASE_SERVICE_ROLE_KEY) do ambiente de execução de Edge Functions; essas credenciais nunca são enviadas ao navegador nem ao worker. Se o ambiente Lovable não fornecer essas variáveis, a função retorna erro 503 sem expor credenciais.
 
+Depois do sincronismo do GitHub, peça ao Lovable para publicar a Edge Function `render-worker-bridge` a partir do código atualizado. O sincronismo do repositório, por si só, não publica a função. Não solicite alterações adicionais no código.
+
 ## 3. Configurar o Cloud Run
 
 Implante a pasta `render-worker` usando `render-worker/Dockerfile`. Configure:
 
-- `RENDER_BRIDGE_URL`: URL da função, no formato `https://SEU-PROJETO.supabase.co/functions/v1/render-worker-bridge` ou o endpoint Functions fornecido pelo Lovable Cloud.
+- `RENDER_BRIDGE_URL`: URL da função, no formato `https://c--c9c7d429-2d71-4435-9b5d-360798e8cc83-prod.lovable.cloud/functions/v1/render-worker-bridge` (URL de backend deste projeto).
 - `RENDER_WORKER_SECRET`: o mesmo segredo cadastrado em Lovable Cloud Secrets.
 - `RENDER_POLL_MS`: `5000`.
 
