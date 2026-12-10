@@ -2034,3 +2034,48 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 @media(prefers-reduced-motion:reduce) {
   .field input,.field select,.field textarea,.upload-zone.upload-zone--compact { transition:none; }
 }
+
+
+/* Batch publication editor */
+.batch-editor { display:flex; flex-direction:column; gap:0; }
+.batch-editor .section-title { align-items:flex-start; }
+.batch-editor-section { padding:18px 0; border-bottom:1px solid var(--border); }
+.batch-editor-heading { display:flex; align-items:flex-start; justify-content:space-between; gap:14px; margin-bottom:16px; }
+.batch-editor-heading>div:first-child { min-width:0; }
+.batch-editor-heading strong { display:block; color:var(--foreground); font-size:13px; }
+.batch-editor-heading p { margin-top:4px; color:var(--muted-foreground); font-size:10px; line-height:1.55; }
+.batch-mode-switch { display:flex; flex:0 0 auto; gap:3px; padding:3px; border:1px solid var(--border); border-radius:8px; background:var(--background); }
+.batch-mode-switch button { min-height:29px; padding:5px 9px; border:0; border-radius:6px; color:var(--muted-foreground); background:transparent; font-size:9px; font-weight:700; cursor:pointer; }
+.batch-mode-switch button.active { color:var(--foreground); background:var(--card); box-shadow:0 1px 4px oklch(0 0 0 / 14%); }
+.batch-video-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; max-height:330px; overflow:auto; padding-right:3px; }
+.batch-video-item { min-width:0; padding:12px; border:1px solid var(--border); border-radius:9px; background:color-mix(in oklch,var(--background) 55%,var(--card)); }
+.batch-video-title { display:flex; align-items:center; gap:9px; min-width:0; margin-bottom:11px; }
+.batch-video-title>span { display:grid; flex:0 0 25px; width:25px; height:25px; place-items:center; border-radius:7px; color:var(--primary); background:color-mix(in oklch,var(--primary) 11%,var(--background)); font-size:9px; font-weight:800; }
+.batch-video-title strong { overflow:hidden; color:var(--foreground); font-size:10px; text-overflow:ellipsis; white-space:nowrap; }
+.batch-video-item .field { margin:0; }
+.batch-video-item .field textarea { min-height:76px; }
+.batch-variation { display:flex; align-items:center; justify-content:space-between; gap:14px; margin-top:5px; padding:12px 13px; border:1px solid color-mix(in oklch,var(--primary) 25%,var(--border)); border-radius:9px; background:color-mix(in oklch,var(--primary) 5%,var(--card)); }
+.batch-variation-copy { display:flex; align-items:flex-start; gap:10px; min-width:0; }
+.batch-variation-copy>svg { flex:0 0 auto; margin-top:2px; color:var(--primary); }
+.batch-variation-copy strong,.batch-variation-copy small { display:block; }
+.batch-variation-copy strong { color:var(--foreground); font-size:10px; }
+.batch-variation-copy small { margin-top:4px; color:var(--muted-foreground); font-size:9px; line-height:1.5; }
+.batch-variation button:disabled { opacity:.55; cursor:not-allowed; }
+.batch-editor-note { margin-top:8px; color:var(--muted-foreground); font-size:9px; line-height:1.6; }
+.batch-hashtag-note { display:grid; gap:4px; margin-top:11px; padding:11px 13px; border-radius:8px; background:var(--background); }
+.batch-hashtag-note strong { color:var(--foreground); font-size:10px; }
+.batch-hashtag-note span { color:var(--muted-foreground); font-size:9px; line-height:1.6; }
+.batch-editor-footer { display:flex; align-items:center; justify-content:space-between; gap:12px; padding-top:17px; }
+.batch-editor-footer>span { color:var(--muted-foreground); font-size:9px; line-height:1.5; }
+.batch-editor-footer>div { display:flex; flex:0 0 auto; gap:7px; }
+@media(max-width:700px) {
+  .batch-editor-heading { flex-direction:column; }
+  .batch-mode-switch { width:100%; }
+  .batch-mode-switch button { flex:1; padding-inline:5px; }
+  .batch-video-list { grid-template-columns:1fr; max-height:280px; }
+  .batch-variation { align-items:flex-start; flex-direction:column; }
+  .batch-variation button { width:100%; }
+  .batch-editor-footer { align-items:stretch; flex-direction:column; }
+  .batch-editor-footer>div { width:100%; }
+  .batch-editor-footer>div button { flex:1; }
+}
