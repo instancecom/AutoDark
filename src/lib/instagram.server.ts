@@ -89,8 +89,8 @@ export async function callbackInstagram(request: Request) {
       return result("failed");
     }
     const token = z.object({ access_token: z.string().min(1), expires_in: z.number().positive().optional() }).parse(await response.json());
-    const business = z.object({ client_business_id: z.string().regex(/^\d+$/) }).parse(
-      await graph("me", token.access_token, { fields: "client_business_id" }),
+    const business = z.object({ id: z.string().regex(/^\\d+$/), client_business_id: z.string().regex(/^\\d+$/) }).parse(
+      await graph("me", token.access_token, { fields: "id,client_business_id" }),
     );
     const accountSchema = z.object({ id: z.string().regex(/^\d+$/), username: z.string().max(100) });
     const accounts = [];
@@ -115,6 +115,7 @@ export async function callbackInstagram(request: Request) {
       p_user_id: state.user_id,
       p_ciphertext: await encryptToken(token.access_token, config.encryptionKey, connectionId),
       p_business_id: business.client_business_id,
+      p_meta_user_id: business.id,
       ...(token.expires_in ? { p_expires_at: new Date(Date.now() + token.expires_in * 1000).toISOString() } : {}),
       p_accounts: accounts,
     });
