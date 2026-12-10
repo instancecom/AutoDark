@@ -93,10 +93,6 @@ export function LandingPage() {
       <main>
         <section className="marketing-hero">
           <div className="marketing-hero-copy" data-reveal="left">
-            <div className="marketing-kicker">
-              <span className="marketing-kicker-dot" />
-              FEITA PARA CONTAS DARK
-            </div>
             <h1>
               Cresça com conteúdo.
               <span> Organize tudo em um só lugar.</span>
