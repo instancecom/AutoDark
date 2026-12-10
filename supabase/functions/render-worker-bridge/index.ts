@@ -26,12 +26,21 @@ Deno.serve(async (req) => {
   }
 
   const supabaseUrl = Deno.env.get("SUPABASE_URL") ?? "";
-  const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
-  if (!supabaseUrl || !serviceRoleKey) {
+  // New Supabase projects expose named secret keys; older projects expose the legacy service-role key.
+  let adminKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? Deno.env.get("SUPABASE_SECRET_KEY") ?? "";
+  if (!adminKey) {
+    try {
+      const secretKeys = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") ?? "{}");
+      adminKey = secretKeys.default ?? "";
+    } catch {
+      adminKey = "";
+    }
+  }
+  if (!supabaseUrl || !adminKey) {
     console.error("Lovable Cloud did not inject the required internal Supabase environment variables.");
     return json({ error: "As credenciais internas do Lovable Cloud não estão disponíveis para esta função." }, 503);
   }
-  const supabase = createClient(supabaseUrl, serviceRoleKey, {
+  const supabase = createClient(supabaseUrl, adminKey, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
 
