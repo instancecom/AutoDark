@@ -52,6 +52,7 @@ export function MediaLibrary({ data, kind }: { data: WorkspaceData; kind: "video
           width = 0,
           height = 0;
         let mediaType: "video" | "image" = "video";
+        let uploadFile = file;
         if (frames) {
           const url = URL.createObjectURL(file);
           try {
@@ -89,6 +90,22 @@ export function MediaLibrary({ data, kind }: { data: WorkspaceData; kind: "video
             height = image.height;
             const error = validateInstagramImage(file, width, height);
             if (error) throw new Error(error);
+            // Instagram's publishing API accepts JPEG images. Flatten PNG transparency
+            // onto white and convert to JPEG before storing so PNG uploads publish reliably.
+            if (file.type === "image/png") {
+              const canvas = document.createElement("canvas");
+              canvas.width = width;
+              canvas.height = height;
+              const ctx = canvas.getContext("2d");
+              if (!ctx) throw new Error("Não foi possível converter a imagem PNG.");
+              ctx.fillStyle = "#ffffff";
+              ctx.fillRect(0, 0, width, height);
+              ctx.drawImage(image, 0, 0);
+              const blob = await new Promise<Blob>((resolve, reject) =>
+                canvas.toBlob((value) => value ? resolve(value) : reject(new Error("Não foi possível converter o PNG para JPG.")), "image/jpeg", 0.92),
+              );
+              uploadFile = new File([blob], file.name.replace(/\.png$/i, ".jpg"), { type: "image/jpeg" });
+            }
           } finally {
             URL.revokeObjectURL(url);
           }
@@ -109,8 +126,9 @@ export function MediaLibrary({ data, kind }: { data: WorkspaceData; kind: "video
             URL.revokeObjectURL(url);
           }
         }
-        path = `${data.userId}/${kind}/${crypto.randomUUID()}.${frames ? "png" : file.name.split(".").pop()}`;
-        const result = await supabase.storage.from("autodark-media").upload(path, file);
+        const extension = frames ? "png" : mediaType === "image" ? "jpg" : file.name.split(".").pop();
+        path = `${data.userId}/${kind}/${crypto.randomUUID()}.${extension}`;
+        const result = await supabase.storage.from("autodark-media").upload(path, uploadFile);
         if (result.error) throw result.error;
         const resultDb = frames
           ? await supabase
@@ -124,7 +142,7 @@ export function MediaLibrary({ data, kind }: { data: WorkspaceData; kind: "video
                 path,
                 duration,
                 media_type: mediaType,
-                size_bytes: file.size,
+                size_bytes: uploadFile.size,
                 metadata: mediaType === "image" ? { media_width: width, media_height: height } : {},
                 channel_id: data.channelId,
               });
@@ -179,7 +197,7 @@ export function MediaLibrary({ data, kind }: { data: WorkspaceData; kind: "video
         type="file"
         hidden
         multiple
-        accept={frames ? "image/png" : "video/mp4,video/webm,video/quicktime,image/jpeg"}
+        accept={frames ? "image/png" : "video/mp4,video/webm,video/quicktime,image/jpeg,image/png"}
         onChange={(e: ChangeEvent<HTMLInputElement>) => upload(e.target.files)}
       />
       <div
@@ -209,7 +227,7 @@ export function MediaLibrary({ data, kind }: { data: WorkspaceData; kind: "video
         <span className="text-xs text-muted-foreground">
           {frames
             ? "PNG com transparência · 1080 × 1920 pixels"
-            : "Vídeos MP4, MOV ou WebM até 250 MB · fotos JPG até 8 MB"}
+            : "Vídeos MP4, MOV ou WebM até 250 MB · fotos JPG ou PNG até 8 MB"}
         </span>
         {progress && <progress className="w-48" />}
       </div>
@@ -302,7 +320,7 @@ export function MediaLibrary({ data, kind }: { data: WorkspaceData; kind: "video
             description={
               frames
                 ? "Adicione uma moldura transparente para manter sua identidade visual."
-                : "Importe vídeos ou fotos JPG para preparar publicações no Instagram."
+                : "Importe vídeos ou fotos JPG/PNG para preparar publicações no Instagram."
             }
           />
         </div>
