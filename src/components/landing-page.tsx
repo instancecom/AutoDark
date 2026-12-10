@@ -75,6 +75,7 @@ export function LandingPage() {
         <nav className="marketing-nav" aria-label="Navegação principal">
           <a href="#recursos">Recursos</a>
           <a href="#como-funciona">Como funciona</a>
+          <a href="#assinatura">Planos</a>
           <a href="#duvidas">Dúvidas</a>
         </nav>
         <div className="marketing-actions">
@@ -234,6 +235,50 @@ export function LandingPage() {
                 {index < steps.length - 1 && <span className="marketing-step-connector" />}
               </div>
             ))}
+          </div>
+        </section>
+
+        <section className="marketing-pricing" id="assinatura">
+          <div className="marketing-pricing-inner">
+            <div className="marketing-pricing-heading" data-reveal>
+              <div className="marketing-kicker">PLANOS SIMPLES, SEM COMPLICAÇÃO</div>
+              <h2>Comece grátis. <span>Evolua quando quiser.</span></h2>
+              <p>Experimente a organização da AutoDark sem compromisso ou tenha acesso à experiência completa por um preço único.</p>
+            </div>
+            <div className="marketing-pricing-grid">
+              <article className="marketing-plan-card" data-reveal>
+                <div className="marketing-plan-label">PARA COMEÇAR</div>
+                <h3>Freemium</h3>
+                <p className="marketing-plan-description">Conheça a AutoDark e organize sua rotina de conteúdo.</p>
+                <div className="marketing-plan-price"><strong>R$ 0</strong><span>para sempre</span></div>
+                <Link to="/auth" className="marketing-plan-button marketing-plan-button-secondary">Começar grátis <ArrowRight size={16}/></Link>
+                <div className="marketing-plan-divider"/>
+                <p className="marketing-plan-includes">Ideal para dar os primeiros passos</p>
+                <ul>
+                  <li><Check size={15}/> Acesso à plataforma</li>
+                  <li><Check size={15}/> Organização da biblioteca</li>
+                  <li><Check size={15}/> Conheça os recursos essenciais</li>
+                </ul>
+              </article>
+              <article className="marketing-plan-card marketing-plan-card-featured" data-reveal>
+                <div className="marketing-plan-ribbon">MAIS COMPLETO</div>
+                <div className="marketing-plan-label">PARA SUA ROTINA CRESCER</div>
+                <h3>Completo</h3>
+                <p className="marketing-plan-description">Tenha a experiência completa para planejar e automatizar seu conteúdo.</p>
+                <div className="marketing-plan-price"><strong>R$ 29,90</strong><span>/ mês</span></div>
+                <Link to="/auth" className="marketing-plan-button marketing-plan-button-primary">Quero o plano completo <ArrowRight size={16}/></Link>
+                <div className="marketing-plan-divider"/>
+                <p className="marketing-plan-includes">Tudo para aproveitar a AutoDark</p>
+                <ul>
+                  <li><Check size={15}/> Todos os recursos da plataforma</li>
+                  <li><Check size={15}/> Modelos visuais reutilizáveis</li>
+                  <li><Check size={15}/> Programação de publicações</li>
+                  <li><Check size={15}/> Acompanhamento da fila e status</li>
+                  <li><Check size={15}/> Suporte à sua rotina de conteúdo</li>
+                </ul>
+              </article>
+            </div>
+            <p className="marketing-pricing-note">O plano completo custa R$ 29,90 por mês. O checkout será disponibilizado em breve.</p>
           </div>
         </section>
 
