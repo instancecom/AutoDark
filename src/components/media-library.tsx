@@ -577,7 +577,7 @@ function Review({
       .update({
         frame_id: frame || null,
         status: "customizing",
-        metadata: saveCaption(video.metadata, platform, { caption, title, hashtags }),
+        metadata: saveCaption(metadata, platform, { caption, title, hashtags }),
       })
       .eq("id", video.id);
     if (error) toast.error("Não foi possível salvar.");
