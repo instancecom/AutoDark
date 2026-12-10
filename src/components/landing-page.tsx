@@ -100,7 +100,7 @@ export function LandingPage() {
               <span> Organize tudo em um só lugar.</span>
             </h1>
             <p className="marketing-lead">
-              Organize sua biblioteca, monte sua programação e automatize a publicação de Reels no Instagram — para contas dark e outros perfis.
+              Organize sua biblioteca, planeje sua programação e prepare seus conteúdos para diferentes canais, em uma só plataforma.
             </p>
             <div className="marketing-hero-actions">
               <Link to="/auth" className="marketing-button">
@@ -160,9 +160,9 @@ export function LandingPage() {
             <div className="marketing-platforms-track">
               <div className="marketing-platforms-group">
                 <div className="marketing-platform-item marketing-platform-active"><Instagram size={25} /><span><strong>Instagram</strong><small>Integração ativa</small></span></div>
-                <div className="marketing-platform-item"><Youtube size={25} /><span><strong>YouTube Shorts</strong><small>Plataforma de conteúdo</small></span></div>
+                <div className="marketing-platform-item"><Youtube size={25} /><span><strong>YouTube Shorts</strong><small>Em breve</small></span></div>
                 <div className="marketing-platform-item"><Music2 size={25} /><span><strong>TikTok</strong><small>Plataforma de conteúdo</small></span></div>
-                <div className="marketing-platform-item"><Send size={24} /><span><strong>Telegram</strong><small>Canal de distribuição</small></span></div>
+                <div className="marketing-platform-item"><Send size={24} /><span><strong>Telegram</strong><small>Em breve</small></span></div>
               </div>
               <div className="marketing-platforms-group" aria-hidden="true">
                 <div className="marketing-platform-item marketing-platform-active"><Instagram size={25} /><span><strong>Instagram</strong><small>Integração ativa</small></span></div>
@@ -172,7 +172,7 @@ export function LandingPage() {
               </div>
             </div>
           </div>
-          <p className="marketing-platforms-note">A conexão e a publicação automática estão disponíveis para Instagram Reels. YouTube Shorts, TikTok e Telegram ainda não possuem integração direta.</p>
+          <p className="marketing-platforms-note">Um só lugar para organizar sua presença no Instagram, YouTube Shorts, TikTok e Telegram.</p>
         </section>
 
         <section className="marketing-section" id="recursos">
@@ -351,6 +351,10 @@ export function LandingPage() {
               <details>
                 <summary>Posso organizar meus vídeos antes de agendar?<span>+</span></summary>
                 <p>Sim. A biblioteca permite manter seus conteúdos organizados e acompanhar o que está pronto para entrar na programação.</p>
+              </details>
+              <details>
+                <summary>Quais plataformas fazem parte da AutoDark?<span>+</span></summary>
+                <p>A AutoDark está ampliando seu ecossistema para Instagram, YouTube Shorts, TikTok e Telegram. A integração com Instagram já está disponível; os demais canais estão previstos no nosso planejamento.</p>
               </details>
               <details>
                 <summary>Como conecto minha conta do Instagram?<span>+</span></summary>
