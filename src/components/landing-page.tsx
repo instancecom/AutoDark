@@ -172,7 +172,6 @@ export function LandingPage() {
               </div>
             </div>
           </div>
-          <p className="marketing-platforms-note">Um só lugar para organizar sua presença no Instagram, YouTube Shorts, TikTok e Telegram.</p>
         </section>
 
         <section className="marketing-section" id="recursos">
