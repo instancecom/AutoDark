@@ -49,8 +49,9 @@ Configure no ambiente de servidor (Lovable Cloud Secrets):
 - `CAKTO_CHECKOUT_URL`: link da oferta recorrente do produto Completo (checkout `https://pay.cakto.com.br/...`).
 - `CAKTO_PRODUCT_ID`: ID do produto de assinatura na Cakto.
 - `CAKTO_WEBHOOK_SECRET`: segredo do webhook criado no painel Cakto.
+- `CAKTO_CLIENT_ID` e `CAKTO_CLIENT_SECRET`: credenciais de API com os escopos `read`, `write` e `subscriptions`, usadas para solicitar o cancelamento pelo painel da AutoDark.
 
-O produto na Cakto deve ser do tipo assinatura, com cobrança mensal de R$ 29,90. Configure o webhook para enviar os eventos `purchase_approved`, `subscription_renewed`, `subscription_renewal_refused`, `subscription_late`, `subscription_late_recovered`, `subscription_paused`, `subscription_resumed`, `subscription_canceled`, `refund` e `chargeback` para `https://SEU-DOMINIO/api/public/cakto/webhook`. A aplicação valida a assinatura HMAC e o segredo do payload antes de processar eventos.
+O produto na Cakto deve ser do tipo assinatura, com cobrança mensal de R$ 29,90. Para gerar as credenciais, acesse Integrações → Cakto API e marque os escopos de leitura/escrita e `subscriptions`. Configure o webhook para enviar os eventos `purchase_approved`, `subscription_renewed`, `subscription_renewal_refused`, `subscription_late`, `subscription_late_recovered`, `subscription_paused`, `subscription_resumed`, `subscription_canceled`, `refund` e `chargeback` para `https://SEU-DOMINIO/api/public/cakto/webhook`. A aplicação valida a assinatura HMAC e o segredo do payload antes de processar eventos.
 
 O checkout é iniciado por usuário autenticado com um identificador opaco no parâmetro `callback`; a liberação do plano acontece exclusivamente pelo webhook, nunca pelo redirect do navegador. A URL do checkout e as credenciais ficam no servidor. Não coloque segredos no frontend nem no Git.
 
