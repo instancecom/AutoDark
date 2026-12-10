@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2048 682" role="img" aria-labelledby="title desc">
+<title id="title">AutoDark</title><desc id="desc">AutoDark — Crie. Agende. Publique. Automaticamente.</desc>
+<defs>
+ <linearGradient id="g" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#064cff"/><stop offset=".48" stop-color="#4d00ed"/><stop offset="1" stop-color="#a000ff"/></linearGradient>
+ <linearGradient id="t" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#4b00eb"/><stop offset="1" stop-color="#a000ff"/></linearGradient>
+</defs>
+<g fill="url(#g)">
+ <rect x="55" y="264" width="210" height="42" rx="21"/><rect x="18" y="348" width="244" height="43" rx="21"/><rect x="74" y="433" width="155" height="42" rx="21"/>
+ <path d="M285 560 420 155 Q468 28 575 27 Q677 26 724 145 L878 526 Q901 584 847 605 Q788 628 749 575 L626 348 Q603 307 567 308 Q533 308 511 350 L394 576 Q362 631 308 605 Q257 580 285 560Z"/>
+</g>
+<path d="M395 320 699 190 528 442 509 358Z" fill="#fff"/>
+<path d="m395 320 182 34-49 88z" fill="#e9eaff"/>
+<text x="930" y="390" fill="#f8f8ff" font-family="Inter,Arial,sans-serif" font-size="190" font-weight="800" letter-spacing="-9">Auto</text>
+<text x="1334" y="390" fill="url(#t)" font-family="Inter,Arial,sans-serif" font-size="190" font-weight="800" letter-spacing="-9">Dark</text>
+<text x="944" y="477" fill="#c8c5e9" font-family="Inter,Arial,sans-serif" font-size="44" font-weight="600" letter-spacing="1">Crie. Agende. Publique. Automaticamente.</text>
+</svg>
