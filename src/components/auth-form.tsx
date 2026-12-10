@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { useNavigate } from "@tanstack/react-router";
+import { useNavigate, Link } from "@tanstack/react-router";
 import { ArrowRight, LockKeyhole } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
@@ -103,9 +103,8 @@ export function AuthForm() {
               />
             </label>
             <label className="mb-5 flex gap-2 text-xs leading-5">
-              <input type="checkbox" required />
-              Aceito o armazenamento privado dos meus arquivos e dados para uso da plataforma. Os
-              termos de uso e a política definitiva estão pendentes de aprovação.
+              <input type="checkbox" required name="termsAccepted" />
+              Li e aceito os <Link to="/terms" target="_blank" className="underline">Termos de Uso</Link> e a <Link to="/privacy" target="_blank" className="underline">Política de Privacidade</Link> da AutoDark.
             </label>
           </>
         )}
