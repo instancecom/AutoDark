@@ -17,6 +17,7 @@ import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as DataDeletionRouteImport } from './routes/data-deletion'
 import { Route as ApiPublicMetaDataDeletionRouteImport } from './routes/api/public/meta/data-deletion'
+import { Route as ApiPublicMetaDeauthorizeRouteImport } from './routes/api/public/meta/deauthorize'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedFramesRouteImport } from './routes/_authenticated/frames'
 import { Route as AuthenticatedPublicationsRouteImport } from './routes/_authenticated/publications'
@@ -50,6 +51,7 @@ const PrivacyRoute = PrivacyRouteImport.update({ id: '/privacy', path: '/privacy
 const TermsRoute = TermsRouteImport.update({ id: '/terms', path: '/terms', getParentRoute: () => rootRouteImport } as any)
 const DataDeletionRoute = DataDeletionRouteImport.update({ id: '/data-deletion', path: '/data-deletion', getParentRoute: () => rootRouteImport } as any)
 const ApiPublicMetaDataDeletionRoute = ApiPublicMetaDataDeletionRouteImport.update({ id: '/api/public/meta/data-deletion', path: '/api/public/meta/data-deletion', getParentRoute: () => rootRouteImport } as any)
+const ApiPublicMetaDeauthorizeRoute = ApiPublicMetaDeauthorizeRouteImport.update({ id: '/api/public/meta/deauthorize', path: '/api/public/meta/deauthorize', getParentRoute: () => rootRouteImport } as any)
 const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
@@ -106,6 +108,8 @@ export interface FileRoutesByFullPath {
   '/terms': typeof TermsRoute
   '/data-deletion': typeof DataDeletionRoute
   '/api/public/meta/data-deletion': typeof ApiPublicMetaDataDeletionRoute
+  '/api/public/meta/deauthorize': typeof ApiPublicMetaDeauthorizeRoute
+  '/api/public/meta/deauthorize': typeof ApiPublicMetaDeauthorizeRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/frames': typeof AuthenticatedFramesRoute
   '/publications': typeof AuthenticatedPublicationsRoute
@@ -164,6 +168,8 @@ export interface FileRouteTypes {
     | '/terms'
     | '/data-deletion'
     | '/api/public/meta/data-deletion'
+    | '/api/public/meta/deauthorize'
+    | '/api/public/meta/deauthorize'
     | '/dashboard'
     | '/frames'
     | '/publications'
@@ -221,6 +227,7 @@ export interface RootRouteChildren {
   TermsRoute: typeof TermsRoute
   DataDeletionRoute: typeof DataDeletionRoute
   ApiPublicMetaDataDeletionRoute: typeof ApiPublicMetaDataDeletionRoute
+  ApiPublicMetaDeauthorizeRoute: typeof ApiPublicMetaDeauthorizeRoute
   ApiPublicInstagramCallbackRoute: typeof ApiPublicInstagramCallbackRoute
   ApiPublicInstagramStartRoute: typeof ApiPublicInstagramStartRoute
   ApiPublicJobsPublishRoute: typeof ApiPublicJobsPublishRoute
@@ -260,6 +267,7 @@ declare module '@tanstack/react-router' {
     '/terms': { id: '/terms'; path: '/terms'; fullPath: '/terms'; preLoaderRoute: typeof TermsRouteImport; parentRoute: typeof rootRouteImport }
     '/data-deletion': { id: '/data-deletion'; path: '/data-deletion'; fullPath: '/data-deletion'; preLoaderRoute: typeof DataDeletionRouteImport; parentRoute: typeof rootRouteImport }
     '/api/public/meta/data-deletion': { id: '/api/public/meta/data-deletion'; path: '/api/public/meta/data-deletion'; fullPath: '/api/public/meta/data-deletion'; preLoaderRoute: typeof ApiPublicMetaDataDeletionRouteImport; parentRoute: typeof rootRouteImport }
+    '/api/public/meta/deauthorize': { id: '/api/public/meta/deauthorize'; path: '/api/public/meta/deauthorize'; fullPath: '/api/public/meta/deauthorize'; preLoaderRoute: typeof ApiPublicMetaDeauthorizeRouteImport; parentRoute: typeof rootRouteImport }
     '/_authenticated/dashboard': {
       id: '/_authenticated/dashboard'
       path: '/dashboard'
@@ -356,6 +364,7 @@ const rootRouteChildren: RootRouteChildren = {
   TermsRoute: TermsRoute,
   DataDeletionRoute: DataDeletionRoute,
   ApiPublicMetaDataDeletionRoute: ApiPublicMetaDataDeletionRoute,
+  ApiPublicMetaDeauthorizeRoute: ApiPublicMetaDeauthorizeRoute,
   ApiPublicInstagramCallbackRoute: ApiPublicInstagramCallbackRoute,
   ApiPublicInstagramStartRoute: ApiPublicInstagramStartRoute,
   ApiPublicJobsPublishRoute: ApiPublicJobsPublishRoute,
