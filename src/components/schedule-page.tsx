@@ -23,6 +23,8 @@ export function SchedulePage({ data }: { data: WorkspaceData }) {
   const [weekOffset, setWeekOffset] = useState(0);
   const [view, setView] = useState<"calendar" | "list">("calendar");
   const timezone = data.profile?.timezone ?? "America/Sao_Paulo";
+  const profilePlan = data.profile as (NonNullable<typeof data.profile> & { plan?: string; subscription_status?: string }) | null;
+  const hasCompletePlan = profilePlan?.plan === "complete" && ["active", "trialing"].includes(profilePlan.subscription_status ?? "");
   const setPaused = useServerFn(setInstagramChannelPaused);
   const weekDays = useMemo(() => {
     const today = new Date();
@@ -67,7 +69,7 @@ export function SchedulePage({ data }: { data: WorkspaceData }) {
   return (
     <WorkspaceShell data={data}>
       <div className="page-heading">
-        <div><h1>Agendamento<span className="text-primary">.</span></h1><p className="subtitle">Sua programação semanal e o histórico de publicações.</p></div>
+        <div><h1>Agendamento<span className="text-primary">.</span></h1><p className="subtitle">Sua programação semanal e o histórico de publicações.</p>{!hasCompletePlan && <p className="text-xs text-muted-foreground mt-2">No Free, os horários servem para planejamento. A publicação automática é liberada no plano Completo.</p>}</div>
         <Button variant="outline" onClick={pause} disabled={!activeAccount || activeAccount.status !== "connected"}>{activeAccount?.paused ? <Play /> : <Pause />}{activeAccount?.paused ? "Retomar canal" : "Pausar canal"}</Button>
       </div>
       <div className="flex flex-wrap gap-3 items-center justify-between border-y border-border py-5 mb-5">
