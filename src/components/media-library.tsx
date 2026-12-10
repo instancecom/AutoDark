@@ -160,17 +160,17 @@ export function MediaLibrary({ data, kind }: { data: WorkspaceData; kind: "video
       <div className="page-heading">
         <div>
           <h1>
-            {frames ? "Molduras" : "Meus vídeos"}
+            {frames ? "Molduras" : "Minha mídia"}
             <span className="text-primary">.</span>
           </h1>
           <p className="subtitle">
             {frames
               ? "Sua identidade visual, em cada publicação."
-              : "Seu conteúdo, organizado em um só lugar."}
+              : "Seus vídeos e imagens, organizados em um só lugar."}
           </p>
         </div>
         <Button disabled={busy} onClick={() => input.current?.click()}>
-          <Upload /> {frames ? "Importar moldura" : "Importar vídeos"}
+          <Upload /> {frames ? "Importar moldura" : "Importar mídia"}
         </Button>
       </div>
       <input
@@ -299,7 +299,7 @@ export function MediaLibrary({ data, kind }: { data: WorkspaceData; kind: "video
             description={
               frames
                 ? "Adicione uma moldura transparente para manter sua identidade visual."
-                : "Importe seus vídeos para começar a preparar suas publicações."
+                : "Importe vídeos ou fotos JPG para preparar publicações no Instagram."
             }
           />
         </div>
@@ -405,7 +405,7 @@ function BulkPublicationEditor({
       if (result.error) failed += 1;
       else saved += 1;
     }
-    if (failed) toast.error(`${saved} vídeo(s) salvos; ${failed} não puderam ser atualizados.`);
+    if (failed) toast.error(`${saved} arquivo(s) salvo(s); ${failed} não puderam ser atualizados.`);
     else toast.success("Publicações preparadas para " + saved + " vídeo(s).");
     setSaving(false);
     if (!failed) close();
