@@ -1,63 +1,57 @@
 # AutoDark Render Worker
 
-Worker isolado para processar jobs de renderização fora do servidor web do Lovable.
+Worker isolado para processar renderizações fora do servidor web do Lovable Cloud.
 
 ## Estado atual
 
 - Renderização de imagens PNG com Sharp.
-- Lê jobs `queued` com `media_kind = 'image'` na tabela `public.render_jobs`.
-- Confere se a mídia de origem pertence ao usuário e se o caminho corresponde ao registro em `public.videos`.
-- Compõe textos, formas, molduras e logos enviados como Data URL no JSON do projeto.
-- Salva o resultado em `autodark-media/renders/{user_id}/{job_id}.png`.
-- Até 3 tentativas por job.
-- Vídeo/FFmpeg ainda não está habilitado nesta primeira etapa.
+- Busca jobs de imagem na tabela `public.render_jobs` por uma Edge Function privada.
+- O worker não recebe credenciais de banco, service role ou acesso direto ao Storage.
+- A função intermediária valida a mídia, gera URL temporária de leitura e grava o resultado no bucket privado `autodark-media`.
+- Até 3 tentativas por job e recuperação de jobs interrompidos.
+- Vídeo/FFmpeg ainda não está habilitado nesta etapa.
 
-## 1. Aplicar a migration
+## 1. Migration
 
-No Lovable Cloud, abra o SQL Editor e execute o conteúdo de:
+No Lovable Cloud, execute o conteúdo de `supabase/migrations/0009_render_jobs.sql` no SQL Editor, caso ainda não tenha sido aplicado.
 
-`supabase/migrations/0009_render_jobs.sql`
+## 2. Publicar a função intermediária no Lovable Cloud
 
-A tabela usa RLS: o usuário autenticado pode criar e consultar apenas seus próprios jobs. A atualização de status fica reservada ao worker com service role.
+A função está em:
 
-## 2. Configurar o worker
+`supabase/functions/render-worker-bridge/index.ts`
 
-Faça deploy da pasta `render-worker` como serviço de container (por exemplo, Google Cloud Run). Configure estas variáveis no serviço:
+O arquivo `supabase/config.toml` desativa a validação JWT automática somente para essa função. A própria função exige o segredo `RENDER_WORKER_SECRET` em todas as chamadas.
 
-- `SUPABASE_URL`: URL do projeto Supabase/Lovable Cloud.
-- `SUPABASE_SERVICE_ROLE_KEY`: chave service role do projeto. Configure somente como secret do serviço; nunca no frontend ou no repositório.
-- `RENDER_WORKER_SECRET`: segredo aleatório forte para proteger o endpoint interno `POST /internal/wake`.
-- `RENDER_POLL_MS` (opcional): intervalo de consulta da fila, padrão 5000 ms.
+No painel Lovable, em **Secrets**, crie `RENDER_WORKER_SECRET` com um valor aleatório forte. Use exatamente o mesmo valor no Secret Manager do Google Cloud Run. Não compartilhe esse valor nem o coloque no GitHub.
 
-O endpoint `GET /health` informa se o worker inicializou com acesso ao Supabase. O endpoint interno aceita somente Bearer token igual a `RENDER_WORKER_SECRET`.
+A função usa as variáveis internas `SUPABASE_URL` e `SUPABASE_SERVICE_ROLE_KEY) do ambiente de execução de Edge Functions; essas credenciais nunca são enviadas ao navegador nem ao worker. Se o ambiente Lovable não fornecer essas variáveis, a função retorna erro 503 sem expor credenciais.
 
-## 3. Formato de um job de imagem
+## 3. Configurar o Cloud Run
 
-O cliente autenticado deve inserir em `render_jobs` um registro com:
+Implante a pasta `render-worker` usando `render-worker/Dockerfile`. Configure:
 
-- `user_id`: usuário autenticado.
-- `video_id`: ID do registro de mídia na tabela `videos`.
-- `source_bucket` e `output_bucket`: `autodark-media`.
-- `source_path`: mesmo caminho armazenado em `videos.path`.
-- `media_kind`: `image`.
-- `platform` e `format`: destino e formato selecionados no Studio.
-- `design`: JSON completo do `PublicationDesign` salvo pelo editor.
+- `RENDER_BRIDGE_URL`: URL da função, no formato `https://SEU-PROJETO.supabase.co/functions/v1/render-worker-bridge` ou o endpoint Functions fornecido pelo Lovable Cloud.
+- `RENDER_WORKER_SECRET`: o mesmo segredo cadastrado em Lovable Cloud Secrets.
+- `RENDER_POLL_MS`: `5000`.
 
-O worker consulta a fila automaticamente. O endpoint `/internal/wake` é opcional para antecipar uma consulta.
+Não configure `SUPABASE_URL` nem `SUPABASE_SERVICE_ROLE_KEY` no Cloud Run.
 
-## Segurança e operação
+O endpoint `GET /health` mostra se a URL da ponte e o segredo foram configurados. `POST /internal/wake` exige Bearer secret.
 
-- Não exponha a service role key no navegador.
-- Não torne o bucket público para fazer a renderização.
-- O worker valida vínculo entre usuário, registro de mídia e caminho de origem antes de baixar o arquivo.
-- Configure o serviço com acesso privado e limite de instâncias conforme a capacidade desejada.
-- Configure alertas/logs do Cloud Run e monitore jobs em `processing` que não finalizem.
-- Antes de produção, adicionar recuperação de jobs interrompidos, limites de tamanho/duração e testes automatizados de composição.
+## 4. Segurança
 
-## Integração no AutoDark
+- O bucket `autodark-media` permanece privado.
+- O worker só recebe URL temporária de leitura para um job validado.
+- A função só aceita chamadas com o segredo compartilhado.
+- A função valida o usuário, o registro da mídia, o caminho e o tipo de arquivo.
+- O upload final é feito pela função no Storage, com service role mantida no ambiente Lovable.
+- O corpo de saída é limitado a 25 MB.
+- Jobs interrompidos há mais de 20 minutos são recuperados; cada job tem no máximo três tentativas.
 
-A tela de revisão da biblioteca já cria jobs de imagem e acompanha o status, exibindo a prévia quando o worker conclui. Para usar esse fluxo, aplique a migration e faça o deploy/configuração do worker.
+## 5. Limitações
 
-## Próxima etapa
+- Somente renderização de imagens nesta etapa.
+- Vídeo/FFmpeg ainda não está implementado.
+- O editor ainda armazena algumas imagens incorporadas como Data URLs no JSON; a migração de assets para Storage é uma melhoria posterior.
 
-Adicionar recuperação de jobs interrompidos, testes de regressão e armazenamento de assets do editor no Storage (em vez de Data URLs no JSON). Depois conectar o worker FFmpeg para vídeos.
