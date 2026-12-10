@@ -117,6 +117,23 @@ BEGIN
   DO UPDATE SET username = EXCLUDED.username, connection_id = EXCLUDED.connection_id,
                 status = 'connected', connected_at = now();
 
+  -- Attach any pre-connection media to the first newly authorized channel.
+  UPDATE public.videos SET channel_id = (
+    SELECT id FROM public.social_accounts
+    WHERE user_id = p_user_id AND provider_account_id = (p_accounts->0->>'id')
+      AND platform = 'instagram' LIMIT 1
+  ) WHERE user_id = p_user_id AND channel_id IS NULL;
+  UPDATE public.frames SET channel_id = (
+    SELECT id FROM public.social_accounts
+    WHERE user_id = p_user_id AND provider_account_id = (p_accounts->0->>'id')
+      AND platform = 'instagram' LIMIT 1
+  ) WHERE user_id = p_user_id AND channel_id IS NULL;
+  UPDATE public.weekly_slots SET channel_id = (
+    SELECT id FROM public.social_accounts
+    WHERE user_id = p_user_id AND provider_account_id = (p_accounts->0->>'id')
+      AND platform = 'instagram' LIMIT 1
+  ) WHERE user_id = p_user_id AND channel_id IS NULL;
+
   DELETE FROM public.social_connections c
   WHERE c.user_id = p_user_id AND c.id <> p_connection_id
     AND NOT EXISTS (SELECT 1 FROM public.social_accounts a WHERE a.connection_id = c.id);
