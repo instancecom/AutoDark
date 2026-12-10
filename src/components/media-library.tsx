@@ -614,21 +614,26 @@ function Review({
   useEffect(() => {
     if (!renderJobId) return;
     let active = true;
+    let timer: ReturnType<typeof window.setInterval> | undefined;
     const check = async () => {
       const { data: job } = await supabase.from("render_jobs" as any)
         .select("status, output_path, error").eq("id", renderJobId).maybeSingle();
       if (!active || !job) return;
       setRenderStatus(job.status);
-      if (job.status === "completed" && job.output_path) {
-        const { data: signed } = await supabase.storage.from("autodark-media").createSignedUrl(job.output_path, 3600);
-        if (active && signed?.signedUrl) setRenderedUrl(signed.signedUrl);
+      if (job.status === "completed") {
+        if (job.output_path) {
+          const { data: signed } = await supabase.storage.from("autodark-media").createSignedUrl(job.output_path, 3600);
+          if (active && signed?.signedUrl) setRenderedUrl(signed.signedUrl);
+        }
+        if (timer) window.clearInterval(timer);
       } else if (job.status === "failed") {
         setRenderError(job.error || "Falha ao renderizar a imagem.");
+        if (timer) window.clearInterval(timer);
       }
     };
+    timer = window.setInterval(() => void check(), 2500);
     void check();
-    const timer = window.setInterval(() => void check(), 2500);
-    return () => { active = false; window.clearInterval(timer); };
+    return () => { active = false; if (timer) window.clearInterval(timer); };
   }, [renderJobId]);
 
   async function save() {
