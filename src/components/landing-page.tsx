@@ -14,6 +14,8 @@ import {
   Play,
   Sparkles,
   Send,
+  Youtube,
+  Music2,
 } from "lucide-react";
 import { Brand } from "@/components/workspace-shell";
 
@@ -98,7 +100,7 @@ export function LandingPage() {
               <span> Organize tudo em um só lugar.</span>
             </h1>
             <p className="marketing-lead">
-              Planeje, organize e programe publicações com mais controle — para contas dark e qualquer perfil que você gerencie.
+              Organize sua biblioteca, monte sua programação e automatize a publicação de Reels no Instagram — para contas dark e outros perfis.
             </p>
             <div className="marketing-hero-actions">
               <Link to="/auth" className="marketing-button">
@@ -151,6 +153,26 @@ export function LandingPage() {
           <span>FLEXÍVEL PARA TODO TIPO DE PERFIL</span>
           <i />
           <span>MAIS TEMPO PARA CRESCER</span>
+        </section>
+
+        <section className="marketing-platforms" aria-label="Plataformas de conteúdo">
+          <div className="marketing-platforms-viewport">
+            <div className="marketing-platforms-track">
+              <div className="marketing-platforms-group">
+                <div className="marketing-platform-item marketing-platform-active"><Instagram size={25} /><span><strong>Instagram</strong><small>Integração ativa</small></span></div>
+                <div className="marketing-platform-item"><Youtube size={25} /><span><strong>YouTube Shorts</strong><small>Plataforma de conteúdo</small></span></div>
+                <div className="marketing-platform-item"><Music2 size={25} /><span><strong>TikTok</strong><small>Plataforma de conteúdo</small></span></div>
+                <div className="marketing-platform-item"><Send size={24} /><span><strong>Telegram</strong><small>Canal de distribuição</small></span></div>
+              </div>
+              <div className="marketing-platforms-group" aria-hidden="true">
+                <div className="marketing-platform-item marketing-platform-active"><Instagram size={25} /><span><strong>Instagram</strong><small>Integração ativa</small></span></div>
+                <div className="marketing-platform-item"><Youtube size={25} /><span><strong>YouTube Shorts</strong><small>Plataforma de conteúdo</small></span></div>
+                <div className="marketing-platform-item"><Music2 size={25} /><span><strong>TikTok</strong><small>Plataforma de conteúdo</small></span></div>
+                <div className="marketing-platform-item"><Send size={24} /><span><strong>Telegram</strong><small>Canal de distribuição</small></span></div>
+              </div>
+            </div>
+          </div>
+          <p className="marketing-platforms-note">A conexão e a publicação automática estão disponíveis para Instagram Reels. YouTube Shorts, TikTok e Telegram ainda não possuem integração direta.</p>
         </section>
 
         <section className="marketing-section" id="recursos">
