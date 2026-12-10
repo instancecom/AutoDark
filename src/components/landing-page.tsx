@@ -1,8 +1,13 @@
+import { useEffect } from "react";
 import { Link } from "@tanstack/react-router";
 import {
   ArrowRight,
   CalendarClock,
   Check,
+  Clock3,
+  Gauge,
+  ShieldCheck,
+  WandSparkles,
   Clapperboard,
   Instagram,
   Layers3,
@@ -42,6 +47,25 @@ const steps = [
 ];
 
 export function LandingPage() {
+  useEffect(() => {
+    const elements = document.querySelectorAll<HTMLElement>("[data-reveal]");
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      elements.forEach((element) => element.classList.add("is-visible"));
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("is-visible");
+          observer.unobserve(entry.target);
+        }
+      }),
+      { threshold: 0.12, rootMargin: "0px 0px -45px 0px" },
+    );
+    elements.forEach((element) => observer.observe(element));
+    return () => observer.disconnect();
+  }, []);
+
   return (
     <div className="marketing-page">
       <header className="marketing-header">
@@ -49,8 +73,9 @@ export function LandingPage() {
           <Brand />
         </Link>
         <nav className="marketing-nav" aria-label="Navegação principal">
-          <a href="#como-funciona">Como funciona</a>
           <a href="#recursos">Recursos</a>
+          <a href="#como-funciona">Como funciona</a>
+          <a href="#duvidas">Dúvidas</a>
         </nav>
         <div className="marketing-actions">
           <Link to="/auth" className="marketing-login">
@@ -64,7 +89,7 @@ export function LandingPage() {
 
       <main>
         <section className="marketing-hero">
-          <div className="marketing-hero-copy">
+          <div className="marketing-hero-copy" data-reveal="left">
             <div className="marketing-kicker">
               <span className="marketing-kicker-dot" />
               SEU CONTEÚDO, EM FLUXO
@@ -93,7 +118,7 @@ export function LandingPage() {
             </div>
           </div>
 
-          <div className="marketing-visual" aria-label="Prévia ilustrativa da plataforma AutoDark">
+          <div className="marketing-visual" data-reveal="right" aria-label="Prévia ilustrativa da plataforma AutoDark">
             <div className="marketing-glow" />
             <div className="marketing-window">
               <div className="marketing-window-top">
@@ -128,7 +153,7 @@ export function LandingPage() {
           </div>
         </section>
 
-        <section className="marketing-strip">
+        <section className="marketing-strip" data-reveal>
           <span>UMA ROTINA MAIS ORGANIZADA</span>
           <i />
           <span>UM FLUXO MAIS CLARO</span>
@@ -137,14 +162,14 @@ export function LandingPage() {
         </section>
 
         <section className="marketing-section" id="recursos">
-          <div className="marketing-section-heading">
+          <div className="marketing-section-heading" data-reveal>
             <div className="marketing-kicker">TUDO CONECTADO</div>
             <h2>O trabalho de conteúdo, <span>sem a bagunça.</span></h2>
             <p>Chega de espalhar arquivos, modelos e horários por ferramentas diferentes.</p>
           </div>
-          <div className="marketing-feature-grid">
+          <div className="marketing-feature-grid" data-reveal>
             {features.map((feature) => (
-              <article className="marketing-feature" key={feature.number}>
+              <article className="marketing-feature" key={feature.number} data-reveal>
                 <div className="marketing-feature-top"><span className="marketing-feature-icon"><feature.icon size={20} /></span><small>{feature.number}</small></div>
                 <h3>{feature.title}</h3>
                 <p>{feature.description}</p>
@@ -154,16 +179,56 @@ export function LandingPage() {
           </div>
         </section>
 
+        <section className="marketing-capabilities">
+          <div className="marketing-capabilities-inner">
+            <div className="marketing-capabilities-heading" data-reveal>
+              <div className="marketing-kicker">MAIS CONTROLE, MENOS TAREFAS</div>
+              <h2>Uma rotina de conteúdo que <span>trabalha a seu favor.</span></h2>
+              <p>Centralize as etapas importantes da publicação e tenha uma visão clara do que precisa acontecer.</p>
+            </div>
+            <div className="marketing-capability-grid">
+              <article className="marketing-capability-card" data-reveal>
+                <span className="marketing-capability-icon"><Gauge size={21}/></span>
+                <small>ORGANIZAÇÃO</small>
+                <h3>Saiba o que vem a seguir</h3>
+                <p>Visualize seus vídeos, acompanhe a fila e mantenha os conteúdos preparados para os próximos horários.</p>
+                <span className="marketing-capability-index">01</span>
+              </article>
+              <article className="marketing-capability-card" data-reveal>
+                <span className="marketing-capability-icon"><WandSparkles size={21}/></span>
+                <small>IDENTIDADE VISUAL</small>
+                <h3>Crie com consistência</h3>
+                <p>Reaproveite modelos visuais e mantenha o padrão dos seus conteúdos sem começar do zero toda vez.</p>
+                <span className="marketing-capability-index">02</span>
+              </article>
+              <article className="marketing-capability-card" data-reveal>
+                <span className="marketing-capability-icon"><Clock3 size={21}/></span>
+                <small>PROGRAMAÇÃO</small>
+                <h3>Planeje seus horários</h3>
+                <p>Configure sua grade semanal e acompanhe as publicações programadas em um só lugar.</p>
+                <span className="marketing-capability-index">03</span>
+              </article>
+              <article className="marketing-capability-card" data-reveal>
+                <span className="marketing-capability-icon"><ShieldCheck size={21}/></span>
+                <small>ACOMPANHAMENTO</small>
+                <h3>Tenha clareza do processo</h3>
+                <p>Consulte o status das publicações e identifique quando algo precisa da sua atenção.</p>
+                <span className="marketing-capability-index">04</span>
+              </article>
+            </div>
+          </div>
+        </section>
+
         <section className="marketing-how" id="como-funciona">
-          <div className="marketing-how-copy">
+          <div className="marketing-how-copy" data-reveal="left">
             <div className="marketing-kicker">SIMPLES DE ACOMPANHAR</div>
             <h2>Do arquivo à publicação. <span>Em um fluxo só.</span></h2>
             <p>Tenha clareza sobre o que já está pronto, o que vem depois e onde cada conteúdo está na sua rotina.</p>
             <Link to="/auth" className="marketing-inline-cta">Organizar meu conteúdo <ArrowRight size={16} /></Link>
           </div>
-          <div className="marketing-steps">
+          <div className="marketing-steps" data-reveal="right">
             {steps.map(([title, description], index) => (
-              <div className="marketing-step" key={title}>
+              <div className="marketing-step" key={title} data-reveal>
                 <span className="marketing-step-number">0{index + 1}</span>
                 <div><h3>{title}</h3><p>{description}</p></div>
                 {index < steps.length - 1 && <span className="marketing-step-connector" />}
@@ -172,7 +237,35 @@ export function LandingPage() {
           </div>
         </section>
 
-        <section className="marketing-final-cta">
+        <section className="marketing-faq" id="duvidas">
+          <div className="marketing-faq-inner">
+            <div className="marketing-faq-heading" data-reveal>
+              <div className="marketing-kicker">PERGUNTAS FREQUENTES</div>
+              <h2>Ficou com alguma <span>dúvida?</span></h2>
+              <p>Algumas respostas para você conhecer melhor a AutoDark.</p>
+            </div>
+            <div className="marketing-faq-list" data-reveal>
+              <details>
+                <summary>O que é a AutoDark?<span>+</span></summary>
+                <p>A AutoDark é uma plataforma para organizar vídeos, preparar modelos visuais e programar publicações no Instagram em um fluxo centralizado.</p>
+              </details>
+              <details>
+                <summary>Preciso deixar o computador ligado para publicar?<span>+</span></summary>
+                <p>Não. Depois que uma publicação está programada, o processo de publicação é executado pela infraestrutura da plataforma.</p>
+              </details>
+              <details>
+                <summary>Posso organizar meus vídeos antes de agendar?<span>+</span></summary>
+                <p>Sim. A biblioteca permite manter seus conteúdos organizados e acompanhar o que está pronto para entrar na programação.</p>
+              </details>
+              <details>
+                <summary>Como conecto minha conta do Instagram?<span>+</span></summary>
+                <p>A conexão é feita pela autenticação oficial da Meta, dentro das configurações da plataforma. É necessário utilizar uma conta compatível com os requisitos do Instagram.</p>
+              </details>
+            </div>
+          </div>
+        </section>
+
+        <section className="marketing-final-cta" data-reveal>
           <div className="marketing-final-icon"><Sparkles size={22} /></div>
           <div><div className="marketing-kicker">SEU PRÓXIMO CONTEÚDO COMEÇA AQUI</div><h2>Deixe a organização com a AutoDark.</h2><p>Abra seu espaço e coloque sua rotina de conteúdo em ordem.</p></div>
           <Link to="/auth" className="marketing-button">Acessar a AutoDark <ArrowRight size={17} /></Link>
