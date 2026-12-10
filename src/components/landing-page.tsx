@@ -182,38 +182,52 @@ export function LandingPage() {
         <section className="marketing-capabilities">
           <div className="marketing-capabilities-inner">
             <div className="marketing-capabilities-heading" data-reveal>
-              <div className="marketing-kicker">MAIS CONTROLE, MENOS TAREFAS</div>
-              <h2>A estrutura que contas dark precisam. <span>A liberdade que todo perfil merece.</span></h2>
-              <p>Organize operações com vários conteúdos e mantenha o processo previsível — sem deixar de atender perfis menores ou criadores independentes.</p>
+              <div className="marketing-kicker">O QUE VOCÊ CONSEGUE FAZER</div>
+              <h2>Ferramentas para gerenciar <span>toda a rotina de conteúdo.</span></h2>
+              <p>Do arquivo de vídeo à publicação: conheça as funções que ajudam a organizar, preparar, programar e acompanhar sua operação — especialmente útil para contas dark e páginas de nicho.</p>
             </div>
             <div className="marketing-capability-grid">
               <article className="marketing-capability-card" data-reveal>
-                <span className="marketing-capability-icon"><Gauge size={21}/></span>
-                <small>ORGANIZAÇÃO</small>
-                <h3>Saiba o que vem a seguir</h3>
-                <p>Visualize seus vídeos, acompanhe a fila e mantenha os conteúdos preparados para os próximos horários.</p>
+                <span className="marketing-capability-icon"><Clapperboard size={21}/></span>
+                <small>BIBLIOTECA DE VÍDEOS</small>
+                <h3>Organize seus conteúdos</h3>
+                <p>Adicione vídeos, pesquise, filtre e ordene sua biblioteca. Selecione vários arquivos de uma vez para agilizar a organização.</p>
                 <span className="marketing-capability-index">01</span>
               </article>
               <article className="marketing-capability-card" data-reveal>
-                <span className="marketing-capability-icon"><WandSparkles size={21}/></span>
-                <small>IDENTIDADE VISUAL</small>
-                <h3>Crie com consistência</h3>
-                <p>Reaproveite modelos visuais e mantenha o padrão dos seus conteúdos sem começar do zero toda vez.</p>
+                <span className="marketing-capability-icon"><Layers3 size={21}/></span>
+                <small>MODELOS VISUAIS</small>
+                <h3>Mantenha sua identidade</h3>
+                <p>Crie e reutilize modelos visuais para aplicar uma apresentação consistente aos conteúdos da sua conta.</p>
                 <span className="marketing-capability-index">02</span>
               </article>
               <article className="marketing-capability-card" data-reveal>
-                <span className="marketing-capability-icon"><Clock3 size={21}/></span>
-                <small>PROGRAMAÇÃO</small>
-                <h3>Planeje seus horários</h3>
-                <p>Configure sua grade semanal e acompanhe as publicações programadas em um só lugar.</p>
+                <span className="marketing-capability-icon"><CalendarClock size={21}/></span>
+                <small>GRADE SEMANAL</small>
+                <h3>Defina dias e horários</h3>
+                <p>Configure sua rotina de publicação e distribua os conteúdos nos horários que fazem sentido para sua operação.</p>
                 <span className="marketing-capability-index">03</span>
               </article>
               <article className="marketing-capability-card" data-reveal>
-                <span className="marketing-capability-icon"><ShieldCheck size={21}/></span>
-                <small>ACOMPANHAMENTO</small>
-                <h3>Tenha clareza do processo</h3>
-                <p>Consulte o status das publicações e identifique quando algo precisa da sua atenção.</p>
+                <span className="marketing-capability-icon"><Clock3 size={21}/></span>
+                <small>AGENDAMENTO</small>
+                <h3>Visualize o que vem a seguir</h3>
+                <p>Acompanhe sua programação em calendário semanal ou lista e tenha uma visão clara das próximas publicações.</p>
                 <span className="marketing-capability-index">04</span>
+              </article>
+              <article className="marketing-capability-card" data-reveal>
+                <span className="marketing-capability-icon"><Send size={21}/></span>
+                <small>PUBLICAÇÕES</small>
+                <h3>Acompanhe cada etapa</h3>
+                <p>Consulte a fila, veja o status das publicações e identifique conteúdos que precisam de atenção.</p>
+                <span className="marketing-capability-index">05</span>
+              </article>
+              <article className="marketing-capability-card" data-reveal>
+                <span className="marketing-capability-icon"><Gauge size={21}/></span>
+                <small>PAINEL DE CONTROLE</small>
+                <h3>Tenha uma visão geral</h3>
+                <p>Veja seus vídeos na fila, a autonomia estimada da programação, os conteúdos publicados e os pontos de atenção.</p>
+                <span className="marketing-capability-index">06</span>
               </article>
             </div>
           </div>
