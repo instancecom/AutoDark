@@ -6,6 +6,7 @@ import {
   Check,
   Clock3,
   Gauge,
+  LockKeyhole,
   ShieldCheck,
   WandSparkles,
   Clapperboard,
