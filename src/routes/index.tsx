@@ -5,11 +5,23 @@ import { pageHead } from "@/lib/workspace";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/")({
-  head: () =>
-    pageHead(
+  head: () => ({
+    ...pageHead(
       "Organize sua rotina de conteúdo",
       "Organize vídeos, modelos visuais e programação de publicações em um só lugar com a AutoDark.",
     ),
+    meta: [
+      ...pageHead(
+        "Organize sua rotina de conteúdo",
+        "Organize vídeos, modelos visuais e programação de publicações em um só lugar com a AutoDark.",
+      ).meta,
+      { property: "og:image", content: "https://autodarkia.lovable.app/og-image.png" },
+      { property: "og:image:width", content: "1672" },
+      { property: "og:image:height", content: "941" },
+      { property: "og:image:alt", content: "AutoDark — Crie. Agende. Publique. Automaticamente." },
+      { name: "twitter:image", content: "https://autodarkia.lovable.app/og-image.png" },
+    ],
+  }),
   component: Index,
 });
 
