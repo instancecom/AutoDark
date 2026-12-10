@@ -15,9 +15,9 @@ export const getWorkspace = createServerFn({ method: "GET" })
     const requested = data?.channelId;
     const active = accounts.find((account) => account.id === requested && account.platform === "instagram")
       ?? accounts.find((account) => account.platform === "instagram" && account.status === "connected")
+      ?? accounts.find((account) => account.platform === "instagram")
       ?? null;
     const channelId = active?.id ?? null;
-    const channelQuery = <T,>(query: T) => query;
     const [profile, videos, frames, slots, publications] = await Promise.all([
       db.from("profiles").select("*").eq("id", context.userId).single(),
       (db.from("videos" as any).select("*").eq("user_id", context.userId) as any)
