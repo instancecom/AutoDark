@@ -102,6 +102,12 @@ async function startDue(db: Admin, key: string, now: Date) {
 async function finishProcessing(db: Admin, key: string, now: Date) {
   const { data: pubs } = await db.from("publications" as any).select("id, user_id, channel_id, video_id, metadata, scheduled_at").eq("platform", "instagram").eq("status", "processing").limit(25);
   for (const pub of pubs ?? []) {
+    const { data: planProfile } = await db.from("profiles" as any)
+      .select("plan, subscription_status").eq("id", pub.user_id).maybeSingle();
+    if (planProfile?.plan !== "complete" || !["active", "trialing"].includes(planProfile.subscription_status)) {
+      await fail(db, pub.id, pub.video_id, "Plano Completo ativo necessário para publicação automática.");
+      continue;
+    }
     const meta = (pub.metadata ?? {}) as Record<string, unknown>;
     const containerId = meta["container_id"], accountId = meta["account_id"];
     if (typeof containerId !== "string" || typeof accountId !== "string") {
