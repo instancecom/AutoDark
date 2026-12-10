@@ -842,8 +842,8 @@ h1 {
 .marketing-glow { position:absolute; width:75%; height:75%; right:3%; top:10%; background:var(--primary); opacity:.13; filter:blur(95px); border-radius:50%; }
 .marketing-window { position:relative; z-index:1; overflow:hidden; border:1px solid oklch(1 0 0 / 12%); border-radius:10px; background:#171719; box-shadow:0 30px 100px #0008; transform:perspective(1200px) rotateY(-5deg) rotateX(2deg); }
 .marketing-window-top { height:49px; display:flex; align-items:center; justify-content:space-between; padding:0 18px; border-bottom:1px solid #ffffff12; background:#1d1d20; }
-.marketing-window-brand { display:flex; align-items:center; gap:8px; color:#f7f7f7; font-size:12px; font-weight:800; }
-.marketing-window-brand span { width:22px; height:22px; display:grid; place-items:center; border-radius:5px; background:linear-gradient(135deg,#00b9f5 0%,#6d28ff 55%,#7800f5 100%); color:white; }
+.marketing-window-brand { display:flex; align-items:center; min-width:0; }
+.marketing-window-brand img { display:block; width:auto; height:25px; max-width:112px; object-fit:contain; object-position:left center; }
 .marketing-window-dots { display:flex; gap:5px; }
 .marketing-window-dots i { width:6px; height:6px; border-radius:50%; background:#5c5c62; }
 .marketing-window-body { padding:27px 25px 23px; }
