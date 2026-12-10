@@ -332,26 +332,26 @@ export function LandingPage() {
               <article className="marketing-plan-card" data-reveal>
                 <div className="marketing-plan-label">PARA COMEÇAR</div>
                 <h3>Freemium</h3>
-                <p className="marketing-plan-description">Para começar a organizar uma conta dark ou qualquer perfil de conteúdo.</p>
+                <p className="marketing-plan-description">Comece sem custo: organize seus vídeos, conheça a plataforma e dê os primeiros passos para estruturar sua rotina de conteúdo.</p>
                 <div className="marketing-plan-price"><strong>R$ 0</strong><span>para sempre</span></div>
                 <Link to="/auth" className="marketing-plan-button marketing-plan-button-secondary">Começar grátis <ArrowRight size={16}/></Link>
                 <div className="marketing-plan-divider"/>
-                <p className="marketing-plan-includes">Ideal para dar os primeiros passos</p>
+                <p className="marketing-plan-includes">O essencial para começar</p>
                 <ul>
                   <li><Check size={15}/> Acesso à plataforma</li>
-                  <li><Check size={15}/> Organização da biblioteca</li>
-                  <li><Check size={15}/> Conheça os recursos essenciais</li>
+                  <li><Check size={15}/> Biblioteca de vídeos</li>
+                  <li><Check size={15}/> Recursos essenciais para começar</li>
                 </ul>
               </article>
               <article className="marketing-plan-card marketing-plan-card-featured" data-reveal>
                 <div className="marketing-plan-ribbon">MAIS COMPLETO</div>
                 <div className="marketing-plan-label">PARA SUA ROTINA CRESCER</div>
                 <h3>Completo</h3>
-                <p className="marketing-plan-description">Mais recursos para quem publica com frequência e quer profissionalizar a operação.</p>
+                <p className="marketing-plan-description">Para quem publica com frequência e quer uma rotina mais organizada: reúna modelos visuais, programação e acompanhamento das publicações em um só lugar.</p>
                 <div className="marketing-plan-price"><strong>R$ 29,90</strong><span>/ mês</span></div>
                 <Link to="/auth" className="marketing-plan-button marketing-plan-button-primary">Quero o plano completo <ArrowRight size={16}/></Link>
                 <div className="marketing-plan-divider"/>
-                <p className="marketing-plan-includes">Tudo para aproveitar a AutoDark</p>
+                <p className="marketing-plan-includes">A experiência completa da AutoDark</p>
                 <ul>
                   <li><Check size={15}/> Todos os recursos da plataforma</li>
                   <li><Check size={15}/> Modelos visuais reutilizáveis</li>
@@ -365,14 +365,14 @@ export function LandingPage() {
               <div className="marketing-plan-comparison-heading">
                 <span>COMPARE AS EXPERIÊNCIAS</span>
                 <h3>Escolha o ritmo da sua operação.</h3>
-                <p>Comece com o essencial e avance para uma rotina com mais ferramentas.</p>
+                <p>Compare o que cada plano oferece e escolha o nível de recursos adequado à sua rotina.</p>
               </div>
               <div className="marketing-plan-comparison-table">
                 <div className="marketing-plan-comparison-row marketing-plan-comparison-head">
                   <span>O que está incluído</span><strong>Freemium</strong><strong>Completo</strong>
                 </div>
                 <div className="marketing-plan-comparison-row"><span>Acesso à plataforma</span><span>Sim</span><strong>Sim</strong></div>
-                <div className="marketing-plan-comparison-row"><span>Organização da biblioteca</span><span>Recursos essenciais</span><strong>Experiência completa</strong></div>
+                <div className="marketing-plan-comparison-row"><span>Organização da biblioteca</span><span>Recursos essenciais</span><strong>Recursos completos</strong></div>
                 <div className="marketing-plan-comparison-row"><span>Modelos visuais reutilizáveis</span><span>—</span><strong><Check size={16}/></strong></div>
                 <div className="marketing-plan-comparison-row"><span>Programação de publicações</span><span>—</span><strong><Check size={16}/></strong></div>
                 <div className="marketing-plan-comparison-row"><span>Acompanhamento da fila e status</span><span>—</span><strong><Check size={16}/></strong></div>
