@@ -1,1 +1,4 @@
 project_id = "txvnpvemxluwpzbvaftc"
+
+[functions.render-worker-bridge]
+verify_jwt = false
