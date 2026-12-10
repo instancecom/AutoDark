@@ -2079,3 +2079,10 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .batch-editor-footer>div { width:100%; }
   .batch-editor-footer>div button { flex:1; }
 }
+
+.channel-switcher { display:flex; align-items:center; gap:8px; min-width:0; max-width:240px; padding:7px 10px; border:1px solid var(--border); border-radius:10px; background:var(--card); color:var(--muted-foreground); }
+.channel-switcher select { min-width:0; max-width:190px; border:0; outline:0; background:transparent; color:var(--foreground); font-size:12px; font-weight:600; cursor:pointer; }
+@media(max-width:700px) {
+  .channel-switcher { order:3; flex:1 1 100%; max-width:none; margin:0 12px 8px; }
+  .channel-switcher select { max-width:none; flex:1; }
+}
