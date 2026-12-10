@@ -16,6 +16,8 @@ export const beginInstagram = createServerFn({ method: "POST" })
     }
     const state = randomState();
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    await supabaseAdmin.from("oauth_states").delete().eq("user_id", context.userId)
+      .eq("platform", "instagram").lt("expires_at", new Date().toISOString());
     const { error } = await supabaseAdmin.from("oauth_states").insert({
       state_hash: await hashState(state), user_id: context.userId, platform: "instagram",
       expires_at: new Date(Date.now() + OAUTH_TTL_SECONDS * 1000).toISOString(),
