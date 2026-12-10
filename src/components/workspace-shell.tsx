@@ -98,7 +98,8 @@ export function Dashboard({ data }: { data?: WorkspaceData }) {
   const projected = projectQueue(ready, data?.slots ?? [], timezone, new Date(), pubs.filter(p => p.status !== 'cancelled').map(p => p.scheduled_at));
   const last = projected.at(-1)?.at;
   const days = last ? Math.max(1, Math.ceil((last.getTime() - Date.now()) / 86400000)) : 0;
-  const connected = data?.accounts.find(a => a.platform === 'instagram' && a.status === 'connected');
+  const connected = data?.accounts.find(a => a.id === data.channelId && a.platform === 'instagram' && a.status === 'connected');
+  const channelPaused = connected?.paused ?? false;
   const failedCount = pubs.filter(p => p.status === 'failed').length;
   const attentionCount = Number(!connected) + Number(!data?.slots.length) + Number(!queue.length) + Number(failedCount > 0);
   const publishedCount = pubs.filter(p => p.status === 'published').length;
@@ -108,7 +109,7 @@ export function Dashboard({ data }: { data?: WorkspaceData }) {
       <div className="ops-welcome-copy">
         <span className="eyebrow">PAINEL DE OPERAÇÕES</span>
         <h1>{firstName ? `Olá, ${firstName}.` : 'Sua operação, em um só lugar.'}</h1>
-        <p>{data?.profile?.paused ? 'Sua programação está pausada. Você pode revisar a fila e retomar quando estiver pronto.' : 'Acompanhe seus conteúdos, organize a programação e veja o que precisa da sua atenção.'}</p>
+        <p>{channelPaused ? 'Sua programação está pausada. Você pode revisar a fila e retomar quando estiver pronto.' : 'Acompanhe seus conteúdos, organize a programação e veja o que precisa da sua atenção.'}</p>
       </div>
       <div className="ops-welcome-actions">
         <Button asChild size="lg"><Link to={data ? '/videos' : '/auth'}><Plus/> Adicionar vídeos</Link></Button>
@@ -125,7 +126,7 @@ export function Dashboard({ data }: { data?: WorkspaceData }) {
       <article className="ops-metric">
         <div className="ops-metric-top"><span>Autonomia estimada</span><span className="ops-metric-icon"><CalendarClock size={17}/></span></div>
         <strong>{days ? `${days} dias` : '—'}</strong>
-        <small>{data?.profile?.paused ? 'Programação pausada' : ready.length && days ? 'Com base na sua grade semanal' : 'Adicione vídeos e configure horários'}</small>
+        <small>{channelPaused ? 'Programação pausada' : ready.length && days ? 'Com base na sua grade semanal' : 'Adicione vídeos e configure horários'}</small>
       </article>
       <article className="ops-metric">
         <div className="ops-metric-top"><span>Publicações concluídas</span><span className="ops-metric-icon"><CheckCircle2 size={17}/></span></div>
