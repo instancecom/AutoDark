@@ -23,6 +23,8 @@ export function MediaLibrary({ data, kind }: { data: WorkspaceData; kind: "video
   const [bulkEditor, setBulkEditor] = useState(false);
   const [busy, setBusy] = useState(false);
   const frames = kind === "frames";
+  const profilePlan = data.profile as (NonNullable<typeof data.profile> & { plan?: string; subscription_status?: string }) | null;
+  const hasCompletePlan = profilePlan?.plan === "complete" && ["active", "trialing"].includes(profilePlan.subscription_status ?? "");
   const allItems = frames ? data.frames : data.videos;
   const sortItems = <T extends { name: string; created_at: string }>(list: T[]) =>
     [...list].sort((a, b) => sortBy === "oldest"
@@ -208,9 +210,15 @@ export function MediaLibrary({ data, kind }: { data: WorkspaceData; kind: "video
         <span className="eyebrow">{items.length} de {allItems.length} arquivos</span>
         {items.length > 0 && <Button variant="ghost" size="sm" onClick={() => setSelected(selected.length === items.length ? [] : items.map((v) => v.id))}>{selected.length === items.length ? "Limpar seleção" : "Selecionar todos"}</Button>}
         {selected.length > 0 && !frames && (
-          <Button variant="outline" size="sm" onClick={() => setBulkEditor(true)}>
-            <Check /> Preparar publicações ({selected.length})
-          </Button>
+          {hasCompletePlan ? (
+            <Button variant="outline" size="sm" onClick={() => setBulkEditor(true)}>
+              <Check /> Preparar publicações ({selected.length})
+            </Button>
+          ) : (
+            <Button variant="outline" size="sm" onClick={() => window.location.assign("/settings")}>
+              <Sparkles /> Desbloquear edição em lote
+            </Button>
+          )}
         )}
         {selected.length > 0 && (
           <Button variant="destructive" size="sm" onClick={() => remove(selected)}>
