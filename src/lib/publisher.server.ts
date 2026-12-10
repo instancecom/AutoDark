@@ -27,9 +27,13 @@ async function graph(path: string, token: string, init: { method?: string; param
 
 type Admin = (typeof import("@/integrations/supabase/client.server"))["supabaseAdmin"];
 
-async function userToken(db: Admin, userId: string, key: string) {
-  const { data } = await db.from("social_tokens").select("token_ciphertext").eq("user_id", userId).eq("platform", "instagram").maybeSingle();
-  return data ? decryptToken(data.token_ciphertext, key, userId) : null;
+async function channelToken(db: Admin, channelId: string, key: string) {
+  const { data: account } = await db.from("social_accounts").select("connection_id")
+    .eq("id", channelId).eq("platform", "instagram").eq("status", "connected").maybeSingle();
+  if (!account?.connection_id) return null;
+  const { data: connection } = await db.from("social_connections")
+    .select("token_ciphertext, encryption_subject").eq("id", account.connection_id).maybeSingle();
+  return connection ? decryptToken(connection.token_ciphertext, key, connection.encryption_subject) : null;
 }
 
 async function fail(db: Admin, id: string, videoId: string, message: string) {
@@ -39,30 +43,42 @@ async function fail(db: Admin, id: string, videoId: string, message: string) {
 
 /** Phase 1: for every due slot, reserve the next video and create an Instagram Reels container. */
 async function startDue(db: Admin, key: string, now: Date) {
-  const { data: slots } = await db.from("weekly_slots").select("user_id, day, time");
-  const byUser = new Map<string, { day: number; time: string }[]>();
-  for (const s of slots ?? []) byUser.set(s.user_id, [...(byUser.get(s.user_id) ?? []), s]);
-  for (const [userId, userSlots] of byUser) {
+  const { data: slots } = await db.from("weekly_slots").select("user_id, channel_id, day, time")
+    .not("channel_id", "is", null);
+  const byChannel = new Map<string, { userId: string; day: number; time: string }[]>();
+  for (const slot of slots ?? []) {
+    if (!slot.channel_id) continue;
+    byChannel.set(slot.channel_id, [...(byChannel.get(slot.channel_id) ?? []), {
+      userId: slot.user_id, day: slot.day, time: slot.time,
+    }]);
+  }
+  for (const [channelId, channelSlots] of byChannel) {
+    const userId = channelSlots[0]?.userId;
+    if (!userId) continue;
     const { data: profile } = await db.from("profiles").select("timezone, paused").eq("id", userId).maybeSingle();
-    if (!profile || profile.paused) continue;
-    for (const at of dueOccurrences(userSlots, profile.timezone, now, WINDOW_MINUTES)) {
-      const { data: account } = await db.from("social_accounts").select("provider_account_id")
-        .eq("user_id", userId).eq("platform", "instagram").eq("status", "connected").order("connected_at").limit(1).maybeSingle();
-      if (!account) continue;
-      const { data: existing } = await db.from("publications").select("id").eq("user_id", userId).eq("platform", "instagram").eq("scheduled_at", at.toISOString()).neq("status", "cancelled").maybeSingle();
+    const { data: account } = await db.from("social_accounts")
+      .select("provider_account_id, paused, status").eq("id", channelId)
+      .eq("user_id", userId).eq("platform", "instagram").maybeSingle();
+    if (!profile || profile.paused || !account || account.paused || account.status !== "connected") continue;
+    for (const at of dueOccurrences(channelSlots, profile.timezone, now, WINDOW_MINUTES)) {
+      const { data: existing } = await db.from("publications").select("id")
+        .eq("user_id", userId).eq("channel_id", channelId).eq("platform", "instagram")
+        .eq("scheduled_at", at.toISOString()).neq("status", "cancelled").maybeSingle();
       if (existing) continue;
-      const { data: video } = await db.from("videos").select("id, path, metadata").eq("user_id", userId)
-        .in("status", ["imported", "customizing", "review", "approved"]).order("created_at").limit(1).maybeSingle();
+      const { data: video } = await db.from("videos").select("id, path, metadata")
+        .eq("user_id", userId).eq("channel_id", channelId)
+        .in("status", ["imported", "customizing", "review", "approved"])
+        .order("created_at").limit(1).maybeSingle();
       if (!video) continue;
-      // The unique (user, platform, scheduled_at) index makes this reservation race-safe.
       const { data: pub, error } = await db.from("publications").insert({
-        user_id: userId, video_id: video.id, platform: "instagram", scheduled_at: at.toISOString(), status: "processing",
+        user_id: userId, channel_id: channelId, video_id: video.id, platform: "instagram",
+        scheduled_at: at.toISOString(), status: "processing",
         metadata: { account_id: account.provider_account_id },
       }).select("id").single();
       if (error || !pub) continue;
       await db.from("videos").update({ status: "scheduled" }).eq("id", video.id);
       try {
-        const token = await userToken(db, userId, key);
+        const token = await channelToken(db, channelId, key);
         if (!token) throw new Error("Conta do Instagram sem autorização. Conecte novamente.");
         const { data: signed } = await db.storage.from(BUCKET).createSignedUrl(video.path, 3600);
         if (!signed) throw new Error("Não foi possível preparar o arquivo do vídeo.");
@@ -72,7 +88,9 @@ async function startDue(db: Admin, key: string, now: Date) {
           params: { media_type: "REELS", video_url: signed.signedUrl, caption: instagramCaption(draft.caption, draft.hashtags), share_to_feed: "true" },
         });
         if (typeof container["id"] !== "string") throw new Error("Resposta inesperada do Instagram.");
-        await db.from("publications").update({ metadata: { account_id: account.provider_account_id, container_id: container["id"] } }).eq("id", pub.id);
+        await db.from("publications").update({
+          metadata: { account_id: account.provider_account_id, container_id: container["id"] },
+        }).eq("id", pub.id);
       } catch (e) {
         await fail(db, pub.id, video.id, e instanceof Error ? e.message : "Falha ao enviar o vídeo.");
       }
@@ -82,7 +100,7 @@ async function startDue(db: Admin, key: string, now: Date) {
 
 /** Phase 2: publish containers Instagram has finished processing. */
 async function finishProcessing(db: Admin, key: string, now: Date) {
-  const { data: pubs } = await db.from("publications").select("id, user_id, video_id, metadata, scheduled_at").eq("platform", "instagram").eq("status", "processing").limit(25);
+  const { data: pubs } = await db.from("publications").select("id, user_id, channel_id, video_id, metadata, scheduled_at").eq("platform", "instagram").eq("status", "processing").limit(25);
   for (const pub of pubs ?? []) {
     const meta = (pub.metadata ?? {}) as Record<string, unknown>;
     const containerId = meta["container_id"], accountId = meta["account_id"];
@@ -91,7 +109,7 @@ async function finishProcessing(db: Admin, key: string, now: Date) {
       continue;
     }
     try {
-      const token = await userToken(db, pub.user_id, key);
+      const token = pub.channel_id ? await channelToken(db, pub.channel_id, key) : null;
       if (!token) throw new Error("Conta do Instagram sem autorização. Conecte novamente.");
       const status = await graph(containerId, token, { params: { fields: "status_code" } });
       if (status["status_code"] === "ERROR" || status["status_code"] === "EXPIRED") throw new Error("O Instagram não conseguiu processar o vídeo (formato ou duração inválidos).");
