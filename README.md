@@ -64,6 +64,7 @@ Páginas públicas:
 - Política de Privacidade: `https://autodarkia.lovable.app/privacy`
 - Termos de Uso: `https://autodarkia.lovable.app/terms`
 - Instruções de exclusão: `https://autodarkia.lovable.app/data-deletion`
+- Callback de desautorização (POST): `https://autodarkia.lovable.app/api/public/meta/deauthorize`
 - Callback de exclusão de dados (POST): `https://autodarkia.lovable.app/api/public/meta/data-deletion`
 
 Antes de configurar o callback no Meta App Dashboard, aplique **uma única vez** a migration `drizzle/migrations/0007_meta_privacy_compliance.sql` no banco conectado ao Lovable Cloud. Ela adiciona o identificador Meta à conexão e atualiza a RPC que armazena novas autorizações. Conexões antigas não têm esse identificador; para que sejam vinculadas ao callback, o usuário deverá reconectar o Instagram após a migration.
