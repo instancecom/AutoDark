@@ -1,24 +1,24 @@
-# Video Preview Planner
+# AutoDark
 
-Implement exactly the screenshot and nothing else
+Plataforma para organizar bibliotecas de vídeos, modelos visuais e programação de publicações.
 
-This project was built with [Lovable](https://lovable.dev).
+## Requisitos
 
-## Build with Lovable
+- Node.js
+- npm
 
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/02dfbba0-2ff6-493b-8397-43fb5f845f63).
-
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
-
-## Development
-
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+## Desenvolvimento local
 
 ```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
+git clone <repository-url>
+cd AutoDark
+npm install
 npm run dev
 ```
+
+## Scripts
+
+- `npm run dev`: inicia o ambiente de desenvolvimento.
+- `npm run build`: gera a versão de produção.
+- `npm run lint`: executa a análise estática.
+- `npm test`: executa os testes.
