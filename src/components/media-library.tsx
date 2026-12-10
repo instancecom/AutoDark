@@ -275,7 +275,7 @@ export function MediaLibrary({ data, kind }: { data: WorkspaceData; kind: "video
                 </div>
                 <p className="subtitle">
                   {new Date(item.created_at).toLocaleDateString("pt-BR")}
-                  {"duration" in item ? ` · ${Math.round(item.duration)}s · ${videoStatus[item.status] ?? item.status}` : ""}
+                  {"duration" in item ? `${item.media_type === "image" ? "" : ` · ${Math.round(item.duration)}s`} · ${videoStatus[item.status] ?? item.status}` : ""}
                 </p>
                 {!frames && (
                   <Button
