@@ -37,7 +37,7 @@ export function SchedulePage({ data }: { data: WorkspaceData }) {
   const startLabel = weekDays[0]?.toLocaleDateString("pt-BR", { day: "2-digit", month: "short" }) ?? "";
   const endLabel = weekDays[6]?.toLocaleDateString("pt-BR", { day: "2-digit", month: "short", year: "numeric" }) ?? "";
   async function add() {
-    if (day === null) return;
+    if (day === null || !data.channelId || activeAccount?.status !== "connected") return;
     setBusy(true);
     const { error } = await supabase.from("weekly_slots" as any).insert({ user_id: data.userId, channel_id: data.channelId, day, time });
     if (error) toast.error("Esse horário já existe ou não pôde ser salvo.");
@@ -74,7 +74,7 @@ export function SchedulePage({ data }: { data: WorkspaceData }) {
         <div className="flex gap-3 items-center"><Clock size={18} className="text-primary" /><div><div className="text-xs font-semibold">{timezone}</div><p className="subtitle">{data.slots.length} horários recorrentes por semana · {activeAccount?.paused ? "Canal pausado" : "Canal ativo"}</p></div></div>
         <div className="flex gap-2 items-center">
           <div className="view-toggle"><button type="button" className={view === "calendar" ? "active" : ""} onClick={() => setView("calendar")}>Calendário</button><button type="button" className={view === "list" ? "active" : ""} onClick={() => setView("list")}>Lista</button></div>
-          <Button size="sm" onClick={() => setDay(1)}><Plus /> Novo horário</Button>
+          <Button size="sm" onClick={() => setDay(1)} disabled={!activeAccount || activeAccount.status !== "connected"}><Plus /> Novo horário</Button>
         </div>
       </div>
       <div className="calendar-toolbar">
