@@ -1746,3 +1746,134 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 @media(prefers-reduced-motion:reduce) {
   .marketing-product-frame,.marketing-trust-grid article { transition:none; }
 }
+
+
+/* Mobile and tablet coherence pass for the public landing */
+@media(max-width:900px) and (min-width:701px) {
+  .marketing-header { gap:16px; padding-right:3%; padding-left:3%; }
+  .marketing-nav { gap:clamp(12px,2vw,22px); }
+  .marketing-nav a,.marketing-login { font-size:11px; }
+  .marketing-actions { gap:14px; }
+  .marketing-button-small { padding:0 11px; }
+  .marketing-hero { grid-template-columns:minmax(0,1fr); }
+  .marketing-visual { width:100%; }
+  .marketing-trust-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+
+@media(max-width:700px) {
+  /* Keep the brand and account actions visible, with section links on a second row. */
+  .marketing-header {
+    height:auto;
+    min-height:0;
+    flex-wrap:wrap;
+    gap:8px 12px;
+    padding:10px 18px 0;
+  }
+  .marketing-header > a:first-child { flex:1 1 auto; min-width:0; }
+  .marketing-header .brand-logo { width:clamp(112px,34vw,142px); max-height:42px; }
+  .marketing-actions { flex:0 0 auto; gap:12px; margin-left:auto; }
+  .marketing-nav {
+    order:3;
+    display:flex;
+    flex:0 0 calc(100% + 36px);
+    width:calc(100% + 36px);
+    min-width:0;
+    gap:22px;
+    margin:2px -18px 0;
+    padding:0 18px 10px;
+    overflow-x:auto;
+    overscroll-behavior-x:contain;
+    scrollbar-width:none;
+    border-top:1px solid var(--border);
+  }
+  .marketing-nav::-webkit-scrollbar { display:none; }
+  .marketing-nav a {
+    flex:0 0 auto;
+    padding:10px 0 3px;
+    font-size:11px;
+    white-space:nowrap;
+  }
+  .marketing-nav a::after { bottom:0; }
+  .marketing-login { font-size:11px; }
+  .marketing-button-small { min-height:34px; padding:0 10px; font-size:10px; }
+
+  /* Prevent small-screen clipping while keeping the desktop visual language. */
+  .marketing-page { width:100%; overflow-x:clip; }
+  .marketing-hero { padding-top:52px; }
+  .marketing-hero h1 { max-width:100%; overflow-wrap:normal; }
+  .marketing-visual { width:100%; max-width:100%; }
+  .marketing-float-card { max-width:calc(100% - 14px); }
+  .marketing-strip {
+    min-height:0;
+    justify-content:center;
+    flex-wrap:wrap;
+    white-space:normal;
+    gap:10px 13px;
+    padding:17px 20px;
+    text-align:center;
+    line-height:1.5;
+  }
+  .marketing-strip span { font-size:8px; }
+  .marketing-strip i { flex:0 0 4px; }
+
+  /* Comparison remains readable without forcing the page wider than the screen. */
+  .marketing-plan-comparison { width:100%; min-width:0; }
+  .marketing-plan-comparison-row {
+    grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr) minmax(0,.9fr);
+    gap:5px;
+    padding:9px 0;
+    line-height:1.45;
+    overflow-wrap:anywhere;
+  }
+  .marketing-plan-comparison-row > span,
+  .marketing-plan-comparison-row > strong { min-width:0; }
+  .marketing-plan-comparison-row strong { overflow-wrap:anywhere; }
+  .marketing-plan-comparison-head { padding-top:4px; padding-bottom:8px; }
+
+  /* The illustrative workspace should read as a compact preview, not a shrunken desktop. */
+  .marketing-product-content { min-width:0; }
+  .marketing-product-topline { align-items:flex-start; }
+  .marketing-product-add { flex:0 0 auto; }
+  .marketing-product-metrics > div { min-width:0; }
+  .marketing-product-metrics span { line-height:1.4; overflow-wrap:anywhere; }
+  .marketing-product-video-row { min-width:0; }
+  .marketing-product-video-row > span:nth-child(2) { min-width:0; }
+
+  .marketing-final-cta { align-items:flex-start; }
+  .marketing-final-cta .marketing-button { min-height:46px; }
+  .marketing-footer { align-items:flex-start; gap:14px 18px; }
+  .marketing-footer > span:nth-child(2) { display:block; flex:1 1 120px; text-align:right; }
+  .marketing-footer-links { flex:1 1 100%; }
+  .marketing-footer > span:last-child { flex:1 1 100%; line-height:1.6; }
+
+  /* Account for the two-row sticky header when jumping to page sections. */
+  .marketing-page main section[id] { scroll-margin-top:126px; }
+}
+
+@media(max-width:390px) {
+  .marketing-header { padding-right:14px; padding-left:14px; }
+  .marketing-nav { flex-basis:calc(100% + 28px); width:calc(100% + 28px); margin-right:-14px; margin-left:-14px; padding-right:14px; padding-left:14px; gap:18px; }
+  .marketing-actions { gap:9px; }
+  .marketing-login { font-size:10px; }
+  .marketing-button-small { padding:0 8px; font-size:9px; }
+  .marketing-hero { padding-right:16px; padding-left:16px; }
+  .marketing-window-body { padding-right:10px; padding-left:10px; }
+  .marketing-stats>div { padding:9px 5px; }
+  .marketing-stats small { font-size:7px; letter-spacing:.06em; }
+  .marketing-stats span { font-size:7px; }
+  .marketing-preview-title { font-size:10px; }
+  .marketing-float-card { right:0; padding:8px 10px; }
+  .marketing-float-card b { font-size:9px; }
+  .marketing-float-card small { font-size:7px; }
+  .marketing-plan-comparison { padding-right:10px; padding-left:10px; }
+  .marketing-plan-comparison-row { grid-template-columns:minmax(0,1.15fr) minmax(0,.78fr) minmax(0,.88fr); gap:4px; font-size:7px; }
+  .marketing-plan-comparison-head strong { font-size:7px; }
+  .marketing-product-content { padding-right:10px; padding-left:10px; }
+  .marketing-product-video-row { grid-template-columns:27px minmax(0,1fr) 56px 38px; gap:5px; }
+  .marketing-product-thumb { width:27px; }
+  .marketing-product-video-row b { font-size:8px; }
+  .marketing-product-video-row small { font-size:7px; }
+  .marketing-product-video-row em { padding:4px 4px; font-size:6px; }
+  .marketing-product-video-row time { font-size:6px; }
+  .marketing-trust-grid article { padding:17px; }
+}
