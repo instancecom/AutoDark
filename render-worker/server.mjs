@@ -56,6 +56,13 @@ function elementSvg(item) {
   return "";
 }
 async function renderImage(job) {
+  if (job.source_bucket !== "autodark-media" || job.output_bucket !== "autodark-media") throw new Error("Bucket de mídia inválido.");
+  if (!job.video_id) throw new Error("O projeto precisa estar vinculado a uma mídia da biblioteca.");
+  const { data: media, error: mediaError } = await supabase.from("videos")
+    .select("id, user_id, path, media_type").eq("id", job.video_id).eq("user_id", job.user_id).maybeSingle();
+  if (mediaError || !media || media.path !== job.source_path || media.media_type !== "image") {
+    throw new Error("A mídia de origem não pertence a este usuário ou não é uma imagem.");
+  }
   const source = await supabase.storage.from(job.source_bucket).download(job.source_path);
   if (source.error || !source.data) throw new Error("Não foi possível baixar a imagem original.");
   const input = Buffer.from(await source.data.arrayBuffer());
@@ -72,7 +79,7 @@ async function renderImage(job) {
   const top = Math.max(0, Math.min(resized.info.height - height, Math.round((resized.info.height - height) * Number(crop.y ?? 50) / 100)));
   const base = await sharp(resized.data).extract({ left, top, width, height }).png().toBuffer();
   const elements = Array.isArray(job.design?.elements) ? job.design.elements : [];
-  const svg = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${width}" height="${height}"><rect width="100%" height="100%" fill="${escapeXml(job.design?.background || "#111827")}"/>${elements.map(elementSvg).join("")}</svg>`);
+  const svg = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${width}" height="${height}">${elements.map(elementSvg).join("")}</svg>`);
   const output = await sharp(base).composite([{ input: svg }]).png().toBuffer();
   const outputPath = `renders/${job.user_id}/${job.id}.png`;
   const uploaded = await supabase.storage.from(job.output_bucket).upload(outputPath, output, {
