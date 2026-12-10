@@ -8,7 +8,6 @@ import {
   Layers3,
   Play,
   Sparkles,
-  Zap,
 } from "lucide-react";
 import { Brand } from "@/components/workspace-shell";
 
@@ -98,7 +97,7 @@ export function LandingPage() {
             <div className="marketing-glow" />
             <div className="marketing-window">
               <div className="marketing-window-top">
-                <div className="marketing-window-brand"><span><Zap size={13} fill="currentColor" /></span> AutoDark</div>
+                <div className="marketing-window-brand"><img src="/autodark-logo.png" alt="AutoDark" /></div>
                 <div className="marketing-window-dots"><i /><i /><i /></div>
               </div>
               <div className="marketing-window-body">
