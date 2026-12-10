@@ -559,7 +559,8 @@ function Review({
   const [hashtags, setHashtags] = useState(() => readCaption(video.metadata, "instagram").hashtags);
   const [saving, setSaving] = useState(false);
   const [studioOpen, setStudioOpen] = useState(false);
-  const metadata = (video.metadata ?? {}) as Record<string, unknown>;
+  const [savedMetadata, setSavedMetadata] = useState<Record<string, unknown>>((video.metadata ?? {}) as Record<string, unknown>);
+  const metadata = savedMetadata;
   const designs = (metadata.publication_designs ?? {}) as Record<string, PublicationDesign>;
   const initialDesign = designs[`${platform}:${video.media_type === "image" ? "FEED" : "REELS"}`] ?? null;
   const selected = data.frames.find((f) => f.id === frame);
@@ -567,6 +568,7 @@ function Review({
     const nextMetadata = { ...metadata, publication_designs: { ...designs, [`${design.platform}:${design.format}`]: design } };
     const { error } = await supabase.from("videos").update({ metadata: nextMetadata, status: "customizing" }).eq("id", video.id);
     if (error) throw error;
+    setSavedMetadata(nextMetadata);
     await router.invalidate();
     setStudioOpen(false);
   }
@@ -577,11 +579,12 @@ function Review({
       .update({
         frame_id: frame || null,
         status: "customizing",
-        metadata: saveCaption(metadata, platform, { caption, title, hashtags }),
+        metadata: saveCaption(savedMetadata, platform, { caption, title, hashtags }),
       })
       .eq("id", video.id);
     if (error) toast.error("Não foi possível salvar.");
     else {
+      setSavedMetadata(saveCaption(savedMetadata, platform, { caption, title, hashtags }) as Record<string, unknown>);
       toast.success("Rascunho salvo.");
       await router.invalidate();
     }
