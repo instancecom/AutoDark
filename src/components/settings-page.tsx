@@ -18,7 +18,7 @@ export function SettingsPage({ data, instagramResult = "" }: { data: WorkspaceDa
   const disconnect = useServerFn(disconnectInstagramAccount);
   const startCheckout = useServerFn(beginCaktoCheckout);
   const [checkoutBusy, setCheckoutBusy] = useState(false);
-  const billing = data.profile as typeof data.profile & { plan?: string; subscription_status?: string; subscription_ends_at?: string | null };
+  const billing = data.profile as (NonNullable<typeof data.profile> & { plan?: string; subscription_status?: string; subscription_ends_at?: string | null }) | null;
   const instagramAccounts = data.accounts.filter((a) => a.platform === "instagram");
   const connectedAccounts = instagramAccounts.filter((a) => a.status === "connected");
   const connected = connectedAccounts.length > 0;
