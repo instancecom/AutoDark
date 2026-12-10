@@ -161,7 +161,7 @@ export function MediaLibrary({ data, kind }: { data: WorkspaceData; kind: "video
         onChange={(e: ChangeEvent<HTMLInputElement>) => upload(e.target.files)}
       />
       <div
-        className={`upload-zone ${drag ? "dragging" : ""}`}
+        className={`upload-zone upload-zone--compact ${drag ? "dragging" : ""}`}
         role="button"
         tabIndex={0}
         aria-label="Selecionar arquivos"
@@ -183,7 +183,7 @@ export function MediaLibrary({ data, kind }: { data: WorkspaceData; kind: "video
         <div className="icon-tile green">
           <Upload size={20} />
         </div>
-        <strong className="text-sm">{progress || "Arraste seus arquivos para cá"}</strong>
+        <strong className="text-sm">{progress || "Arraste seus arquivos ou selecione no computador"}</strong>
         <span className="text-xs text-muted-foreground">
           {frames
             ? "PNG com transparência · 1080 × 1920 pixels"
@@ -319,7 +319,7 @@ function Review({
       aria-modal="true"
       aria-label="Revisar vídeo"
     >
-      <div className="bg-card border border-border rounded-lg w-full max-w-3xl max-h-[90vh] overflow-auto p-6">
+      <div className="form-dialog bg-card border border-border rounded-lg w-full max-w-3xl max-h-[90vh] overflow-auto p-6">
         <div className="section-title">
           <h2>Personalizar e revisar</h2>
           <Button variant="ghost" onClick={close}>
