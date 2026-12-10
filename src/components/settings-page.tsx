@@ -218,7 +218,7 @@ export function SettingsPage({ data, instagramResult = "" }: { data: WorkspaceDa
           </Button>
           {messages[instagramResult] && <p className="subtitle mt-4" role="status">{messages[instagramResult]}</p>}
           <p className="subtitle mt-5">
-            Você pode adicionar contas vinculadas a logins diferentes do Facebook/Meta. Cada canal mantém sua própria biblioteca, molduras, programação e publicações. A autorização é feita diretamente pela Meta; a AutoDark não solicita nem armazena sua senha.
+            Você pode adicionar contas vinculadas a logins diferentes do Facebook/Meta. Cada canal mantém sua própria biblioteca, molduras, programação e publicações. A autorização é feita diretamente pela Meta; a AutoDark não solicita nem armazena sua senha. Consulte também a <a className="underline text-primary" href="/privacy">Política de Privacidade</a> e as <a className="underline text-primary" href="/data-deletion">instruções de exclusão de dados</a>.
           </p>
         </div>
       </div>
