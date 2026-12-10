@@ -42,15 +42,29 @@ export const Route = createFileRoute("/api/public/meta/data-deletion")({
           const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
           const db = supabaseAdmin as any;
           const { data: connections, error } = await db.from("social_connections")
-            .select("id").eq("meta_user_id", payload.user_id);
+            .select("id,user_id").eq("meta_user_id", payload.user_id);
           if (error) throw error;
           for (const connection of connections ?? []) {
+            const { data: channels, error: channelLookupError } = await db.from("social_accounts")
+              .select("id").eq("connection_id", connection.id);
+            if (channelLookupError) throw channelLookupError;
+            for (const channel of channels ?? []) {
+              // Remove Meta-issued publication identifiers while preserving user-created media.
+              const { error: publicationError } = await db.from("publications")
+                .update({ channel_id: null, provider_id: null, metadata: {} })
+                .eq("channel_id", channel.id);
+              if (publicationError) throw publicationError;
+            }
             const { error: deleteError } = await db.from("social_accounts")
               .delete().eq("connection_id", connection.id);
             if (deleteError) throw deleteError;
             const { error: connectionError } = await db.from("social_connections")
               .delete().eq("id", connection.id);
             if (connectionError) throw connectionError;
+            // Remove the legacy encrypted copy created before multi-channel support.
+            const { error: legacyTokenError } = await db.from("social_tokens")
+              .delete().eq("user_id", connection.user_id).eq("platform", "instagram");
+            if (legacyTokenError) throw legacyTokenError;
           }
           return Response.json({
             url: `${origin}/data-deletion?code=${encodeURIComponent(confirmationCode)}`,
