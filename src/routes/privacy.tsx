@@ -37,11 +37,14 @@ function PrivacyPage() {
       <h2>7. Seus direitos e exclusão</h2>
       <p>Nos termos da legislação aplicável, incluindo a Lei Geral de Proteção de Dados (LGPD), você pode solicitar confirmação de tratamento, acesso, correção, informação sobre compartilhamento, portabilidade quando aplicável, anonimização, bloqueio ou eliminação de dados, observadas as hipóteses legais de retenção.</p>
       <p>Para solicitar a exclusão da conta e dos dados associados, envie uma mensagem para <a href="mailto:instance.com@gmail.com">instance.com@gmail.com</a> a partir do e-mail cadastrado, com o assunto “Solicitação de exclusão de dados”. Para remover somente a autorização do Instagram, use a opção de desconexão nas configurações. Também disponibilizamos instruções em <Link to="/data-deletion">Exclusão de dados</Link>.</p>
-      <h2>8. Transferências internacionais</h2>
+      <h2>8. Cookies e armazenamento local</h2>
+      <p>A AutoDark utiliza armazenamento local e tecnologias essenciais para manter sua sessão autenticada, lembrar configurações necessárias e proteger o funcionamento da plataforma. Essas tecnologias são necessárias para fornecer o serviço solicitado.</p>
+      <p>As categorias opcionais de análise e marketing ficam desativadas até que você autorize seu uso. Você pode aceitar, rejeitar ou personalizar essas categorias no aviso de cookies. Sua escolha fica salva neste navegador e pode ser alterada a qualquer momento pelo ícone de cookies exibido no site. No momento, a plataforma não carrega ferramentas próprias de analytics ou pixels de publicidade; se essas ferramentas forem adicionadas, deverão respeitar as preferências registradas.</p>
+      <h2>9. Transferências internacionais</h2>
       <p>Alguns fornecedores podem processar dados em outros países. Quando isso ocorrer, adotaremos as medidas exigidas pela legislação aplicável para assegurar proteção adequada aos dados pessoais.</p>
-      <h2>9. Crianças e adolescentes</h2>
+      <h2>10. Crianças e adolescentes</h2>
       <p>A AutoDark não é direcionada a crianças. Se identificarmos tratamento inadequado de dados de crianças ou adolescentes, adotaremos medidas compatíveis com a legislação aplicável.</p>
-      <h2>10. Alterações e contato</h2>
+      <h2>11. Alterações e contato</h2>
       <p>Esta Política pode ser atualizada para refletir mudanças no serviço ou na legislação. Dúvidas e solicitações sobre privacidade podem ser encaminhadas a <a href="mailto:instance.com@gmail.com">instance.com@gmail.com</a>.</p>
       <p className="legal-note">Esta política descreve o funcionamento previsto da plataforma e deve ser mantida atualizada conforme os fornecedores, fluxos e práticas efetivamente utilizados pela AutoDark.</p>
     </div>
