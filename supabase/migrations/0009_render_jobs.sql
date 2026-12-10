@@ -4,7 +4,7 @@
 create table if not exists public.render_jobs (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users(id) on delete cascade,
-  video_id uuid null references public.videos(id) on delete set null,
+  video_id uuid not null references public.videos(id) on delete cascade,
   source_bucket text not null default 'autodark-media',
   source_path text not null,
   output_bucket text not null default 'autodark-media',
