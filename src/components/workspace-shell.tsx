@@ -51,15 +51,15 @@ export function WorkspaceShell({ children, data }: { children: ReactNode; data?:
       <nav className="stream-nav" aria-label="Navegação principal">
         <div className="stream-nav-group">
           <span className="stream-nav-label">Planejamento</span>
-          {navigation.slice(0, 4).map(item => <Link key={item.to} to={data ? item.to : '/auth'} search={{ channel: data?.channelId ?? undefined, instagram: '' }} className={`stream-link ${path === item.to ? 'active' : ''}`}><item.icon size={17} strokeWidth={1.8}/><span>{item.label}</span></Link>)}
+          {navigation.slice(0, 4).map(item => <Link key={item.to} to={data ? item.to : '/auth'} search={{ channel: data?.channelId ?? undefined }} className={`stream-link ${path === item.to ? 'active' : ''}`}><item.icon size={17} strokeWidth={1.8}/><span>{item.label}</span></Link>)}
         </div>
         <div className="stream-nav-group">
           <span className="stream-nav-label">Acompanhamento</span>
-          {navigation.slice(4, 5).map(item => <Link key={item.to} to={data ? item.to : '/auth'} search={{ channel: data?.channelId ?? undefined, instagram: '' }} className={`stream-link ${path === item.to ? 'active' : ''}`}><item.icon size={17} strokeWidth={1.8}/><span>{item.label}</span></Link>)}
+          {navigation.slice(4, 5).map(item => <Link key={item.to} to={data ? item.to : '/auth'} search={{ channel: data?.channelId ?? undefined }} className={`stream-link ${path === item.to ? 'active' : ''}`}><item.icon size={17} strokeWidth={1.8}/><span>{item.label}</span></Link>)}
         </div>
         <div className="stream-nav-group">
           <span className="stream-nav-label">Conta</span>
-          {navigation.slice(5).map(item => <Link key={item.to} to={data ? item.to : '/auth'} search={{ channel: data?.channelId ?? undefined, instagram: '' }} className={`stream-link ${path === item.to ? 'active' : ''}`}><item.icon size={17} strokeWidth={1.8}/><span>{item.label}</span></Link>)}
+          {navigation.slice(5).map(item => <Link key={item.to} to={data ? item.to : '/auth'} search={{ channel: data?.channelId ?? undefined }} className={`stream-link ${path === item.to ? 'active' : ''}`}><item.icon size={17} strokeWidth={1.8}/><span>{item.label}</span></Link>)}
         </div>
       </nav>
       <div className="flex items-center gap-2">
@@ -68,7 +68,7 @@ export function WorkspaceShell({ children, data }: { children: ReactNode; data?:
       </div>
     </header>
     {shortcutsOpen && <div className="shortcut-backdrop" role="presentation" onClick={() => setShortcutsOpen(false)}><section className="shortcut-dialog" role="dialog" aria-modal="true" aria-labelledby="shortcut-title" onClick={(event) => event.stopPropagation()}><div className="section-title"><h2 id="shortcut-title">Atalhos de teclado</h2><Button variant="ghost" size="icon" aria-label="Fechar atalhos" onClick={() => setShortcutsOpen(false)}><X /></Button></div><p className="subtitle">Use Alt + número para navegar rapidamente.</p>{[['Alt + 1','Início'],['Alt + 2','Modelos'],['Alt + 3','Vídeos'],['Alt + 4','Agendamento'],['Alt + 5','Publicações'],['Alt + 6','Configurações'],['Ctrl + /','Abrir esta ajuda']].map(([key,label]) => <div className="shortcut-row" key={key}><span>{label}</span><kbd>{key}</kbd></div>)}</section></div>}
-    {open && <nav className="mobile-navigation" aria-label="Menu mobile">{navigation.map(item => <Link key={item.to} to={data ? item.to : '/auth'} search={{ channel: data?.channelId ?? undefined, instagram: '' }} onClick={() => setOpen(false)} className={`nav-item ${path === item.to ? 'active' : ''}`}><item.icon size={18}/>{item.label}</Link>)}</nav>}
+    {open && <nav className="mobile-navigation" aria-label="Menu mobile">{navigation.map(item => <Link key={item.to} to={data ? item.to : '/auth'} search={{ channel: data?.channelId ?? undefined }} onClick={() => setOpen(false)} className={`nav-item ${path === item.to ? 'active' : ''}`}><item.icon size={18}/>{item.label}</Link>)}</nav>}
     <main className="content">{children}</main>
     <footer className="stream-footer"><span>AutoDark</span><span>Seu conteúdo. Seu ritmo.</span></footer>
   </div>;
@@ -136,7 +136,7 @@ export function Dashboard({ data }: { data?: WorkspaceData }) {
       <article className="ops-metric ops-account-metric">
         <div className="ops-metric-top"><span>Conta de publicação</span><span className={`ops-connection-dot ${connected ? 'is-connected' : ''}`}/></div>
         <div className="ops-account-name"><Instagram size={19}/><strong>{connected ? `@${connected.username ?? connected.provider_account_id}` : 'Instagram não conectado'}</strong></div>
-        <Link to={data ? '/settings' : '/auth'} search={{ channel: data?.channelId ?? undefined, instagram:'' }}>{connected ? 'Gerenciar conexão' : 'Conectar Instagram'} <ArrowUpRight size={14}/></Link>
+        <Link to={data ? '/settings' : '/auth'} search={{ channel: data?.channelId ?? undefined }}>{connected ? 'Gerenciar conexão' : 'Conectar Instagram'} <ArrowUpRight size={14}/></Link>
       </article>
     </section>
 
