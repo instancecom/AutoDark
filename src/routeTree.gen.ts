@@ -204,6 +204,7 @@ export interface FileRouteTypes {
     | '/publications'
     | '/schedule'
     | '/settings'
+    | '/telegram'
     | '/videos'
     | '/api/public/instagram/callback'
     | '/api/public/instagram/start'
