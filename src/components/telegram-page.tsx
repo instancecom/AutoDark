@@ -72,6 +72,11 @@ export function TelegramPage({data}:{data:WorkspaceData}){
     }catch(e){toast.error(e instanceof Error?e.message:"Falha ao criar publicação.");}
     finally{setPublishing(false);}
   }
+  async function cancelPublication(id:string){
+    const {error}=await supabase.from("telegram_publications" as any).update({status:"cancelled"}).eq("id",id).eq("status","queued");
+    if(error) toast.error("Não foi possível cancelar o agendamento.");
+    else {toast.success("Publicação agendada cancelada.");await load();}
+  }
   const command = botUsername ? `/connect@${botUsername} ${code}` : `/connect ${code}`;
   const titleFor=(id:string)=>destinations.find(d=>d.id===id)?.title??"Destino removido";
   return <WorkspaceShell data={data}><div className="mx-auto max-w-6xl space-y-8">
@@ -92,8 +97,8 @@ export function TelegramPage({data}:{data:WorkspaceData}){
       <label className="block max-w-sm space-y-1 text-sm"><span>Agendar para (opcional)</span><input className="w-full rounded-lg border border-input bg-background p-3" type="datetime-local" value={scheduledAt} onChange={e=>setScheduledAt(e.target.value)}/></label>
       <div className="flex flex-wrap items-center justify-between gap-3"><span className="text-xs text-muted-foreground">Sem data, a publicação entra na fila para envio imediato pelo serviço de distribuição.</span><Button onClick={()=>void publish()} disabled={publishing||!selected.length||(!content.trim()&&!mediaUrl)}><Send size={16}/>{publishing?"Enviando…":"Adicionar à fila"}</Button></div>
     </section>
-    <section className="space-y-3"><div><h2 className="text-xl font-semibold">Histórico de publicações</h2><p className="subtitle">Acompanhe o resultado de cada envio por destino.</p></div>
-      {publications.length===0?<p className="subtitle">Ainda não há publicações.</p>:<div className="overflow-x-auto rounded-xl border border-border"><table className="w-full text-sm"><thead><tr className="border-b border-border text-left"><th className="p-3">Destino</th><th className="p-3">Mensagem</th><th className="p-3">Agendado</th><th className="p-3">Status</th></tr></thead><tbody>{publications.map(p=><tr key={p.id} className="border-b border-border last:border-0"><td className="p-3">{titleFor(p.destination_id)}</td><td className="p-3 max-w-xs truncate">{p.content||"Mídia"}</td><td className="p-3 whitespace-nowrap">{new Date(p.scheduled_at).toLocaleString("pt-BR")}</td><td className="p-3"><span className="capitalize">{p.status==="queued"?"Na fila":p.status==="published"?"Publicado":p.status==="failed"?"Falhou":p.status}</span>{p.error&&<p className="text-xs text-destructive">{p.error}</p>}</td></tr>)}</tbody></table></div>}
+    <section className="space-y-3"><div><h2 className="text-xl font-semibold">Agendamentos e histórico</h2><p className="subtitle">Veja o que está programado, acompanhe os envios e cancele publicações que ainda estão na fila.</p><p className="mt-1 text-xs text-muted-foreground">{publications.filter(p=>p.status==="queued").length} publicação(ões) aguardando envio.</p></div>
+      {publications.length===0?<p className="subtitle">Ainda não há publicações.</p>:<div className="overflow-x-auto rounded-xl border border-border"><table className="w-full text-sm"><thead><tr className="border-b border-border text-left"><th className="p-3">Destino</th><th className="p-3">Mensagem</th><th className="p-3">Agendado</th><th className="p-3">Status</th><th className="p-3">Ação</th></tr></thead><tbody>{publications.map(p=><tr key={p.id} className="border-b border-border last:border-0"><td className="p-3">{titleFor(p.destination_id)}</td><td className="p-3 max-w-xs truncate">{p.content||"Mídia"}</td><td className="p-3 whitespace-nowrap">{new Date(p.scheduled_at).toLocaleString("pt-BR")}</td><td className="p-3"><span className="capitalize">{p.status==="queued"?"Na fila":p.status==="published"?"Publicado":p.status==="failed"?"Falhou":p.status}</span>{p.error&&<p className="text-xs text-destructive">{p.error}</p>}</td><td className="p-3">{p.status==="queued"?<Button size="sm" variant="outline" onClick={()=>void cancelPublication(p.id)}>Cancelar</Button>:<span className="text-xs text-muted-foreground">—</span>}</td></tr>)}</tbody></table></div>}
     </section>
     <div className="flex items-center gap-2 text-xs text-muted-foreground"><Clock3 size={14}/> Agendamentos dependem da ativação do disparador automático na etapa de configuração final.</div>
   </div></WorkspaceShell>;
