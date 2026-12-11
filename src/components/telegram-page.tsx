@@ -22,8 +22,8 @@ export function TelegramPage(){
   const load=useCallback(async()=>{
     setLoading(true);
     const [d,p]=await Promise.all([
-      supabase.from("telegram_destinations").select("id,title,chat_type,username,category,status").order("created_at",{ascending:false}),
-      supabase.from("telegram_publications").select("id,content,status,scheduled_at,error,destination_id").order("created_at",{ascending:false}).limit(30),
+      supabase.from("telegram_destinations" as any).select("id,title,chat_type,username,category,status").order("created_at",{ascending:false}),
+      supabase.from("telegram_publications" as any).select("id,content,status,scheduled_at,error,destination_id").order("created_at",{ascending:false}).limit(30),
     ]);
     if(d.error) toast.error("Não foi possível carregar os destinos Telegram.");
     else setDestinations((d.data??[]) as Destination[]);
@@ -67,7 +67,7 @@ export function TelegramPage(){
     <header className="flex flex-wrap items-end justify-between gap-4"><div><span className="eyebrow">DISTRIBUIÇÃO</span><h1 className="text-3xl font-bold mt-2">Telegram</h1><p className="subtitle mt-2">Conecte vários grupos e canais e gerencie tudo pelo AutoDark.</p></div><Button variant="outline" onClick={()=>void load()} disabled={loading}><RefreshCw size={16}/> Atualizar</Button></header>
     <section className="rounded-xl border border-border p-5 space-y-4">
       <div className="flex items-center gap-3"><div className="rounded-lg bg-primary/10 p-3 text-primary"><Bot size={24}/></div><div><h2 className="font-semibold text-lg">Conecte um grupo ou canal</h2><p className="subtitle">O mesmo bot oficial do AutoDark poderá atender todos os seus destinos.</p></div></div>
-      <ol className="list-decimal pl-5 space-y-2 text-sm text-muted-foreground"><li>Gere um código temporário abaixo.</li><li>Adicione o bot oficial do AutoDark ao grupo ou canal e dê permissão para publicar mensagens.</li><li>Envie o comando gerado no grupo ou como publicação no canal.</li></ol>
+      <ol className="list-decimal pl-5 space-y-2 text-sm text-muted-foreground"><li>Gere um código temporário abaixo.</li><li>Adicione o bot oficial do AutoDark ao grupo ou canal e dê permissão para publicar mensagens.</li><li>Envie o comando gerado no grupo ou como publicação no canal. Em grupos, o bot precisará receber comandos (modo de privacidade ajustado na configuração final).</li></ol>
       <div className="flex flex-wrap items-center gap-3"><Button onClick={()=>void generateCode()} disabled={creatingCode}><Plus size={16}/>{creatingCode?"Gerando…":"Gerar código de conexão"}</Button>{code&&<div className="flex items-center gap-2 rounded-lg border border-border px-3 py-2"><code className="font-mono font-semibold">/connect {code}</code><Button variant="ghost" size="icon" aria-label="Copiar comando" onClick={()=>void copyCode()}><Copy size={16}/></Button></div>}</div>
       <p className="text-xs text-muted-foreground">O código é válido por 10 minutos e só pode ser utilizado uma vez. A configuração do bot e das credenciais será feita na etapa final.</p>
     </section>
