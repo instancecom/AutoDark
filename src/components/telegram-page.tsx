@@ -6,7 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { WorkspaceShell } from "@/components/workspace-shell";
 import type { WorkspaceData } from "@/lib/workspace";
 
-type Destination = { id:string; title:string; chat_type:string; username:string|null; category:string|null; status:string };
+type Destination = { id:string; title:string; chat_type:string; username:string|null; category:string|null; status:string; bot_can_post:boolean };
 type Publication = { id:string; content:string; status:string; scheduled_at:string; error:string|null; destination_id:string };
 export function TelegramPage({data}:{data:WorkspaceData}){
   const [destinations,setDestinations]=useState<Destination[]>([]);
@@ -16,6 +16,7 @@ export function TelegramPage({data}:{data:WorkspaceData}){
   const [botUsername,setBotUsername]=useState("");
   const [creatingCode,setCreatingCode]=useState(false);
   const [selected,setSelected]=useState<string[]>([]);
+  const [categoryDrafts,setCategoryDrafts]=useState<Record<string,string>>({});
   const [content,setContent]=useState("");
   const [mediaUrl,setMediaUrl]=useState("");
   const [mediaType,setMediaType]=useState<"photo"|"video">("photo");
@@ -24,7 +25,7 @@ export function TelegramPage({data}:{data:WorkspaceData}){
   const load=useCallback(async()=>{
     setLoading(true);
     const [d,p]=await Promise.all([
-      supabase.from("telegram_destinations" as any).select("id,title,chat_type,username,category,status").order("created_at",{ascending:false}),
+      supabase.from("telegram_destinations" as any).select("id,title,chat_type,username,category,status,bot_can_post").order("created_at",{ascending:false}),
       supabase.from("telegram_publications" as any).select("id,content,status,scheduled_at,error,destination_id").order("created_at",{ascending:false}).limit(30),
     ]);
     if(d.error) toast.error("Não foi possível carregar os destinos Telegram.");
@@ -48,6 +49,12 @@ export function TelegramPage({data}:{data:WorkspaceData}){
   async function copyCode(){
     await navigator.clipboard.writeText(command);
     toast.success("Comando copiado.");
+  }
+  async function saveCategory(id:string){
+    const category=(categoryDrafts[id] ?? destinations.find(d=>d.id===id)?.category ?? "").trim().slice(0,60);
+    const {error}=await supabase.from("telegram_destinations" as any).update({category:category||null}).eq("id",id);
+    if(error) toast.error("Não foi possível salvar a categoria.");
+    else {toast.success("Categoria atualizada.");await load();}
   }
   async function removeDestination(id:string){
     const {error}=await supabase.from("telegram_destinations").delete().eq("id",id);
@@ -75,11 +82,11 @@ export function TelegramPage({data}:{data:WorkspaceData}){
       <div className="flex flex-wrap items-center gap-3"><Button onClick={()=>void generateCode()} disabled={creatingCode}><Plus size={16}/>{creatingCode?"Gerando…":"Gerar código de conexão"}</Button>{code&&<div className="flex items-center gap-2 rounded-lg border border-border px-3 py-2"><code className="font-mono font-semibold">{command}</code><Button variant="ghost" size="icon" aria-label="Copiar comando" onClick={()=>void copyCode()}><Copy size={16}/></Button></div>}</div>
       <p className="text-xs text-muted-foreground">O código é válido por 10 minutos e só pode ser utilizado uma vez. A configuração do bot e das credenciais será feita na etapa final.</p>
     </section>
-    <section className="space-y-4"><div className="flex items-center justify-between"><div><h2 className="text-xl font-semibold">Meus grupos e canais</h2><p className="subtitle">Cada destino pode ter suas próprias publicações.</p></div><span className="text-sm text-muted-foreground">{destinations.length} conectados</span></div>
-      {loading?<p className="subtitle">Carregando destinos…</p>:destinations.length===0?<div className="rounded-xl border border-dashed border-border p-8 text-center"><Users className="mx-auto mb-3 text-muted-foreground"/><strong>Nenhum grupo ou canal conectado</strong><p className="subtitle mt-1">Gere um código e vincule seu primeiro destino.</p></div>:<div className="grid gap-3 md:grid-cols-2">{destinations.map(d=><article key={d.id} className="rounded-xl border border-border p-4 flex items-center gap-3"><div className="rounded-lg bg-muted p-3"><Users size={20}/></div><div className="min-w-0 flex-1"><strong className="block truncate">{d.title}</strong><p className="text-xs text-muted-foreground">{d.chat_type} {d.username? "· @"+d.username:""} {d.category?"· "+d.category:""}</p></div><span className="text-xs text-emerald-600">Conectado</span><Button variant="ghost" size="icon" aria-label={`Remover ${d.title}`} onClick={()=>void removeDestination(d.id)}><Trash2 size={16}/></Button></article>)}</div>}
+    <section className="space-y-4"><div className="flex items-center justify-between"><div><h2 className="text-xl font-semibold">Meus grupos e canais</h2><p className="subtitle">Cada destino pode ter suas próprias publicações.</p></div><span className="text-sm text-muted-foreground">{destinations.filter(d=>d.status==="connected"&&d.bot_can_post).length} aptos a publicar</span></div>
+      {loading?<p className="subtitle">Carregando destinos…</p>:destinations.length===0?<div className="rounded-xl border border-dashed border-border p-8 text-center"><Users className="mx-auto mb-3 text-muted-foreground"/><strong>Nenhum grupo ou canal conectado</strong><p className="subtitle mt-1">Gere um código e vincule seu primeiro destino.</p></div>:<div className="grid gap-3 md:grid-cols-2">{destinations.map(d=><article key={d.id} className="rounded-xl border border-border p-4 flex items-center gap-3"><div className="rounded-lg bg-muted p-3"><Users size={20}/></div><div className="min-w-0 flex-1"><strong className="block truncate">{d.title}</strong><p className="text-xs text-muted-foreground">{d.chat_type} {d.username? "· @"+d.username:""}</p><div className="mt-2 flex gap-2"><input className="min-w-0 flex-1 rounded-md border border-input bg-background px-2 py-1 text-xs" maxLength={60} value={categoryDrafts[d.id] ?? d.category ?? ""} onChange={e=>setCategoryDrafts(v=>({...v,[d.id]:e.target.value}))} placeholder="Categoria: memes, achadinhos…"/><Button size="sm" variant="outline" onClick={()=>void saveCategory(d.id)}>Salvar</Button></div></div><span className={`text-xs ${d.status==="connected"&&d.bot_can_post?"text-emerald-600":"text-amber-600"}`}>{d.status!=="connected"?"Desconectado":d.bot_can_post?"Conectado":"Sem permissão"}</span><Button variant="ghost" size="icon" aria-label={`Remover ${d.title}`} onClick={()=>void removeDestination(d.id)}><Trash2 size={16}/></Button></article>)}</div>}
     </section>
     <section className="rounded-xl border border-border p-5 space-y-4"><div><h2 className="text-xl font-semibold">Nova publicação</h2><p className="subtitle">Envie para um ou vários destinos, agora ou em um horário programado.</p></div>
-      <div className="grid gap-2 sm:grid-cols-2">{destinations.map(d=><label key={d.id} className="flex items-center gap-2 rounded-lg border border-border p-3 text-sm"><input type="checkbox" checked={selected.includes(d.id)} onChange={e=>setSelected(v=>e.target.checked?[...v,d.id]:v.filter(x=>x!==d.id))}/><span className="truncate">{d.title}</span></label>)}</div>
+      <div className="grid gap-2 sm:grid-cols-2">{destinations.map(d=><label key={d.id} className="flex items-center gap-2 rounded-lg border border-border p-3 text-sm"><input type="checkbox" checked={selected.includes(d.id)} disabled={d.status!=="connected"||!d.bot_can_post} onChange={e=>setSelected(v=>e.target.checked?[...v,d.id]:v.filter(x=>x!==d.id))}/><span className="truncate">{d.title}</span></label>)}</div>
       <label className="block space-y-1 text-sm"><span>Mensagem</span><textarea className="min-h-28 w-full rounded-lg border border-input bg-background p-3" maxLength={4096} value={content} onChange={e=>setContent(e.target.value)} placeholder="Escreva a mensagem para seus grupos e canais…"/></label>
       <div className="grid gap-3 md:grid-cols-2"><label className="block space-y-1 text-sm"><span>URL da imagem ou vídeo (opcional)</span><input className="w-full rounded-lg border border-input bg-background p-3" type="url" value={mediaUrl} onChange={e=>setMediaUrl(e.target.value)} placeholder="https://…"/></label><label className="block space-y-1 text-sm"><span>Tipo de mídia</span><select className="w-full rounded-lg border border-input bg-background p-3" value={mediaType} onChange={e=>setMediaType(e.target.value as "photo"|"video")}><option value="photo">Imagem</option><option value="video">Vídeo</option></select></label></div>
       <label className="block max-w-sm space-y-1 text-sm"><span>Agendar para (opcional)</span><input className="w-full rounded-lg border border-input bg-background p-3" type="datetime-local" value={scheduledAt} onChange={e=>setScheduledAt(e.target.value)}/></label>
