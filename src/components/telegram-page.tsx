@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useState } from "react";
-import { createFileRoute } from "@tanstack/react-router";
 import { Bot, Copy, Plus, Send, Trash2, Users, Clock3, RefreshCw } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
