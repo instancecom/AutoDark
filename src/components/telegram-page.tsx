@@ -57,7 +57,7 @@ export function TelegramPage({data}:{data:WorkspaceData}){
     else {toast.success("Categoria atualizada.");await load();}
   }
   async function removeDestination(id:string){
-    const {error}=await supabase.from("telegram_destinations").delete().eq("id",id);
+    const {error}=await supabase.from("telegram_destinations" as any).delete().eq("id",id);
     if(error) toast.error("Não foi possível remover o destino.");
     else {toast.success("Destino removido.");setSelected(v=>v.filter(x=>x!==id));await load();}
   }
