@@ -21,10 +21,16 @@ Deno.serve(async (req) => {
     // Keep destination status in sync when an administrator removes the bot.
     const membership = update.my_chat_member;
     if (membership?.chat?.id && ["group","supergroup","channel"].includes(membership.chat.type)) {
-      const status = membership.new_chat_member?.status;
-      if (status === "left" || status === "kicked") {
-        await db.from("telegram_destinations").update({status:"disconnected",bot_can_post:false,updated_at:new Date().toISOString()}).eq("chat_id",String(membership.chat.id));
-      }
+      const member = membership.new_chat_member ?? {};
+      const removed = member.status === "left" || member.status === "kicked";
+      const canPost = membership.chat.type === "channel"
+        ? member.status === "administrator" && member.can_post_messages === true
+        : ["administrator","creator","member"].includes(member.status) || (member.status === "restricted" && member.can_send_messages === true);
+      await db.from("telegram_destinations").update({
+        status: removed ? "disconnected" : "connected",
+        bot_can_post: !removed && canPost,
+        updated_at: new Date().toISOString(),
+      }).eq("chat_id",String(membership.chat.id));
       return json({ok:true});
     }
     const msg = update.message ?? update.channel_post;
@@ -38,7 +44,7 @@ Deno.serve(async (req) => {
     const member = await telegram(token,"getChatMember",{chat_id:chat.id,user_id:me.id}) as {status:string;can_post_messages?:boolean;can_send_messages?:boolean};
     const canPost = chat.type === "channel"
       ? member.status === "administrator" && member.can_post_messages === true
-      : ["administrator","creator","member"].includes(member.status) && (member.status !== "restricted" || member.can_send_messages === true);
+      : ["administrator","creator","member"].includes(member.status) || (member.status === "restricted" && member.can_send_messages === true);
     if (!canPost) {
       await telegram(token,"sendMessage",{chat_id:chat.id,text:chat.type === "channel" ? "Para conectar este canal, torne o bot administrador e permita publicar mensagens." : "O bot precisa ter permissão para enviar mensagens neste grupo."});
       return json({ok:true});
