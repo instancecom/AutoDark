@@ -1,0 +1,40 @@
+import { createClient } from "npm:@supabase/supabase-js@2";
+const json=(body:unknown,status=200)=>new Response(JSON.stringify(body),{status,headers:{"content-type":"application/json","cache-control":"no-store"}});
+Deno.serve(async(req)=>{
+  if(req.method!=="POST") return json({error:"Method not allowed"},405);
+  const secret=Deno.env.get("TELEGRAM_DISPATCH_SECRET")??"";
+  const received=(req.headers.get("authorization")??"").replace(/^Bearer\s+/i,"");
+  if(!secret||received!==secret) return json({error:"Unauthorized"},401);
+  const token=Deno.env.get("TELEGRAM_BOT_TOKEN")??"";
+  const url=Deno.env.get("SUPABASE_URL")??"";
+  const key=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")??Deno.env.get("SUPABASE_SECRET_KEY")??"";
+  if(!token||!url||!key) return json({error:"Telegram integration is not configured."},503);
+  const db=createClient(url,key,{auth:{persistSession:false}});
+  try{
+    const {data:jobs,error}=await db.from("telegram_publications").select("id,user_id,destination_id,content,media_url,media_type").eq("status","queued").lte("scheduled_at",new Date().toISOString()).order("scheduled_at").limit(20);
+    if(error) throw error;
+    let sent=0,failed=0;
+    for(const job of jobs??[]){
+      const {data:claimed}=await db.from("telegram_publications").update({status:"processing"}).eq("id",job.id).eq("status","queued").select("id").maybeSingle();
+      if(!claimed) continue;
+      const {data:dest}=await db.from("telegram_destinations").select("chat_id").eq("id",job.destination_id).eq("user_id",job.user_id).eq("status","connected").maybeSingle();
+      try{
+        if(!dest) throw new Error("Destino desconectado ou não encontrado.");
+        const method=job.media_type==="photo"?"sendPhoto":job.media_type==="video"?"sendVideo":"sendMessage";
+        const payload:Record<string,unknown>={chat_id:dest.chat_id};
+        if(job.media_type==="photo"||job.media_type==="video"){payload[job.media_type]=job.media_url;if(job.content)payload.caption=job.content;}
+        else payload.text=job.content;
+        const response=await fetch(`https://api.telegram.org/bot${token}/${method}`,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(payload)});
+        const result=await response.json();
+        if(!response.ok||!result.ok) throw new Error(String(result.description??"Telegram recusou a publicação."));
+        const messageId=String(result.result?.message_id??"");
+        await db.from("telegram_publications").update({status:"published",provider_message_id:messageId,published_at:new Date().toISOString(),error:null}).eq("id",job.id);
+        sent++;
+      }catch(error){
+        await db.from("telegram_publications").update({status:"failed",error:(error instanceof Error?error.message:"Falha no envio.").slice(0,500)}).eq("id",job.id);
+        failed++;
+      }
+    }
+    return json({processed:sent+failed,published:sent,failed});
+  }catch(error){console.error("telegram-dispatch:",error);return json({error:"Dispatch failed"},500);}
+});
