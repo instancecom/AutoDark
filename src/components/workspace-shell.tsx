@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link, useLocation, useNavigate, useRouter } from '@tanstack/react-router';
 import { useQueryClient } from '@tanstack/react-query';
-import { LayoutDashboard, Clapperboard, Scan, CalendarDays, Send, Settings, Zap, Menu, LogOut, ArrowUpRight, Instagram, Youtube, Music2, Clock, Plus, ArrowRight, Film, X, ChevronLeft, ChevronRight, Keyboard, CheckCircle2, AlertTriangle, CalendarClock } from 'lucide-react';
+import { LayoutDashboard, Clapperboard, Scan, CalendarDays, Send, Settings, Zap, Menu, LogOut, ArrowUpRight, Instagram, Youtube, Music2, Clock, Plus, ArrowRight, Film, X, ChevronLeft, ChevronRight, Keyboard, CheckCircle2, AlertTriangle, CalendarClock, MessageCircle } from 'lucide-react';
 import { useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { supabase } from '@/integrations/supabase/client';
@@ -13,6 +13,7 @@ const navigation = [
   { to: '/videos', label: 'Vídeos', icon: Clapperboard },
   { to: '/schedule', label: 'Agendamento', icon: CalendarDays },
   { to: '/publications', label: 'Publicações', icon: Send },
+  { to: '/telegram', label: 'Telegram', icon: MessageCircle },
   { to: '/settings', label: 'Configurações', icon: Settings },
 ] as const;
 export function Brand() { return <img className="brand-logo" src="/autodark-logo.png" alt="AutoDark — Crie. Agende. Publique. Automaticamente." />; }
@@ -34,9 +35,9 @@ export function WorkspaceShell({ children, data }: { children: ReactNode; data?:
         setShortcutsOpen(true);
         return;
       }
-      if (event.altKey && /^[1-6]$/.test(event.key)) {
+      if (event.altKey && /^[1-7]$/.test(event.key)) {
         event.preventDefault();
-        const destinations = ['/dashboard', '/frames', '/videos', '/schedule', '/publications', '/settings'] as const;
+        const destinations = ['/dashboard', '/frames', '/videos', '/schedule', '/publications', '/telegram', '/settings'] as const;
         const destination = destinations[Number(event.key) - 1];
         if (destination) void navigate({ to: destination });
       }
@@ -55,11 +56,11 @@ export function WorkspaceShell({ children, data }: { children: ReactNode; data?:
         </div>
         <div className="stream-nav-group">
           <span className="stream-nav-label">Acompanhamento</span>
-          {navigation.slice(4, 5).map(item => <Link key={item.to} to={data ? item.to : '/auth'} search={{ channel: data?.channelId ?? undefined }} className={`stream-link ${path === item.to ? 'active' : ''}`}><item.icon size={17} strokeWidth={1.8}/><span>{item.label}</span></Link>)}
+          {navigation.slice(4, 6).map(item => <Link key={item.to} to={data ? item.to : '/auth'} search={{ channel: data?.channelId ?? undefined }} className={`stream-link ${path === item.to ? 'active' : ''}`}><item.icon size={17} strokeWidth={1.8}/><span>{item.label}</span></Link>)}
         </div>
         <div className="stream-nav-group">
           <span className="stream-nav-label">Conta</span>
-          {navigation.slice(5).map(item => <Link key={item.to} to={data ? item.to : '/auth'} search={{ channel: data?.channelId ?? undefined }} className={`stream-link ${path === item.to ? 'active' : ''}`}><item.icon size={17} strokeWidth={1.8}/><span>{item.label}</span></Link>)}
+          {navigation.slice(6).map(item => <Link key={item.to} to={data ? item.to : '/auth'} search={{ channel: data?.channelId ?? undefined }} className={`stream-link ${path === item.to ? 'active' : ''}`}><item.icon size={17} strokeWidth={1.8}/><span>{item.label}</span></Link>)}
         </div>
       </nav>
       <div className="flex items-center gap-2">
@@ -67,7 +68,7 @@ export function WorkspaceShell({ children, data }: { children: ReactNode; data?:
         <Button className="mobile-menu" variant="ghost" size="icon" aria-label={open ? 'Fechar menu' : 'Abrir menu'} onClick={() => setOpen(!open)}>{open ? <X/> : <Menu/>}</Button>
       </div>
     </header>
-    {shortcutsOpen && <div className="shortcut-backdrop" role="presentation" onClick={() => setShortcutsOpen(false)}><section className="shortcut-dialog" role="dialog" aria-modal="true" aria-labelledby="shortcut-title" onClick={(event) => event.stopPropagation()}><div className="section-title"><h2 id="shortcut-title">Atalhos de teclado</h2><Button variant="ghost" size="icon" aria-label="Fechar atalhos" onClick={() => setShortcutsOpen(false)}><X /></Button></div><p className="subtitle">Use Alt + número para navegar rapidamente.</p>{[['Alt + 1','Início'],['Alt + 2','Modelos'],['Alt + 3','Vídeos'],['Alt + 4','Agendamento'],['Alt + 5','Publicações'],['Alt + 6','Configurações'],['Ctrl + /','Abrir esta ajuda']].map(([key,label]) => <div className="shortcut-row" key={key}><span>{label}</span><kbd>{key}</kbd></div>)}</section></div>}
+    {shortcutsOpen && <div className="shortcut-backdrop" role="presentation" onClick={() => setShortcutsOpen(false)}><section className="shortcut-dialog" role="dialog" aria-modal="true" aria-labelledby="shortcut-title" onClick={(event) => event.stopPropagation()}><div className="section-title"><h2 id="shortcut-title">Atalhos de teclado</h2><Button variant="ghost" size="icon" aria-label="Fechar atalhos" onClick={() => setShortcutsOpen(false)}><X /></Button></div><p className="subtitle">Use Alt + número para navegar rapidamente.</p>{[['Alt + 1','Início'],['Alt + 2','Modelos'],['Alt + 3','Vídeos'],['Alt + 4','Agendamento'],['Alt + 5','Publicações'],['Alt + 6','Telegram'],['Alt + 7','Configurações'],['Ctrl + /','Abrir esta ajuda']].map(([key,label]) => <div className="shortcut-row" key={key}><span>{label}</span><kbd>{key}</kbd></div>)}</section></div>}
     {open && <nav className="mobile-navigation" aria-label="Menu mobile">{navigation.map(item => <Link key={item.to} to={data ? item.to : '/auth'} search={{ channel: data?.channelId ?? undefined }} onClick={() => setOpen(false)} className={`nav-item ${path === item.to ? 'active' : ''}`}><item.icon size={18}/>{item.label}</Link>)}</nav>}
     <main className="content">{children}</main>
     <footer className="stream-footer"><span>AutoDark</span><span>Seu conteúdo. Seu ritmo.</span></footer>
