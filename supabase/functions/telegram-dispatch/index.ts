@@ -17,18 +17,26 @@ Deno.serve(async(req)=>{
     for(const job of jobs??[]){
       const {data:claimed}=await db.from("telegram_publications").update({status:"processing"}).eq("id",job.id).eq("status","queued").select("id").maybeSingle();
       if(!claimed) continue;
-      const {data:dest}=await db.from("telegram_destinations").select("chat_id").eq("id",job.destination_id).eq("user_id",job.user_id).eq("status","connected").maybeSingle();
+      const {data:dest}=await db.from("telegram_destinations").select("chat_id,bot_can_post").eq("id",job.destination_id).eq("user_id",job.user_id).eq("status","connected").maybeSingle();
       try{
-        if(!dest) throw new Error("Destino desconectado ou não encontrado.");
+        if(!dest || !dest.bot_can_post) throw new Error("Destino desconectado ou sem permissão de publicação.");
         const method=job.media_type==="photo"?"sendPhoto":job.media_type==="video"?"sendVideo":"sendMessage";
         const payload:Record<string,unknown>={chat_id:dest.chat_id};
         if(job.media_type==="photo"||job.media_type==="video"){payload[job.media_type]=job.media_url;if(job.content)payload.caption=job.content;}
         else payload.text=job.content;
         const response=await fetch(`https://api.telegram.org/bot${token}/${method}`,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(payload)});
         const result=await response.json();
-        if(!response.ok||!result.ok) throw new Error(String(result.description??"Telegram recusou a publicação."));
+        if(!response.ok||!result.ok){
+          if(Number(result.error_code)===429){
+            const retryAfter=Math.max(1,Math.min(3600,Number(result.parameters?.retry_after)||30));
+            await db.from("telegram_publications").update({status:"queued",scheduled_at:new Date(Date.now()+retryAfter*1000).toISOString(),error:`Limite do Telegram; nova tentativa em ${retryAfter}s.`}).eq("id",job.id);
+            break;
+          }
+          throw new Error(String(result.description??"Telegram recusou a publicação."));
+        }
         const messageId=String(result.result?.message_id??"");
-        await db.from("telegram_publications").update({status:"published",provider_message_id:messageId,published_at:new Date().toISOString(),error:null}).eq("id",job.id);
+        const {error:updateError}=await db.from("telegram_publications").update({status:"published",provider_message_id:messageId,published_at:new Date().toISOString(),error:null}).eq("id",job.id);
+        if(updateError) throw updateError;
         sent++;
       }catch(error){
         await db.from("telegram_publications").update({status:"failed",error:(error instanceof Error?error.message:"Falha no envio.").slice(0,500)}).eq("id",job.id);
