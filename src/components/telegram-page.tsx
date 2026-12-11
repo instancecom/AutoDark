@@ -12,6 +12,7 @@ export function TelegramPage(){
   const [publications,setPublications]=useState<Publication[]>([]);
   const [loading,setLoading]=useState(true);
   const [code,setCode]=useState("");
+  const [botUsername,setBotUsername]=useState("");
   const [creatingCode,setCreatingCode]=useState(false);
   const [selected,setSelected]=useState<string[]>([]);
   const [content,setContent]=useState("");
@@ -38,12 +39,13 @@ export function TelegramPage(){
       const {data,error}=await supabase.functions.invoke("telegram-api",{body:{action:"create_code"}});
       if(error||!data?.code) throw error??new Error(data?.error??"Não foi possível gerar o código.");
       setCode(data.code);
+      setBotUsername(data.bot_username ?? "");
       toast.success("Código criado. Ele expira em 10 minutos.");
     }catch(e){toast.error(e instanceof Error?e.message:"Falha ao gerar código.");}
     finally{setCreatingCode(false);}
   }
   async function copyCode(){
-    await navigator.clipboard.writeText("/connect "+code);
+    await navigator.clipboard.writeText(command);
     toast.success("Comando copiado.");
   }
   async function removeDestination(id:string){
@@ -62,13 +64,14 @@ export function TelegramPage(){
     }catch(e){toast.error(e instanceof Error?e.message:"Falha ao criar publicação.");}
     finally{setPublishing(false);}
   }
+  const command = botUsername ? `/connect@${botUsername} ${code}` : `/connect ${code}`;
   const titleFor=(id:string)=>destinations.find(d=>d.id===id)?.title??"Destino removido";
   return <WorkspaceShell><div className="mx-auto max-w-6xl space-y-8">
     <header className="flex flex-wrap items-end justify-between gap-4"><div><span className="eyebrow">DISTRIBUIÇÃO</span><h1 className="text-3xl font-bold mt-2">Telegram</h1><p className="subtitle mt-2">Conecte vários grupos e canais e gerencie tudo pelo AutoDark.</p></div><Button variant="outline" onClick={()=>void load()} disabled={loading}><RefreshCw size={16}/> Atualizar</Button></header>
     <section className="rounded-xl border border-border p-5 space-y-4">
       <div className="flex items-center gap-3"><div className="rounded-lg bg-primary/10 p-3 text-primary"><Bot size={24}/></div><div><h2 className="font-semibold text-lg">Conecte um grupo ou canal</h2><p className="subtitle">O mesmo bot oficial do AutoDark poderá atender todos os seus destinos.</p></div></div>
-      <ol className="list-decimal pl-5 space-y-2 text-sm text-muted-foreground"><li>Gere um código temporário abaixo.</li><li>Adicione o bot oficial do AutoDark ao grupo ou canal e dê permissão para publicar mensagens.</li><li>Envie o comando gerado no grupo ou como publicação no canal. Em grupos, o bot precisará receber comandos (modo de privacidade ajustado na configuração final).</li></ol>
-      <div className="flex flex-wrap items-center gap-3"><Button onClick={()=>void generateCode()} disabled={creatingCode}><Plus size={16}/>{creatingCode?"Gerando…":"Gerar código de conexão"}</Button>{code&&<div className="flex items-center gap-2 rounded-lg border border-border px-3 py-2"><code className="font-mono font-semibold">/connect {code}</code><Button variant="ghost" size="icon" aria-label="Copiar comando" onClick={()=>void copyCode()}><Copy size={16}/></Button></div>}</div>
+      <ol className="list-decimal pl-5 space-y-2 text-sm text-muted-foreground"><li>Gere um código temporário abaixo.</li><li>Adicione o bot oficial do AutoDark ao grupo ou canal e dê permissão para publicar mensagens.</li><li>Envie o comando gerado no grupo ou como publicação no canal. Em grupos, use o comando endereçado ao bot que aparece abaixo.</li></ol>
+      <div className="flex flex-wrap items-center gap-3"><Button onClick={()=>void generateCode()} disabled={creatingCode}><Plus size={16}/>{creatingCode?"Gerando…":"Gerar código de conexão"}</Button>{code&&<div className="flex items-center gap-2 rounded-lg border border-border px-3 py-2"><code className="font-mono font-semibold">{command}</code><Button variant="ghost" size="icon" aria-label="Copiar comando" onClick={()=>void copyCode()}><Copy size={16}/></Button></div>}</div>
       <p className="text-xs text-muted-foreground">O código é válido por 10 minutos e só pode ser utilizado uma vez. A configuração do bot e das credenciais será feita na etapa final.</p>
     </section>
     <section className="space-y-4"><div className="flex items-center justify-between"><div><h2 className="text-xl font-semibold">Meus grupos e canais</h2><p className="subtitle">Cada destino pode ter suas próprias publicações.</p></div><span className="text-sm text-muted-foreground">{destinations.length} conectados</span></div>
