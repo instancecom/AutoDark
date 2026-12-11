@@ -4,10 +4,11 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { WorkspaceShell } from "@/components/workspace-shell";
+import type { WorkspaceData } from "@/lib/workspace";
 
 type Destination = { id:string; title:string; chat_type:string; username:string|null; category:string|null; status:string };
 type Publication = { id:string; content:string; status:string; scheduled_at:string; error:string|null; destination_id:string };
-export function TelegramPage(){
+export function TelegramPage({data}:{data:WorkspaceData}){
   const [destinations,setDestinations]=useState<Destination[]>([]);
   const [publications,setPublications]=useState<Publication[]>([]);
   const [loading,setLoading]=useState(true);
@@ -66,7 +67,7 @@ export function TelegramPage(){
   }
   const command = botUsername ? `/connect@${botUsername} ${code}` : `/connect ${code}`;
   const titleFor=(id:string)=>destinations.find(d=>d.id===id)?.title??"Destino removido";
-  return <WorkspaceShell><div className="mx-auto max-w-6xl space-y-8">
+  return <WorkspaceShell data={data}><div className="mx-auto max-w-6xl space-y-8">
     <header className="flex flex-wrap items-end justify-between gap-4"><div><span className="eyebrow">DISTRIBUIÇÃO</span><h1 className="text-3xl font-bold mt-2">Telegram</h1><p className="subtitle mt-2">Conecte vários grupos e canais e gerencie tudo pelo AutoDark.</p></div><Button variant="outline" onClick={()=>void load()} disabled={loading}><RefreshCw size={16}/> Atualizar</Button></header>
     <section className="rounded-xl border border-border p-5 space-y-4">
       <div className="flex items-center gap-3"><div className="rounded-lg bg-primary/10 p-3 text-primary"><Bot size={24}/></div><div><h2 className="font-semibold text-lg">Conecte um grupo ou canal</h2><p className="subtitle">O mesmo bot oficial do AutoDark poderá atender todos os seus destinos.</p></div></div>
