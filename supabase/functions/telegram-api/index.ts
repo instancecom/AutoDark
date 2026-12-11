@@ -22,10 +22,15 @@ Deno.serve(async (req) => {
     const body = await req.json();
     if (!body || typeof body !== "object" || Array.isArray(body)) return json({ error: "Requisição inválida." }, 400);
     if (body.action === "create_code") {
+      const botToken = Deno.env.get("TELEGRAM_BOT_TOKEN") ?? "";
+      if (!botToken) return json({ error: "O bot oficial ainda não foi configurado." }, 503);
+      const botResponse = await fetch(`https://api.telegram.org/bot${botToken}/getMe`);
+      const botResult = await botResponse.json();
+      if (!botResponse.ok || !botResult.ok || !botResult.result?.username) return json({ error: "Não foi possível validar o bot oficial do Telegram." }, 503);
       const code = randomCode();
       const { error } = await admin.from("telegram_connect_codes").insert({ user_id: userId, code_hash: await sha256(code), expires_at: new Date(Date.now()+10*60*1000).toISOString() });
       if (error) throw error;
-      return json({ code, expires_in_seconds: 600 });
+      return json({ code, bot_username: botResult.result.username, expires_in_seconds: 600 });
     }
     if (body.action === "publish") {
       const rawIds = Array.isArray(body.destination_ids) ? body.destination_ids : [];
