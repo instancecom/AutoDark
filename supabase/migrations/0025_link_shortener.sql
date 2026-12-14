@@ -33,3 +33,26 @@ create policy "Users read clicks for own short links" on public.short_link_click
 );
 grant select, insert, update, delete on public.short_links to authenticated;
 grant select on public.short_link_clicks to authenticated;
+
+create or replace function public.record_short_link_click(
+  p_link_id uuid,
+  p_variant text,
+  p_device_type text,
+  p_referrer text
+) returns void
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $$
+begin
+  insert into public.short_link_clicks(short_link_id, variant, device_type, referrer)
+  values (p_link_id, case when p_variant = 'b' then 'b' else 'a' end,
+    case when p_device_type in ('mobile','desktop','tablet') then p_device_type else 'other' end,
+    left(p_referrer, 500));
+  update public.short_links
+  set clicks_count = clicks_count + 1, last_clicked_at = now(), updated_at = now()
+  where id = p_link_id and is_active = true;
+end;
+$$;
+revoke all on function public.record_short_link_click(uuid, text, text, text) from public, anon, authenticated;
+grant execute on function public.record_short_link_click(uuid, text, text, text) to service_role;
