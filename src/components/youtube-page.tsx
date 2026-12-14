@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { CalendarClock, Clock3, Film, Plus, RefreshCw, Trash2, Youtube } from "lucide-react";
+import { CalendarClock, Clock3, Film, RefreshCw, Trash2, Youtube } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { WorkspaceShell } from "@/components/workspace-shell";
