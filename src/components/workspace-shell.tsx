@@ -180,6 +180,25 @@ export function Dashboard({ data }: { data?: WorkspaceData }) {
     return () => { active = false; };
   }, [data?.userId]);
 
+  const [emailOverview, setEmailOverview] = useState({ campaigns: 0, scheduled: 0, delivered: 0, opened: 0, clicked: 0, nextScheduledAt: null as string | null, loaded: false });
+  useEffect(() => {
+    if (!data?.userId) return;
+    let active = true;
+    void supabase.from("email_campaigns" as any).select("id,status,scheduled_at,delivered_count,opened_count,clicked_count").eq("user_id", data.userId)
+      .then(({ data: rows, error }) => {
+        if (!active) return;
+        if (error) { setEmailOverview(current => ({ ...current, loaded: true })); return; }
+        const campaigns = (rows ?? []) as { id: string; status: string; scheduled_at: string | null; delivered_count: number; opened_count: number; clicked_count: number }[];
+        const future = campaigns.filter(item => item.status === "scheduled" && item.scheduled_at && new Date(item.scheduled_at).getTime() > Date.now()).sort((a,b) => new Date(a.scheduled_at!).getTime() - new Date(b.scheduled_at!).getTime())[0];
+        setEmailOverview({ campaigns: campaigns.length, scheduled: campaigns.filter(item => item.status === "scheduled").length,
+          delivered: campaigns.reduce((sum,item) => sum + (item.delivered_count ?? 0),0),
+          opened: campaigns.reduce((sum,item) => sum + (item.opened_count ?? 0),0),
+          clicked: campaigns.reduce((sum,item) => sum + (item.clicked_count ?? 0),0),
+          nextScheduledAt: future?.scheduled_at ?? null, loaded: true });
+      });
+    return () => { active = false; };
+  }, [data?.userId]);
+
   const instagramAccounts = data?.accounts.filter(account => account.platform === 'instagram') ?? [];
   const connectedInstagramAccounts = instagramAccounts.filter(account => account.status === 'connected').length;
   const instagramPending = networkOverview.instagramPublications.filter(item => ['queued', 'scheduled', 'pending', 'processing'].includes(item.status)).length;
@@ -367,6 +386,16 @@ export function Dashboard({ data }: { data?: WorkspaceData }) {
         </ResponsiveContainer> : <div className="analytics-empty">Carregando comparativo…</div>}
       </div>
       <p className="network-status-note">O Telegram permanece como gerenciamento manual: os registros na fila não são enviados automaticamente pelo AutoDark.</p>
+    </section>
+
+    <section className="ops-section">
+      <div className="ops-section-heading"><div><span className="eyebrow">MARKETING</span><h2>Campanhas de e-mail</h2><p>Resumo dos envios e do engajamento da sua própria audiência.</p></div><Button asChild size="sm" variant="outline"><Link to="/email-campaigns">Abrir campanhas <ArrowRight/></Link></Button></div>
+      <div className="ops-metrics">
+        <article className="ops-metric"><div className="ops-metric-top"><span>Campanhas criadas</span><span className="ops-metric-icon"><Mail size={17}/></span></div><strong>{emailOverview.loaded ? emailOverview.campaigns : '—'}</strong><small>Rascunhos, agendadas e enviadas</small></article>
+        <article className="ops-metric"><div className="ops-metric-top"><span>Envios agendados</span><span className="ops-metric-icon"><CalendarClock size={17}/></span></div><strong>{emailOverview.loaded ? emailOverview.scheduled : '—'}</strong><small>{emailOverview.nextScheduledAt ? `Próximo: ${new Date(emailOverview.nextScheduledAt).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})}` : 'Nenhum envio futuro'}</small></article>
+        <article className="ops-metric"><div className="ops-metric-top"><span>E-mails entregues</span><span className="ops-metric-icon"><CheckCircle2 size={17}/></span></div><strong>{emailOverview.loaded ? emailOverview.delivered : '—'}</strong><small>Confirmações recebidas do Resend</small></article>
+        <article className="ops-metric"><div className="ops-metric-top"><span>Aberturas / cliques</span><span className="ops-metric-icon"><Mail size={17}/></span></div><strong>{emailOverview.loaded ? `${emailOverview.opened} / ${emailOverview.clicked}` : '—'}</strong><small>Eventos registrados pelo webhook</small></article>
+      </div>
     </section>
 
     <section className="ops-section">

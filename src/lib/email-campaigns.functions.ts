@@ -37,7 +37,7 @@ export const sendEmailCampaign = createServerFn({ method: "POST" })
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: campaign, error: campaignError } = await supabaseAdmin
-      .from("email_campaigns" as any).select("id,user_id,list_id,name,subject,preview_text,body_text,status")
+      .from("email_campaigns" as any).select("id,user_id,list_id,name,subject,preview_text,body_text,status,scheduled_at")
       .eq("id", data.campaignId).eq("user_id", context.userId).maybeSingle();
     if (campaignError || !campaign) return { ok: false, error: "Campanha não encontrada." };
     if (!campaign.list_id || !campaign.subject?.trim() || !campaign.body_text?.trim()) {
@@ -81,8 +81,11 @@ export const sendEmailCampaign = createServerFn({ method: "POST" })
     const htmlBody = escapeHtml(bodyText).replace(/\r?\n/g, "<br>");
     let accepted = 0;
     try {
-      for (let offset = 0; offset < recipients.length; offset += 100) {
-        const batch = recipients.slice(offset, offset + 100).map((contact: { id: string; email: string; first_name?: string }) => {
+      const isScheduled = Boolean(campaign.scheduled_at && new Date(campaign.scheduled_at).getTime() > Date.now());
+      if (isScheduled && recipients.length > 100) throw new Error("Agendamentos permitem até 100 destinatários por campanha. Divida a lista em campanhas menores.");
+      const chunkSize = isScheduled ? 1 : 100;
+      for (let offset = 0; offset < recipients.length; offset += chunkSize) {
+        const batch = recipients.slice(offset, offset + chunkSize).map((contact: { id: string; email: string; first_name?: string }) => {
           const unsubscribeUrl = new URL("/email-unsubscribe", appUrl);
           unsubscribeUrl.searchParams.set("token", tokenByContact.get(contact.id)!);
           const greeting = contact.first_name ? \`<p>Olá, \${escapeHtml(contact.first_name)}!</p>\` : "";
@@ -92,24 +95,36 @@ export const sendEmailCampaign = createServerFn({ method: "POST" })
             subject: campaign.subject,
             html: \`\${greeting}<div>\${htmlBody}</div><hr><p style="font-size:12px;color:#666">Você está recebendo esta mensagem porque se inscreveu para receber comunicações. <a href="\${unsubscribeUrl.toString()}">Cancelar inscrição</a>.</p>\`,
             text: \`\${contact.first_name ? \`Olá, \${contact.first_name}!\\n\\n\` : ""}\${bodyText}\\n\\nCancelar inscrição: \${unsubscribeUrl.toString()}\`,
+            ...(isScheduled ? { scheduled_at: campaign.scheduled_at } : {}),
             headers: { "List-Unsubscribe": \`<\${unsubscribeUrl.toString()}>\` },
           };
         });
-        const response = await fetch("https://api.resend.com/emails/batch", {
+        const response = await fetch(isScheduled ? "https://api.resend.com/emails" : "https://api.resend.com/emails/batch", {
           method: "POST",
           headers: { Authorization: \`Bearer \${apiKey}\`, "Content-Type": "application/json", "Idempotency-Key": \`autodark-\${campaign.id}-\${offset}\` },
-          body: JSON.stringify(batch),
+          body: JSON.stringify(isScheduled ? batch[0] : batch),
           signal: AbortSignal.timeout(30000),
         });
         if (!response.ok) {
           console.error("email_campaign_provider_error", { status: response.status });
           throw new Error(response.status === 401 || response.status === 403 ? "A chave do Resend foi recusada." : "O provedor recusou o envio. Confira o domínio remetente e tente novamente.");
         }
+        const providerResult = await response.json().catch(() => ({})) as { id?: string; data?: Array<{ id?: string }> };
+        const providerIds = isScheduled ? (providerResult.id ? [{ id: providerResult.id }] : []) : (providerResult.data ?? []);
+        if (providerIds.length !== batch.length || providerIds.some(item => !item.id)) {
+          throw new Error("O provedor não retornou os identificadores de todos os e-mails. Confira o Resend antes de reenviar.");
+        }
+        const recipientRows = recipients.slice(offset, offset + chunkSize).map((contact: { id: string }, index: number) => ({
+          user_id: context.userId, campaign_id: campaign.id, contact_id: contact.id,
+          provider_email_id: providerIds[index]!.id!, status: "accepted",
+        }));
+        const { error: recipientSaveError } = await supabaseAdmin.from("email_campaign_recipients" as any).upsert(recipientRows, { onConflict: "provider_email_id" });
+        if (recipientSaveError) throw new Error("Os e-mails foram aceitos, mas não foi possível registrar o rastreamento. Não reenvie esta campanha.");
         accepted += batch.length;
         await supabaseAdmin.from("email_campaigns" as any).update({ accepted_count: accepted }).eq("id", campaign.id).eq("user_id", context.userId);
       }
       const { error: finishError } = await supabaseAdmin.from("email_campaigns" as any).update({
-        status: "sent", sent_at: new Date().toISOString(), recipient_count: accepted,
+        status: campaign.scheduled_at && new Date(campaign.scheduled_at).getTime() > Date.now() ? "scheduled" : "sent", sent_at: campaign.scheduled_at && new Date(campaign.scheduled_at).getTime() > Date.now() ? null : new Date().toISOString(), recipient_count: accepted,
       }).eq("id", campaign.id).eq("user_id", context.userId);
       if (finishError) throw new Error("Os e-mails foram aceitos pelo provedor, mas não foi possível atualizar o status da campanha. Não tente reenviar; atualize e confira o histórico.");
       return { ok: true, accepted, error: null };
