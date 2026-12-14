@@ -269,6 +269,18 @@ export function LandingPage() {
                 <p>Veja seus vídeos na fila, a autonomia estimada da programação, os conteúdos publicados e os pontos de atenção.</p>
                 <span className="marketing-capability-index">06</span>
               </article>
+              <article className="marketing-capability-card" data-reveal>
+                <span className="marketing-capability-icon"><Users size={21}/></span><small>GESTÃO DO TELEGRAM</small>
+                <h3>Organize grupos e canais</h3><p>Centralize destinos, organize mensagens e acompanhe o planejamento de conteúdo para diferentes grupos e canais.</p><span className="marketing-capability-index">07</span>
+              </article>
+              <article className="marketing-capability-card" data-reveal>
+                <span className="marketing-capability-icon"><Mail size={21}/></span><small>CAMPANHAS DE E-MAIL</small>
+                <h3>Gerencie contatos e campanhas</h3><p>Crie listas próprias, importe contatos com consentimento, monte campanhas, visualize mensagens e programe envios.</p><span className="marketing-capability-index">08</span>
+              </article>
+              <article className="marketing-capability-card" data-reveal>
+                <span className="marketing-capability-icon"><MessageSquareText size={21}/></span><small>ORGANIZAÇÃO MULTICANAL</small>
+                <h3>Planeje sua operação em conjunto</h3><p>Visualize a programação do Instagram, Telegram e campanhas de e-mail em um calendário central.</p><span className="marketing-capability-index">09</span>
+              </article>
             </div>
           </div>
         </section>
