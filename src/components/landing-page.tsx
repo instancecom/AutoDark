@@ -202,7 +202,8 @@ export function LandingPage() {
                 <div className="marketing-platform-item marketing-platform-active"><Instagram size={25} /><span><strong>Instagram</strong><small>Integração ativa</small></span></div>
                 <div className="marketing-platform-item"><Youtube size={25} /><span><strong>YouTube Shorts</strong><small>Em breve</small></span></div>
                 <div className="marketing-platform-item"><Music2 size={25} /><span><strong>TikTok</strong><small>Em breve</small></span></div>
-                <div className="marketing-platform-item"><Send size={24} /><span><strong>Telegram</strong><small>Em breve</small></span></div>
+                <div className="marketing-platform-item"><Send size={24} /><span><strong>Telegram</strong><small>Gestão de grupos</small></span></div>
+                <div className="marketing-platform-item"><Mail size={24} /><span><strong>E-mail</strong><small>Campanhas</small></span></div>
               </div>
               <div className="marketing-platforms-group" aria-hidden="true">
                 <div className="marketing-platform-item marketing-platform-active"><Instagram size={25} /><span><strong>Instagram</strong><small>Integração ativa</small></span></div>
@@ -435,7 +436,7 @@ export function LandingPage() {
             <div className="marketing-trust-grid">
               <article data-reveal><span><ShieldCheck size={21}/></span><h3>Autorização oficial da Meta</h3><p>A conexão com o Instagram acontece pelo fluxo oficial de autorização da Meta.</p></article>
               <article data-reveal><span><LockKeyhole size={21}/></span><h3>Sem informar sua senha aqui</h3><p>Você autoriza o acesso pela Meta, sem precisar digitar sua senha do Instagram na AutoDark.</p></article>
-              <article data-reveal><span><Layers3 size={21}/></span><h3>Canais apresentados com clareza</h3><p>O Instagram está disponível. YouTube Shorts, TikTok e Telegram aparecem como próximos canais, sem confundir previsão com integração ativa.</p></article>
+              <article data-reveal><span><Layers3 size={21}/></span><h3>Canais apresentados com clareza</h3><p>O Instagram oferece publicação de Reels. O painel do Telegram e o módulo de campanhas de e-mail estão disponíveis; o envio automático pelo Telegram depende da configuração da integração. YouTube Shorts e TikTok seguem no planejamento.</p></article>
             </div>
           </div>
         </section>
