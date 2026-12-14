@@ -73,5 +73,5 @@ grant select, insert, update, delete on public.support_chatbot_knowledge to auth
 grant select, update on public.support_chatbot_conversations to authenticated;
 grant select on public.support_chatbot_messages to authenticated;
 
--- Public visitors cannot query these tables directly. A future server endpoint will
--- validate public_key, enforce limits, call Groq and write conversations with service_role.
+-- Public visitors cannot query these tables directly. The server endpoint validates
+-- public_key, enforces request limits, calls Groq and writes conversations with service_role.
