@@ -20,7 +20,7 @@ After deployment, `GET /health` should report `museConnectorConfigured: true`.
 
 The AutoDark settings screen generates a per-user credential through `create_muse_connector_token()`. Only active Complete subscriptions and the AutoDark administrator can generate one. The raw credential is shown once; only its SHA-256 hash is stored. Generating a replacement revokes the previous credential. Users can revoke access at any time.
 
-The connector checks the user's current plan on every request and scopes every database query to the authenticated `user_id`. The service-role key is never returned to Muse.
+The connector checks the user's current plan on every request and scopes every database query to the authenticated `user_id`. It limits each user to 60 requests per minute and records write actions in the activity feed. The service-role key is never returned to Muse.
 
 For a Muse platform submission, document the API-key authentication as a per-user bearer credential. The exact credential-entry UX and supported authentication scheme must be confirmed in the Meta submission portal before promising one-click OAuth connection.
 
