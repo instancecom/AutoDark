@@ -48,7 +48,7 @@ Deno.serve(async (req) => {
     let conversationId=String(body.conversation_id??"");
     if(conversationId){
       const {data:conversation}=await db.from("support_chatbot_conversations").select("id,status").eq("id",conversationId).eq("chatbot_id",bot.id).maybeSingle();
-      if(!conversation||conversation.status!=="open") return json({error:"Esta conversa não está disponível."},404);
+      if(!conversation||conversation.status==="closed") return json({error:"Esta conversa não está disponível."},404);
     } else {
       const {data:created,error}=await db.from("support_chatbot_conversations").insert({chatbot_id:bot.id,user_id:bot.user_id,status:"open",visitor_name:String(body.visitor_name??"").slice(0,120)||null,visitor_email:String(body.visitor_email??"").slice(0,254)||null,visitor_phone:String(body.visitor_phone??"").slice(0,40)||null}).select("id").single();
       if(error||!created) throw error??new Error("Não foi possível iniciar a conversa.");
