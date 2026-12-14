@@ -69,7 +69,9 @@ export function EmailCampaignsPage({data}:{data:WorkspaceData}) {
       supabase.from("email_campaigns" as any).select("id,name,subject,preview_text,body_text,status,recipient_count,accepted_count,delivered_count,opened_count,clicked_count,bounced_count,scheduled_at,created_at,list_id").order("updated_at",{ascending:false}).limit(200),
     ]);
     if(l.error||c.error||p.error){toast.error("Não foi possível carregar os dados de e-mail. Tente novamente.");}
-    setLists((l.data??[]) as EmailList[]);setContacts((c.data??[]) as Contact[]);setCampaigns((p.data??[]) as Campaign[]);setLoading(false);\n    const {data: savedTemplates}=await supabase.from("email_campaign_templates" as any).select("id,name,subject,preview_text,body_text").order("updated_at",{ascending:false});\n    setTemplates((savedTemplates??[]) as typeof templates);
+    setLists((l.data??[]) as EmailList[]);setContacts((c.data??[]) as Contact[]);setCampaigns((p.data??[]) as Campaign[]);setLoading(false);
+    const {data: savedTemplates}=await supabase.from("email_campaign_templates" as any).select("id,name,subject,preview_text,body_text").order("updated_at",{ascending:false});
+    setTemplates((savedTemplates??[]) as typeof templates);
   },[]);
   useEffect(()=>{void load();},[load]);
 
