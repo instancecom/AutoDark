@@ -9,10 +9,15 @@ import type { WorkspaceData } from '@/lib/workspace';
 import { needsRendering, projectQueue, queuedVideos, videoStatus } from '@/lib/queue';
 const navigationGroups = [
   {
-    label: 'Início',
-    items: [{ to: '/dashboard', label: 'Visão geral', icon: LayoutDashboard }],
+    section: 'Funções gerais',
+    label: 'Geral',
+    items: [
+      { to: '/dashboard', label: 'Visão geral', icon: LayoutDashboard },
+      { to: '/schedule', label: 'Calendário geral', icon: CalendarDays },
+    ],
   },
   {
+    section: 'Redes',
     label: 'Instagram',
     items: [
       { to: '/videos', label: 'Vídeos', icon: Clapperboard },
@@ -21,15 +26,13 @@ const navigationGroups = [
     ],
   },
   {
-    label: 'Agendamento',
-    items: [{ to: '/schedule', label: 'Calendário geral', icon: CalendarDays }],
-  },
-  {
+    section: 'Redes',
     label: 'Telegram',
     items: [{ to: '/telegram', label: 'Grupos e publicações', icon: MessageCircle }],
   },
   {
-    label: 'Conta',
+    section: 'Configurações',
+    label: 'Configurações',
     items: [{ to: '/settings', label: 'Configurações', icon: Settings }],
   },
 ] as const;
@@ -69,16 +72,18 @@ export function WorkspaceShell({ children, data }: { children: ReactNode; data?:
       <Link to={data ? '/dashboard' : '/'} search={{ channel: data?.channelId ?? undefined }} aria-label="AutoDark início"><Brand /></Link>
       {data?.accounts.some((account) => account.platform === 'instagram') && <label className="channel-switcher" aria-label="Canal ativo"><Instagram size={16}/><select value={data.channelId ?? ''} onChange={(event) => { const value = event.target.value; window.location.assign(value === '__add' ? '/settings' : `${path}?channel=${encodeURIComponent(value)}`); }}><option value="" disabled>Selecione um canal</option>{data.accounts.filter((account) => account.platform === 'instagram').map((account) => <option key={account.id} value={account.id}>@{account.username ?? account.provider_account_id}{account.status !== 'connected' ? ' · desconectada' : ''}</option>)}<option value="__add">+ Adicionar conta</option></select></label>}
       <nav className="stream-nav" aria-label="Navegação principal">
-        {navigationGroups.map(group => {
+        {navigationGroups.map((group, index) => {
           const isNetwork = group.label === 'Instagram' || group.label === 'Telegram';
           const isActive = group.items.some(item => path === item.to);
           const expanded = expandedGroups.includes(group.label) || isActive;
-          if (!isNetwork) return <div className="stream-nav-group" key={group.label}>{group.items.map(item => <Link key={item.to} to={data ? item.to : '/auth'} search={{ channel: data?.channelId ?? undefined }} className={`stream-link ${path === item.to ? 'active' : ''}`}><item.icon size={17} strokeWidth={1.8}/><span>{item.label}</span></Link>)}</div>;
-          return <div className={`stream-nav-group network-nav-group ${isActive ? 'has-active' : ''}`} key={group.label}>
-            <button type="button" className={`network-nav-trigger ${isActive ? 'active' : ''}`} aria-expanded={expanded} onClick={() => setExpandedGroups(current => expanded ? current.filter(label => label !== group.label) : [...current, group.label])}>
-              {group.label === 'Instagram' ? <Instagram size={18}/> : <MessageCircle size={18}/>}<span>{group.label}</span><ChevronDown size={15} className={expanded ? 'rotated' : ''}/>
-            </button>
-            {expanded && <div className="network-nav-panel">{group.items.map(item => <Link key={item.to} to={data ? item.to : '/auth'} search={{ channel: data?.channelId ?? undefined }} className={`stream-link ${path === item.to ? 'active' : ''}`}><item.icon size={16} strokeWidth={1.8}/><span>{item.label}</span></Link>)}</div>}
+          return <div className="nav-section" key={group.label}>
+            {navigationGroups[index - 1]?.section !== group.section && <span className="stream-nav-label">{group.section}</span>}
+            {!isNetwork ? <div className="stream-nav-group">{group.items.map(item => <Link key={item.to} to={data ? item.to : '/auth'} search={{ channel: data?.channelId ?? undefined }} className={`stream-link ${path === item.to ? 'active' : ''}`}><item.icon size={17} strokeWidth={1.8}/><span>{item.label}</span></Link>)}</div> : <div className={`stream-nav-group network-nav-group ${isActive ? 'has-active' : ''}`}>
+              <button type="button" className={`network-nav-trigger ${isActive ? 'active' : ''}`} aria-expanded={expanded} onClick={() => setExpandedGroups(current => expanded ? current.filter(label => label !== group.label) : [...current, group.label])}>
+                {group.label === 'Instagram' ? <Instagram size={18}/> : <MessageCircle size={18}/>}<span>{group.label}</span><ChevronDown size={15} className={expanded ? 'rotated' : ''}/>
+              </button>
+              {expanded && <div className="network-nav-panel">{group.items.map(item => <Link key={item.to} to={data ? item.to : '/auth'} search={{ channel: data?.channelId ?? undefined }} className={`stream-link ${path === item.to ? 'active' : ''}`}><item.icon size={16} strokeWidth={1.8}/><span>{item.label}</span></Link>)}</div>}
+            </div>}
           </div>;
         })}
       </nav>
@@ -90,16 +95,18 @@ export function WorkspaceShell({ children, data }: { children: ReactNode; data?:
     {shortcutsOpen && <div className="shortcut-backdrop" role="presentation" onClick={() => setShortcutsOpen(false)}><section className="shortcut-dialog" role="dialog" aria-modal="true" aria-labelledby="shortcut-title" onClick={(event) => event.stopPropagation()}><div className="section-title"><h2 id="shortcut-title">Atalhos de teclado</h2><Button variant="ghost" size="icon" aria-label="Fechar atalhos" onClick={() => setShortcutsOpen(false)}><X /></Button></div><p className="subtitle">Use Alt + número para navegar rapidamente.</p>{[['Alt + 1','Visão geral'],['Alt + 2','Modelos visuais'],['Alt + 3','Vídeos'],['Alt + 4','Publicações do Instagram'],['Alt + 5','Grupos e publicações do Telegram'],['Alt + 6','Calendário geral'],['Alt + 7','Configurações'],['Ctrl + /','Abrir esta ajuda']].map(([key,label]) => <div className="shortcut-row" key={key}><span>{label}</span><kbd>{key}</kbd></div>)}</section></div>}
     {open && <nav className="mobile-navigation" aria-label="Menu mobile">
       {data?.accounts.some((account) => account.platform === 'instagram') && <div className="mobile-menu-account"><span className="stream-nav-label">Conta do Instagram</span><label className="channel-switcher" aria-label="Canal ativo"><Instagram size={16}/><select value={data.channelId ?? ''} onChange={(event) => { const value = event.target.value; window.location.assign(value === '__add' ? '/settings' : `${path}?channel=${encodeURIComponent(value)}`); }}><option value="" disabled>Selecione um canal</option>{data.accounts.filter((account) => account.platform === 'instagram').map((account) => <option key={account.id} value={account.id}>@{account.username ?? account.provider_account_id}{account.status !== 'connected' ? ' · desconectada' : ''}</option>)}<option value="__add">+ Adicionar conta</option></select></label></div>}
-      {navigationGroups.map(group => {
+      {navigationGroups.map((group, index) => {
         const isNetwork = group.label === 'Instagram' || group.label === 'Telegram';
         const isActive = group.items.some(item => path === item.to);
         const expanded = expandedGroups.includes(group.label) || isActive;
-        if (!isNetwork) return <div className="mobile-nav-group" key={group.label}>{group.items.map(item => <Link key={item.to} to={data ? item.to : '/auth'} search={{ channel: data?.channelId ?? undefined }} onClick={() => setOpen(false)} className={`nav-item ${path === item.to ? 'active' : ''}`}><item.icon size={18}/>{item.label}</Link>)}</div>;
-        return <div className="mobile-nav-group network-mobile-group" key={group.label}>
-          <button type="button" className={`network-nav-trigger ${isActive ? 'active' : ''}`} aria-expanded={expanded} onClick={() => setExpandedGroups(current => expanded ? current.filter(label => label !== group.label) : [...current, group.label])}>
-            {group.label === 'Instagram' ? <Instagram size={18}/> : <MessageCircle size={18}/>}<span>{group.label}</span><ChevronDown size={15} className={expanded ? 'rotated' : ''}/>
-          </button>
-          {expanded && <div className="network-nav-panel">{group.items.map(item => <Link key={item.to} to={data ? item.to : '/auth'} search={{ channel: data?.channelId ?? undefined }} onClick={() => setOpen(false)} className={`nav-item ${path === item.to ? 'active' : ''}`}><item.icon size={17}/>{item.label}</Link>)}</div>}
+        return <div className="mobile-nav-section" key={group.label}>
+          {navigationGroups[index - 1]?.section !== group.section && <span className="stream-nav-label">{group.section}</span>}
+          {!isNetwork ? <div className="mobile-nav-group">{group.items.map(item => <Link key={item.to} to={data ? item.to : '/auth'} search={{ channel: data?.channelId ?? undefined }} onClick={() => setOpen(false)} className={`nav-item ${path === item.to ? 'active' : ''}`}><item.icon size={18}/>{item.label}</Link>)}</div> : <div className="mobile-nav-group network-mobile-group">
+            <button type="button" className={`network-nav-trigger ${isActive ? 'active' : ''}`} aria-expanded={expanded} onClick={() => setExpandedGroups(current => expanded ? current.filter(label => label !== group.label) : [...current, group.label])}>
+              {group.label === 'Instagram' ? <Instagram size={18}/> : <MessageCircle size={18}/>}<span>{group.label}</span><ChevronDown size={15} className={expanded ? 'rotated' : ''}/>
+            </button>
+            {expanded && <div className="network-nav-panel">{group.items.map(item => <Link key={item.to} to={data ? item.to : '/auth'} search={{ channel: data?.channelId ?? undefined }} onClick={() => setOpen(false)} className={`nav-item ${path === item.to ? 'active' : ''}`}><item.icon size={17}/>{item.label}</Link>)}</div>}
+          </div>}
         </div>;
       })}
       {data && <div className="mobile-menu-tools"><div className="mobile-menu-profile"><span className="avatar">{name.slice(0,2).toUpperCase()}</span><strong>{name}</strong></div><Button variant="outline" size="sm" onClick={() => { setShortcutsOpen(true); setOpen(false); }}><Keyboard size={16}/> Atalhos</Button><Button variant="outline" size="sm" onClick={() => { void qc.invalidateQueries({ queryKey: ["workspace"] }); void router.invalidate(); setOpen(false); }}><Clock size={16}/> Atualizar</Button><Button variant="outline" size="sm" onClick={logout}><LogOut size={16}/> Sair</Button></div>}
