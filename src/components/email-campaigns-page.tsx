@@ -62,7 +62,7 @@ export function EmailCampaignsPage({data}:{data:WorkspaceData}) {
   useEffect(()=>{void load();},[load]);
 
   const activeContacts=contacts.filter(c=>c.consent_status==="subscribed").length;
-  const filteredContacts=useMemo(()=>contacts.filter(c=>(c.email+" "+c.first_name).toLowerCase().includes(search.toLowerCase())),[contacts,search,selectedList]);
+  const filteredContacts=useMemo(()=>contacts.filter(c=>(c.email+" "+c.first_name).toLowerCase().includes(search.toLowerCase())),[contacts,search]);
 
   async function createList(){
     if(!listName.trim())return;
@@ -116,8 +116,8 @@ export function EmailCampaignsPage({data}:{data:WorkspaceData}) {
     const {data:members,error:memberError}=await supabase.from("email_list_contacts" as any).select("contact_id").eq("list_id",campaignList);
     if(memberError){toast.error("Não foi possível consultar os contatos da lista.");setSaving(false);return;}
     const ids=(members??[]).map((m:any)=>m.contact_id);
-    const {count,error:countError}=await supabase.from("email_contacts" as any).select("id",{count:"exact",head:true}).in("id",ids).eq("consent_status","subscribed");
-    if(countError){toast.error("Não foi possível contar os destinatários.");setSaving(false);return;}
+    let count=0;
+    if(ids.length){const result=await supabase.from("email_contacts" as any).select("id",{count:"exact",head:true}).in("id",ids).eq("consent_status","subscribed");if(result.error){toast.error("Não foi possível contar os destinatários.");setSaving(false);return;}count=result.count??0;}
     const {error}=await supabase.from("email_campaigns" as any).insert({user_id:data.userId,list_id:campaignList,name:campaignName.trim(),subject:campaignSubject.trim(),preview_text:campaignPreview.trim(),body_text:campaignBody.trim(),status:"draft",recipient_count:count??0});
     if(error)toast.error("Não foi possível salvar a campanha.");else{toast.success("Campanha salva como rascunho.");setCampaignName("");setCampaignSubject("");setCampaignPreview("");setCampaignBody("");setCampaignList("");await load();}
     setSaving(false);
