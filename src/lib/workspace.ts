@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import type { QueryClient } from "@tanstack/react-query";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
@@ -63,6 +64,17 @@ export const getWorkspace = createServerFn({ method: "GET" })
     };
   });
 export type WorkspaceData = Awaited<ReturnType<typeof getWorkspace>>;
+
+// Share the workspace payload between authenticated pages. Previously every route
+// called getWorkspace independently, repeating six database reads and signing up
+// to 400 media URLs even when the user was only switching sections.
+export function loadWorkspace(queryClient: QueryClient, channelId?: string) {
+  return queryClient.ensureQueryData({
+    queryKey: ["workspace", channelId ?? "default"],
+    queryFn: () => getWorkspace({ data: { channelId } }),
+    staleTime: 30_000,
+  });
+}
 export function pageHead(title: string, description: string) {
   return {
     meta: [
