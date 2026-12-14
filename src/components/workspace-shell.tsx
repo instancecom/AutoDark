@@ -182,7 +182,6 @@ export function Dashboard({ data }: { data?: WorkspaceData }) {
   const hasInstagram = connectedInstagramAccounts > 0;
   const hasTelegramDestinations = telegramDestinations > 0;
   const firstName = data?.profile?.name?.split(' ')[0];
-  const networkMax = Math.max(instagramPending + instagramPublished + instagramFailed, telegramPending + telegramPublished + telegramFailed, 1);
   const activityRows = [
     ...networkOverview.instagramPublications.map(item => ({ ...item, network: 'Instagram' as const, time: item.created_at ? new Date(item.created_at).getTime() : 0 })),
     ...networkOverview.telegramPublications.map(item => ({ ...item, network: 'Telegram' as const, time: item.created_at ? new Date(item.created_at).getTime() : 0 })),
