@@ -188,6 +188,7 @@ export interface FileRoutesByTo {
   '/automations': typeof AuthenticatedAutomationsRoute
   '/links': typeof AuthenticatedLinksRoute
   '/r/$code': typeof ShortLinkRedirectRoute
+  '/p/$slug': typeof BioPublicRoute
   '/videos': typeof AuthenticatedVideosRoute
   '/api/public/instagram/callback': typeof ApiPublicInstagramCallbackRoute
   '/api/public/instagram/start': typeof ApiPublicInstagramStartRoute
@@ -283,6 +284,7 @@ export interface FileRouteTypes {
     | '/automations'
     | '/links'
     | '/r/$code'
+    | '/p/$slug'
     | '/videos'
     | '/api/public/instagram/callback'
     | '/api/public/instagram/start'
@@ -291,6 +293,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/r/$code'
+    | '/p/$slug'
     | '/'
     | '/_authenticated'
     | '/auth'
