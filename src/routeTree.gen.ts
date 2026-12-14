@@ -159,8 +159,6 @@ export interface FileRoutesByFullPath {
   '/links': typeof AuthenticatedLinksRoute
   '/r/$code': typeof ShortLinkRedirectRoute
   '/p/$slug': typeof BioPublicRoute
-  '/p/$slug': typeof BioPublicRoute
-  '/p/$slug': typeof BioPublicRoute
   '/whatsapp': typeof AuthenticatedWhatsappRoute
   '/videos': typeof AuthenticatedVideosRoute
   '/api/public/instagram/callback': typeof ApiPublicInstagramCallbackRoute
@@ -235,8 +233,6 @@ export interface FileRouteTypes {
     | '/'
     | '/links'
     | '/r/$code'
-    | '/p/$slug'
-    | '/p/$slug'
     | '/p/$slug'
     | '/auth'
     | '/reset-password'
