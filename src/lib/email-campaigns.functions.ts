@@ -102,7 +102,6 @@ export const sendEmailCampaign = createServerFn({ method: "POST" })
           signal: AbortSignal.timeout(30000),
         });
         if (!response.ok) {
-          const details = await response.text().catch(() => "");
           console.error("email_campaign_provider_error", { status: response.status });
           throw new Error(response.status === 401 || response.status === 403 ? "A chave do Resend foi recusada." : "O provedor recusou o envio. Confira o domínio remetente e tente novamente.");
         }
