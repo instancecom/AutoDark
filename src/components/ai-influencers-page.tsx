@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Bot, Plus, RefreshCw, Sparkles, Video, Download, Trash2, WandSparkles, Image as ImageIcon, Clock3, CheckCircle2, AlertCircle } from "lucide-react";
+import { Bot, Plus, RefreshCw, Sparkles, Video, Download, Trash2, WandSparkles, Image as ImageIcon } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
