@@ -92,14 +92,14 @@ export const sendEmailCampaign = createServerFn({ method: "POST" })
             subject: campaign.subject,
             html: \`\${greeting}<div>\${htmlBody}</div><hr><p style="font-size:12px;color:#666">Você está recebendo esta mensagem porque se inscreveu para receber comunicações. <a href="\${unsubscribeUrl.toString()}">Cancelar inscrição</a>.</p>\`,
             text: \`\${contact.first_name ? \`Olá, \${contact.first_name}!\\n\\n\` : ""}\${bodyText}\\n\\nCancelar inscrição: \${unsubscribeUrl.toString()}\`,
-            ...(campaign.scheduled_at && new Date(campaign.scheduled_at).getTime() > Date.now() ? { scheduled_at: campaign.scheduled_at } : {}),
+            ...(isScheduled ? { scheduled_at: campaign.scheduled_at } : {}),
             headers: { "List-Unsubscribe": \`<\${unsubscribeUrl.toString()}>\` },
           };
         });
-        const response = await fetch("https://api.resend.com/emails/batch", {
+        const response = await fetch(isScheduled ? "https://api.resend.com/emails" : "https://api.resend.com/emails/batch", {
           method: "POST",
           headers: { Authorization: \`Bearer \${apiKey}\`, "Content-Type": "application/json", "Idempotency-Key": \`autodark-\${campaign.id}-\${offset}\` },
-          body: JSON.stringify(batch),
+          body: JSON.stringify(isScheduled ? batch[0] : batch),
           signal: AbortSignal.timeout(30000),
         });
         if (!response.ok) {
