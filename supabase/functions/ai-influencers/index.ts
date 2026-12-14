@@ -13,34 +13,48 @@ function clients() {
   const url = env("SUPABASE_URL");
   const service = env("SUPABASE_SERVICE_ROLE_KEY") || env("SUPABASE_SECRET_KEY");
   if (!url || !service) throw new Error("Configuração indisponível.");
-  const admin = createClient(url, service, {
-    auth: { persistSession: false, autoRefreshToken: false },
-    global: {
-      fetch: (input, init) => {
-        const headers = new Headers(input instanceof Request ? input.headers : undefined);
-        if (init?.headers) new Headers(init.headers).forEach((value, key) => headers.set(key, value));
-        if (service.startsWith("sb_secret_") && headers.get("Authorization") === `Bearer ${service}`) headers.delete("Authorization");
-        return fetch(input, { ...init, headers });
-      },
-    },
-  });
-  return { admin };
+  return { admin: createClient(url, service, { auth: { persistSession: false, autoRefreshToken: false } }) };
 }
+const safeStatusUrl = (value: unknown) => {
+  const url = String(value ?? "");
+  if (!url.startsWith("https://api.higgsfield.ai/requests/")) throw new Error("Endereço de consulta inválido.");
+  return url;
+};
 async function providerJson(url: string, init: RequestInit) {
   const response = await fetch(url, init);
   const data = await response.json().catch(() => ({}));
   if (!response.ok) {
-    const message = data?.error?.message || data?.message || "O serviço de geração não conseguiu concluir a solicitação.";
-    throw new Error(String(message).slice(0, 500));
+    const message = data?.error?.message || data?.message || "A geração não pôde ser iniciada.";
+    throw new Error(String(message).slice(0, 400));
   }
   return data;
 }
+function credentials() {
+  const key = env("HIGGSFIELD_API_KEY");
+  if (!key) throw new Error("A geração ainda não está configurada.");
+  return { authorization: "Key " + key, "content-type": "application/json" };
+}
+async function storeRemoteFile(admin: ReturnType<typeof clients>["admin"], userId: string, url: string, kind: "image"|"video") {
+  const response = await fetch(url);
+  if (!response.ok) throw new Error("Não foi possível salvar o arquivo gerado.");
+  const bytes = new Uint8Array(await response.arrayBuffer());
+  const max = kind === "video" ? 100 * 1024 * 1024 : 15 * 1024 * 1024;
+  if (bytes.byteLength > max) throw new Error("O arquivo gerado excede o limite permitido.");
+  const ext = kind === "video" ? "mp4" : "jpg";
+  const path = userId + "/ai-influencers/" + crypto.randomUUID() + "." + ext;
+  const { error } = await admin.storage.from("autodark-media").upload(path, bytes, {
+    contentType: kind === "video" ? "video/mp4" : (response.headers.get("content-type") || "image/jpeg"),
+    upsert: false,
+  });
+  if (error) throw new Error("Não foi possível guardar o arquivo gerado.");
+  return path;
+}
+
 Deno.serve(async (request) => {
   if (request.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (request.method !== "POST") return json({ error: "Método não permitido." }, 405);
   try {
-    const authorization = request.headers.get("authorization") ?? "";
-    const token = authorization.replace(/^Bearer\s+/i, "");
+    const token = (request.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "");
     if (!token) return json({ error: "Sessão inválida." }, 401);
     const { admin } = clients();
     const { data: authData, error: authError } = await admin.auth.getUser(token);
@@ -48,57 +62,39 @@ Deno.serve(async (request) => {
     const userId = authData.user.id;
     const body = await request.json();
     const action = String(body.action ?? "");
+    const apiHeaders = credentials();
+
+    if (action === "get_usage") {
+      const { data, error } = await admin.rpc("get_ai_influencer_entitlement", { p_user_id: userId });
+      if (error) throw new Error("Não foi possível consultar seu limite mensal.");
+      return json({ usage: data });
+    }
 
     if (action === "create_character") {
       const name = String(body.name ?? "").trim().slice(0, 60);
       const description = String(body.description ?? "").trim().slice(0, 500);
       const visualPrompt = String(body.visual_prompt ?? "").trim().slice(0, 900);
       if (name.length < 2 || visualPrompt.length < 20) return json({ error: "Informe um nome e uma descrição visual mais detalhada." }, 400);
-      const falKey = env("FAL_KEY");
-      const heygenKey = env("HEYGEN_API_KEY");
-      if (!falKey || !heygenKey) return json({ error: "A geração ainda não está configurada. Adicione as chaves necessárias nas configurações do projeto." }, 503);
-
-      const imageResult = await providerJson("https://fal.run/fal-ai/flux-2", {
-        method: "POST",
-        headers: { authorization: "Key " + falKey, "content-type": "application/json" },
+      const { data: entitlement, error: entitlementError } = await admin.rpc("get_ai_influencer_entitlement", { p_user_id: userId });
+      if (entitlementError) throw new Error("Não foi possível consultar seu plano.");
+      if (entitlement.characters_limit !== -1 && entitlement.characters_used >= entitlement.characters_limit) {
+        return json({ error: `Seu plano permite até ${entitlement.characters_limit} personagem(ns). Faça upgrade para criar mais.` }, 403);
+      }
+      const requestResult = await providerJson("https://api.higgsfield.ai/higgsfield/ai-influencer", {
+        method: "POST", headers: apiHeaders,
         body: JSON.stringify({
-          prompt: "Photorealistic virtual brand ambassador portrait, one consistent fictional adult person, " + visualPrompt + ". Natural skin texture, professional commercial photography, head and shoulders, direct eye contact, clean uncluttered background, no text, no watermark.",
-          image_size: { width: 1024, height: 1280 },
-          num_images: 1,
-          enable_safety_checker: true,
+          tier: "normal",
+          brief: "Create a fictional adult human brand influencer. Name: " + name + ". Personality: " + description + ". Visual direction: " + visualPrompt + ". Photorealistic, commercially usable, consistent identity, tasteful styling.",
+          selection: {},
         }),
       });
-      const imageUrl = imageResult.images?.[0]?.url;
-      if (!imageUrl) throw new Error("Não foi possível gerar a imagem do personagem.");
-      const imageResponse = await fetch(imageUrl);
-      if (!imageResponse.ok) throw new Error("Não foi possível salvar a imagem gerada.");
-      const imageBytes = new Uint8Array(await imageResponse.arrayBuffer());
-      if (imageBytes.byteLength > 12 * 1024 * 1024) throw new Error("A imagem gerada excedeu o limite permitido.");
-      const imagePath = userId + "/ai-influencers/" + crypto.randomUUID() + ".jpg";
-      const { error: uploadError } = await admin.storage.from("autodark-media").upload(imagePath, imageBytes, {
-        contentType: imageResponse.headers.get("content-type") || "image/jpeg", upsert: false,
-      });
-      if (uploadError) throw new Error("Não foi possível guardar a imagem do personagem.");
-
-      const avatarResult = await providerJson("https://api.heygen.com/v3/avatars", {
-        method: "POST",
-        headers: { "x-api-key": heygenKey, "content-type": "application/json" },
-        body: JSON.stringify({
-          type: "prompt",
-          name,
-          prompt: "Create a consistent photorealistic adult virtual brand ambassador based on the reference image. Preserve the same face, hairstyle, skin tone and overall identity. Natural commercial presenter appearance.",
-          reference_images: [{ type: "url", url: imageUrl }],
-          aspect_ratio: "4:5",
-        }),
-      });
-      const avatarItem = avatarResult.data?.avatar_item;
-      const avatarGroup = avatarResult.data?.avatar_group;
-      if (!avatarItem?.id) throw new Error("O personagem foi criado, mas o serviço não retornou o identificador do avatar.");
+      const requestId = String(requestResult.request_id ?? "");
+      const statusUrl = safeStatusUrl(requestResult.status_url);
+      if (!requestId) throw new Error("O serviço não retornou o identificador do personagem.");
       const { data: character, error: insertError } = await admin.from("ai_influencers").insert({
-        user_id: userId, name, description, visual_prompt: visualPrompt, image_path: imagePath,
-        heygen_avatar_id: avatarItem.id, heygen_group_id: avatarGroup?.id ?? avatarItem.group_id ?? null,
-        avatar_status: avatarItem.status === "completed" ? "ready" : "training",
-      }).select("id,name,description,image_path,heygen_avatar_id,heygen_group_id,avatar_status,created_at").single();
+        user_id: userId, name, description, visual_prompt: visualPrompt,
+        higgsfield_request_id: requestId, higgsfield_status_url: statusUrl, avatar_status: "training",
+      }).select("id,name,description,image_path,higgsfield_request_id,avatar_status,created_at").single();
       if (insertError) throw new Error("Não foi possível salvar o personagem.");
       return json({ character });
     }
@@ -111,12 +107,11 @@ Deno.serve(async (request) => {
       const tone = String(body.tone ?? "natural e persuasivo").slice(0, 100);
       if (productName.length < 2 || productDescription.length < 10) return json({ error: "Informe o nome e os detalhes do produto." }, 400);
       const result = await providerJson("https://api.groq.com/openai/v1/chat/completions", {
-        method: "POST",
-        headers: { authorization: "Bearer " + groqKey, "content-type": "application/json" },
+        method: "POST", headers: { authorization: "Bearer " + groqKey, "content-type": "application/json" },
         body: JSON.stringify({
           model: "llama-3.3-70b-versatile", temperature: 0.7, max_tokens: 450,
           messages: [
-            { role: "system", content: "Você escreve roteiros curtos para vídeos verticais de influenciadores virtuais divulgando produtos. Escreva em português brasileiro, com linguagem natural, como uma recomendação honesta. Duração aproximada de 20 a 35 segundos. Não invente benefícios, resultados, preços, depoimentos, certificações ou características que não estejam no briefing. Não prometa cura, ganhos garantidos ou resultados impossíveis. Entregue apenas a fala que será narrada, sem títulos, indicações de cena ou aspas." },
+            { role: "system", content: "Escreva roteiros curtos para vídeos de divulgação com influenciadores virtuais. Português brasileiro, fala natural de 10 a 30 segundos. Não invente benefícios, resultados, preços, depoimentos, certificações ou características não informadas. Entregue apenas a fala." },
             { role: "user", content: "Produto: " + productName + "\nInformações confirmadas: " + productDescription + "\nTom: " + tone },
           ],
         }),
@@ -127,85 +122,96 @@ Deno.serve(async (request) => {
     }
 
     if (action === "create_video") {
-      const heygenKey = env("HEYGEN_API_KEY");
-      if (!heygenKey) return json({ error: "A geração de vídeos ainda não está configurada." }, 503);
       const influencerId = String(body.influencer_id ?? "");
       const script = String(body.script ?? "").trim().slice(0, 4000);
       const productName = String(body.product_name ?? "").trim().slice(0, 120);
       const productDescription = String(body.product_description ?? "").trim().slice(0, 1800);
       const aspectRatio = ["9:16", "1:1", "16:9"].includes(body.aspect_ratio) ? body.aspect_ratio : "9:16";
+      const duration = [5,10,15].includes(Number(body.duration_seconds)) ? Number(body.duration_seconds) : 5;
       if (!influencerId || script.length < 10 || productName.length < 2) return json({ error: "Confira o personagem, produto e roteiro." }, 400);
       const { data: influencer, error: influencerError } = await admin.from("ai_influencers")
-        .select("id,name,heygen_avatar_id,avatar_status").eq("id", influencerId).eq("user_id", userId).single();
+        .select("id,name,image_path,avatar_status").eq("id", influencerId).eq("user_id", userId).single();
       if (influencerError || !influencer) return json({ error: "Personagem não encontrado." }, 404);
-      if (influencer.avatar_status !== "ready") return json({ error: "O personagem ainda está sendo preparado. Tente novamente em alguns instantes." }, 409);
+      if (influencer.avatar_status !== "ready" || !influencer.image_path) return json({ error: "O personagem ainda está sendo preparado." }, 409);
+      const { data: signed, error: signedError } = await admin.storage.from("autodark-media").createSignedUrl(influencer.image_path, 3600);
+      if (signedError || !signed?.signedUrl) throw new Error("Não foi possível acessar a imagem do personagem.");
+      const { data: reservation, error: quotaError } = await admin.rpc("reserve_ai_influencer_video", { p_user_id: userId });
+      if (quotaError) throw new Error("Não foi possível reservar uma geração.");
+      if (!reservation?.allowed) return json({ error: `Você usou os ${reservation.videos_limit} vídeos deste mês. Seu limite renova no próximo mês.`, usage: reservation }, 403);
       const { data: video, error: videoInsertError } = await admin.from("ai_influencer_videos").insert({
         user_id: userId, influencer_id: influencerId, product_name: productName,
-        product_description: productDescription, script, aspect_ratio, status: "processing",
+        product_description: productDescription, script, aspect_ratio, duration_seconds: duration, status: "processing",
       }).select("id").single();
-      if (videoInsertError) throw new Error("Não foi possível iniciar a geração.");
+      if (videoInsertError) {
+        await admin.rpc("release_ai_influencer_video", { p_user_id: userId });
+        throw new Error("Não foi possível iniciar a geração.");
+      }
       try {
-        const generated = await providerJson("https://api.heygen.com/v3/videos", {
-          method: "POST",
-          headers: { "x-api-key": heygenKey, "content-type": "application/json", "Idempotency-Key": video.id },
-          body: JSON.stringify({
-            type: "avatar", avatar_id: influencer.heygen_avatar_id, title: productName,
-            aspect_ratio: aspectRatio, resolution: "720p", script,
-            caption: { file_format: "srt", style: "default" },
-            expressiveness: "medium",
-          }),
+        const prompt = "Create a vertical commercial UGC video featuring the exact same adult fictional influencer shown in the reference image. The influencer presents " + productName + " naturally to camera, with realistic gestures, expressive face and product-focused storytelling. Product details: " + productDescription + ". The influencer speaks Brazilian Portuguese and says exactly: " + script + ". Keep the person visually consistent. No subtitles, no logos, no extra text. Aspect ratio " + aspectRatio + ".";
+        const generated = await providerJson("https://api.higgsfield.ai/bytedance/seedance-2.0/image-to-video", {
+          method: "POST", headers: { ...apiHeaders, "Idempotency-Key": video.id },
+          body: JSON.stringify({ image_url: signed.signedUrl, prompt, duration, resolution: "720p", generate_audio: true }),
         });
-        const providerVideoId = generated.data?.video_id;
-        if (!providerVideoId) throw new Error("O serviço não retornou o identificador do vídeo.");
-        await admin.from("ai_influencer_videos").update({ provider_video_id: providerVideoId, status: "processing" }).eq("id", video.id).eq("user_id", userId);
-        return json({ video_id: video.id, provider_video_id: providerVideoId, status: "processing" });
+        const requestId = String(generated.request_id ?? "");
+        const statusUrl = safeStatusUrl(generated.status_url);
+        if (!requestId) throw new Error("O serviço não retornou o identificador do vídeo.");
+        await admin.from("ai_influencer_videos").update({ provider_video_id: requestId, provider_status_url: statusUrl, status: "processing" })
+          .eq("id", video.id).eq("user_id", userId);
+        return json({ video_id: video.id, provider_video_id: requestId, status: "processing" });
       } catch (error) {
         await admin.from("ai_influencer_videos").update({ status: "failed", error_message: String(error).slice(0, 500) }).eq("id", video.id).eq("user_id", userId);
+        await admin.rpc("release_ai_influencer_video", { p_user_id: userId });
         throw error;
       }
     }
 
-    if (action === "refresh_video") {
-      const videoId = String(body.video_id ?? "");
-      const { data: video, error: videoError } = await admin.from("ai_influencer_videos")
-        .select("id,provider_video_id").eq("id", videoId).eq("user_id", userId).single();
-      if (videoError || !video?.provider_video_id) return json({ error: "Vídeo não encontrado." }, 404);
-      const statusResult = await providerJson("https://api.heygen.com/v3/videos/" + encodeURIComponent(video.provider_video_id), {
-        method: "GET", headers: { "x-api-key": heygenKey, accept: "application/json" },
-      });
-      const details = statusResult.data ?? {};
-      const status = String(details.status ?? "").toLowerCase();
-      const videoUrl = details.video_url ?? details.url ?? null;
-      const failed = ["failed", "error"].includes(status);
-      const completed = ["completed", "success"].includes(status) && Boolean(videoUrl);
-      const patch = {
-        status: failed ? "failed" : completed ? "completed" : "processing",
-        video_url: completed ? videoUrl : null,
-        error_message: failed ? String(details.failure_message ?? details.error?.message ?? details.error ?? "A geração não foi concluída.") : null,
-        updated_at: new Date().toISOString(),
-      };
-      const { data: updated, error: updateError } = await admin.from("ai_influencer_videos").update(patch).eq("id", videoId).eq("user_id", userId)
-        .select("id,status,video_url,error_message,provider_video_id,product_name,script,created_at").single();
-      if (updateError) throw new Error("Não foi possível atualizar o status.");
-      return json({ video: updated });
+    if (action === "refresh_character") {
+      const influencerId = String(body.influencer_id ?? "");
+      const { data: influencer, error } = await admin.from("ai_influencers")
+        .select("id,higgsfield_status_url,avatar_status").eq("id", influencerId).eq("user_id", userId).single();
+      if (error || !influencer?.higgsfield_status_url) return json({ error: "Personagem não encontrado." }, 404);
+      const statusResult = await providerJson(safeStatusUrl(influencer.higgsfield_status_url), { method: "GET", headers: { authorization: apiHeaders.authorization, accept: "application/json" } });
+      const status = String(statusResult.status ?? "").toLowerCase();
+      if (status === "completed") {
+        const imageUrl = statusResult.images?.[0]?.url;
+        if (!imageUrl) throw new Error("A imagem do personagem não foi retornada.");
+        const imagePath = await storeRemoteFile(admin, userId, imageUrl, "image");
+        const { data: updated, error: updateError } = await admin.from("ai_influencers").update({ image_path: imagePath, avatar_status: "ready", updated_at: new Date().toISOString() })
+          .eq("id", influencerId).eq("user_id", userId).select("id,avatar_status,image_path").single();
+        if (updateError) throw new Error("Não foi possível salvar o personagem.");
+        return json({ character: updated });
+      }
+      if (["failed","error","cancelled"].includes(status)) {
+        await admin.from("ai_influencers").update({ avatar_status: "failed" }).eq("id", influencerId).eq("user_id", userId);
+        return json({ character: { id: influencerId, avatar_status: "failed" } });
+      }
+      return json({ character: { id: influencerId, avatar_status: "training" } });
     }
 
-    if (action === "refresh_character") {
-      const heygenKey = env("HEYGEN_API_KEY");
-      if (!heygenKey) return json({ error: "A conexão de vídeo ainda não está configurada." }, 503);
-      const influencerId = String(body.influencer_id ?? "");
-      const { data: influencer, error: influencerError } = await admin.from("ai_influencers")
-        .select("id,heygen_group_id").eq("id", influencerId).eq("user_id", userId).single();
-      if (influencerError || !influencer?.heygen_group_id) return json({ error: "Personagem não encontrado." }, 404);
-      const statusResult = await providerJson("https://api.heygen.com/v3/avatars/" + encodeURIComponent(influencer.heygen_group_id), {
-        method: "GET", headers: { "x-api-key": heygenKey, accept: "application/json" },
-      });
-      const status = String(statusResult.data?.status ?? "").toLowerCase();
-      const avatarStatus = status === "completed" ? "ready" : ["failed", "error"].includes(status) ? "failed" : "training";
-      const { data: updated, error: updateError } = await admin.from("ai_influencers").update({ avatar_status: avatarStatus, updated_at: new Date().toISOString() })
-        .eq("id", influencerId).eq("user_id", userId).select("id,avatar_status").single();
-      if (updateError) throw new Error("Não foi possível atualizar o personagem.");
-      return json({ character: updated });
+    if (action === "refresh_video") {
+      const videoId = String(body.video_id ?? "");
+      const { data: video, error } = await admin.from("ai_influencer_videos")
+        .select("id,provider_video_id,provider_status_url,status").eq("id", videoId).eq("user_id", userId).single();
+      if (error || !video?.provider_status_url) return json({ error: "Vídeo não encontrado." }, 404);
+      const statusResult = await providerJson(safeStatusUrl(video.provider_status_url), { method: "GET", headers: { authorization: apiHeaders.authorization, accept: "application/json" } });
+      const status = String(statusResult.status ?? "").toLowerCase();
+      if (status === "completed") {
+        const remoteUrl = statusResult.video?.url ?? statusResult.video_url ?? statusResult.output?.url ?? statusResult.files?.[0]?.url;
+        if (!remoteUrl) throw new Error("O vídeo finalizado não foi retornado.");
+        const videoPath = await storeRemoteFile(admin, userId, remoteUrl, "video");
+        const { data: updated, error: updateError } = await admin.from("ai_influencer_videos").update({
+          status: "completed", video_path: videoPath, updated_at: new Date().toISOString(), error_message: null,
+        }).eq("id", videoId).eq("user_id", userId).select("id,status,video_path,provider_video_id,product_name,script,created_at").single();
+        if (updateError) throw new Error("Não foi possível salvar o vídeo.");
+        return json({ video: updated });
+      }
+      if (["failed","error","cancelled"].includes(status)) {
+        const { data: updated } = await admin.from("ai_influencer_videos").update({
+          status: "failed", error_message: String(statusResult.error?.message ?? statusResult.error ?? "A geração não foi concluída.").slice(0,500),
+        }).eq("id", videoId).eq("user_id", userId).select("id,status,error_message").single();
+        return json({ video: updated });
+      }
+      return json({ video: { id: videoId, status: "processing" } });
     }
 
     return json({ error: "Ação não reconhecida." }, 400);
