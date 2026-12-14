@@ -8,7 +8,7 @@ import type { WorkspaceData } from "@/lib/workspace";
 import { WorkspaceShell } from "./workspace-shell";
 
 type Tab = "preview" | "bulk" | "calendar" | "drafts" | "usage" | "notifications" | "onboarding";
-type TelegramItem = { id: string; scheduled_at: string; status: string; destination_id: string; message?: string };
+type TelegramItem = { id: string; scheduled_at: string; status: string; destination_id: string; content?: string };
 type Destination = { id: string; title: string };
 type Idea = { id: string; title: string; description: string; platform: string; status: string; due_at: string | null; tags: string[] };
 
@@ -47,7 +47,7 @@ export function OrganizationPage({ data }: { data: WorkspaceData }) {
   async function loadExtras() {
     setLoadingExtra(true);
     const [tg, dest, ideaRows] = await Promise.all([
-      supabase.from("telegram_publications" as any).select("id,scheduled_at,status,destination_id,message").eq("user_id", data.userId).order("scheduled_at").limit(300),
+      supabase.from("telegram_publications" as any).select("id,scheduled_at,status,destination_id,content").eq("user_id", data.userId).order("scheduled_at").limit(300),
       supabase.from("telegram_destinations" as any).select("id,title").eq("user_id", data.userId),
       supabase.from("content_ideas" as any).select("id,title,description,platform,status,due_at,tags").eq("user_id", data.userId).order("updated_at", { ascending: false }),
     ]);
