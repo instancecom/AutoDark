@@ -88,20 +88,20 @@ export const sendEmailCampaign = createServerFn({ method: "POST" })
         const batch = recipients.slice(offset, offset + chunkSize).map((contact: { id: string; email: string; first_name?: string }) => {
           const unsubscribeUrl = new URL("/email-unsubscribe", appUrl);
           unsubscribeUrl.searchParams.set("token", tokenByContact.get(contact.id)!);
-          const greeting = contact.first_name ? \`<p>Olá, \${escapeHtml(contact.first_name)}!</p>\` : "";
+          const greeting = contact.first_name ? `<p>Olá, ${escapeHtml(contact.first_name)}!</p>` : "";
           return {
             from,
             to: [contact.email],
             subject: campaign.subject,
-            html: \`\${greeting}<div>\${htmlBody}</div><hr><p style="font-size:12px;color:#666">Você está recebendo esta mensagem porque se inscreveu para receber comunicações. <a href="\${unsubscribeUrl.toString()}">Cancelar inscrição</a>.</p>\`,
-            text: \`\${contact.first_name ? \`Olá, \${contact.first_name}!\\n\\n\` : ""}\${bodyText}\\n\\nCancelar inscrição: \${unsubscribeUrl.toString()}\`,
+            html: `${greeting}<div>${htmlBody}</div><hr><p style="font-size:12px;color:#666">Você está recebendo esta mensagem porque se inscreveu para receber comunicações. <a href="${unsubscribeUrl.toString()}">Cancelar inscrição</a>.</p>`,
+            text: `${contact.first_name ? `Olá, ${contact.first_name}!\\n\\n` : ""}${bodyText}\\n\\nCancelar inscrição: ${unsubscribeUrl.toString()}`,
             ...(isScheduled ? { scheduled_at: campaign.scheduled_at } : {}),
-            headers: { "List-Unsubscribe": \`<\${unsubscribeUrl.toString()}>\` },
+            headers: { "List-Unsubscribe": `<${unsubscribeUrl.toString()}>` },
           };
         });
         const response = await fetch(isScheduled ? "https://api.resend.com/emails" : "https://api.resend.com/emails/batch", {
           method: "POST",
-          headers: { Authorization: \`Bearer \${apiKey}\`, "Content-Type": "application/json", "Idempotency-Key": \`autodark-\${campaign.id}-\${offset}\` },
+          headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json", "Idempotency-Key": `autodark-${campaign.id}-${offset}` },
           body: JSON.stringify(isScheduled ? batch[0] : batch),
           signal: AbortSignal.timeout(30000),
         });
