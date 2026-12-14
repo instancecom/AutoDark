@@ -48,6 +48,11 @@ const navigationGroups = [
     items: [{ to: '/email-campaigns', label: 'Campanhas', icon: Mail }],
   },
   {
+    section: 'Redes',
+    label: 'Chatbot',
+    items: [{ to: '/chatbots', label: 'Atendimento com IA', icon: Bot }],
+  },
+  {
     section: 'Configurações',
     label: 'Configurações',
     items: [{ to: '/settings', label: 'Configurações', icon: Settings }],
