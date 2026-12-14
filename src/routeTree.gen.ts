@@ -114,6 +114,7 @@ const ApiPublicJobsPublishRoute = ApiPublicJobsPublishRouteImport.update({
   path: '/api/public/jobs/publish',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicResendWebhookRoute = ApiPublicResendWebhookRouteImport.update({ id: '/api/public/resend/webhook', path: '/api/public/resend/webhook', getParentRoute: () => rootRouteImport } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -137,7 +138,8 @@ export interface FileRoutesByFullPath {
   '/videos': typeof AuthenticatedVideosRoute
   '/api/public/instagram/callback': typeof ApiPublicInstagramCallbackRoute
   '/api/public/instagram/start': typeof ApiPublicInstagramStartRoute
-  '/api/public/jobs/publish': typeof ApiPublicJobsPublishRoute,
+  '/api/public/jobs/publish': typeof ApiPublicJobsPublishRoute
+  '/api/public/resend/webhook': typeof ApiPublicResendWebhookRoute,
   '/api/public/resend/webhook': typeof ApiPublicResendWebhookRoute
 }
 export interface FileRoutesByTo {
@@ -214,6 +216,7 @@ export interface FileRouteTypes {
     | '/api/public/instagram/callback'
     | '/api/public/instagram/start'
     | '/api/public/jobs/publish'
+    | '/api/public/resend/webhook'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/email-unsubscribe'
@@ -278,6 +281,7 @@ export interface RootRouteChildren {
   ApiPublicInstagramCallbackRoute: typeof ApiPublicInstagramCallbackRoute
   ApiPublicInstagramStartRoute: typeof ApiPublicInstagramStartRoute
   ApiPublicJobsPublishRoute: typeof ApiPublicJobsPublishRoute
+  ApiPublicResendWebhookRoute: typeof ApiPublicResendWebhookRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -389,6 +393,7 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicJobsPublishRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/resend/webhook': { id: '/api/public/resend/webhook'; path: '/api/public/resend/webhook'; fullPath: '/api/public/resend/webhook'; preLoaderRoute: typeof ApiPublicResendWebhookRouteImport; parentRoute: typeof rootRouteImport }
   }
 }
 
@@ -435,6 +440,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicInstagramCallbackRoute: ApiPublicInstagramCallbackRoute,
   ApiPublicInstagramStartRoute: ApiPublicInstagramStartRoute,
   ApiPublicJobsPublishRoute: ApiPublicJobsPublishRoute,
+  ApiPublicResendWebhookRoute: ApiPublicResendWebhookRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
