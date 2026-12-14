@@ -438,7 +438,7 @@ export function LandingPage() {
             <div className="marketing-faq-list" data-reveal>
               <details>
                 <summary>O que é a AutoDark?<span>+</span></summary>
-                <p>A AutoDark é uma plataforma de gestão e programação de conteúdo, especialmente útil para quem opera contas dark, páginas de nicho e também perfis pessoais ou comerciais.</p>
+                <p>A AutoDark é uma plataforma de gestão de conteúdo e canais. Ela reúne biblioteca de vídeos, modelos visuais, calendário de publicações, gestão de destinos do Telegram e campanhas de e-mail. É especialmente útil para contas dark, páginas de nicho, criadores e marcas.</p>
               </details>
               <details>
                 <summary>Preciso deixar o computador ligado para publicar?<span>+</span></summary>
@@ -450,7 +450,7 @@ export function LandingPage() {
               </details>
               <details>
                 <summary>Quais plataformas fazem parte da AutoDark?<span>+</span></summary>
-                <p>A AutoDark está ampliando seu ecossistema para Instagram, YouTube Shorts, TikTok e Telegram. A integração com Instagram já está disponível; os demais canais estão previstos no nosso planejamento.</p>
+                <p>O Instagram possui conexão e publicação de Reels para contas compatíveis. O módulo de gestão do Telegram está disponível para organizar destinos e mensagens, enquanto o envio automático depende da configuração da integração. O módulo de campanhas de e-mail permite gerenciar contatos e campanhas. YouTube Shorts e TikTok estão no planejamento e ainda não são integrações ativas.</p>
               </details>
               <details>
                 <summary>Como conecto minha conta do Instagram?<span>+</span></summary>
@@ -458,7 +458,7 @@ export function LandingPage() {
               </details>
               <details>
                 <summary>Posso usar a AutoDark em perfis que não são dark?<span>+</span></summary>
-                <p>Sim. A plataforma é especialmente útil para operações de contas dark e páginas de nicho, mas também pode ajudar a organizar perfis pessoais, criadores e marcas.</p>
+                <p>Sim. A AutoDark atende operações de contas dark, páginas de nicho, perfis pessoais, criadores de conteúdo, negócios e marcas.</p>
               </details>
               <details>
                 <summary>Como funciona a publicação automática?<span>+</span></summary>
@@ -466,7 +466,7 @@ export function LandingPage() {
               </details>
               <details>
                 <summary>Posso cancelar ou alterar meu plano?<span>+</span></summary>
-                <p>As opções de gerenciamento da assinatura serão apresentadas na área da conta quando a contratação do plano estiver habilitada.</p>
+                <p>Você pode consultar as condições do plano contratado na sua conta e solicitar suporte pelos canais de atendimento da AutoDark.</p>
               </details>
               <details>
                 <summary>Como consigo ajuda se tiver algum problema?<span>+</span></summary>
