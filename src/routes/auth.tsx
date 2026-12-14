@@ -9,6 +9,6 @@ export const Route = createFileRoute("/auth")({
     const { data } = await supabase.auth.getUser();
     if (data.user) throw redirect({ to: "/dashboard" });
   },
-  head: () => pageHead("Acesso", "Entre ou crie sua conta privada na AutoDark."),
+  head: () => ({ ...pageHead("Acesso", "Entre ou crie sua conta privada na AutoDark."), meta: [...pageHead("Acesso", "Entre ou crie sua conta privada na AutoDark.").meta, { name: "robots", content: "noindex, nofollow" }] }),
   component: AuthForm,
 });
