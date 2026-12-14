@@ -71,10 +71,21 @@ export const Route = createFileRoute("/api/public/resend/webhook")({
           const update: Record<string, unknown> = { status };
           if (timeField[status]) update[timeField[status]!] = timestamp;
           const { data: recipient, error: recipientError } = await supabaseAdmin
-            .from("email_campaign_recipients" as any).update(update).eq("provider_email_id", emailId)
-            .select("campaign_id,user_id").maybeSingle();
+            .from("email_campaign_recipients" as any).select("campaign_id,user_id,status")
+            .eq("provider_email_id", emailId).maybeSingle();
           if (recipientError) throw recipientError;
           if (recipient) {
+            const rank: Record<string, number> = { accepted: 0, delivered: 1, opened: 2, clicked: 3, bounced: 4, complained: 5 };
+            if ((rank[status] ?? 0) >= (rank[recipient.status] ?? 0)) {
+              const { error: updateError } = await supabaseAdmin.from("email_campaign_recipients" as any)
+                .update(update).eq("provider_email_id", emailId);
+              if (updateError) throw updateError;
+            }
+            if (eventType === "email.sent") {
+              const { error: sentError } = await supabaseAdmin.from("email_campaigns" as any)
+                .update({ status: "sent", sent_at: timestamp }).eq("id", recipient.campaign_id).eq("user_id", recipient.user_id);
+              if (sentError) throw sentError;
+            }
             const { data: rows, error: rowsError } = await supabaseAdmin
               .from("email_campaign_recipients" as any).select("status")
               .eq("campaign_id", recipient.campaign_id).eq("user_id", recipient.user_id);
