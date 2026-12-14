@@ -130,7 +130,7 @@ export function SchedulePage({ data }: { data: WorkspaceData }) {
           })}
         </div>
       )}
-      <p className="subtitle mt-6">Instagram: grade recorrente e publicações automáticas conforme seu plano. Telegram: agendamentos em modo manual; é necessário copiar e publicar pelo Telegram.</p>
+      <p className="subtitle mt-6">Instagram: grade recorrente e publicações automáticas conforme seu plano. Telegram: mensagens agendadas são enviadas pelo bot quando a integração e o agendador estiverem ativos.</p>
       {day !== null && <div className="fixed inset-0 bg-foreground/40 z-50 flex items-center justify-center p-5" role="dialog" aria-modal="true" aria-label="Adicionar horário"><form className="form-dialog bg-card border border-border rounded-lg p-6 w-full max-w-sm" onSubmit={(e) => { e.preventDefault(); add(); }}><span className="eyebrow">PROGRAMAÇÃO SEMANAL</span><h2 className="text-lg font-bold mt-2 mb-2">Adicionar horário</h2><p className="subtitle mb-5">{weekdays[day]} · Este horário se repetirá toda semana.</p><label className="field">Horário de publicação<input type="time" required value={time} onChange={(e) => setTime(e.target.value)} /></label><div className="flex justify-end gap-2"><Button type="button" variant="ghost" onClick={() => setDay(null)}>Cancelar</Button><Button type="submit" disabled={busy}>Salvar horário</Button></div></form></div>}
     </WorkspaceShell>
   );
