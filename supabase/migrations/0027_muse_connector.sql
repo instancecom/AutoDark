@@ -73,3 +73,56 @@ end;
 $$;
 revoke all on function public.revoke_muse_connector_tokens() from public, anon;
 grant execute on function public.revoke_muse_connector_tokens() to authenticated;
+
+
+-- Activity feed exposed to Muse. It stores only status transitions, not content or credentials.
+create table if not exists public.muse_connector_events (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  source_type text not null,
+  source_id uuid,
+  event_type text not null,
+  message text not null,
+  payload jsonb not null default '{}'::jsonb,
+  created_at timestamptz not null default now()
+);
+create index if not exists muse_connector_events_user_created_idx
+  on public.muse_connector_events(user_id, created_at desc);
+alter table public.muse_connector_events enable row level security;
+revoke all on public.muse_connector_events from anon, authenticated;
+grant select, insert on public.muse_connector_events to service_role;
+
+create or replace function public.capture_muse_publication_event()
+returns trigger
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $$
+declare
+  v_new jsonb := to_jsonb(new);
+  v_old jsonb := case when tg_op = 'UPDATE' then to_jsonb(old) else '{}'::jsonb end;
+  v_status text := coalesce(v_new ->> 'status', 'updated');
+  v_platform text := coalesce(v_new ->> 'platform', 'rede social');
+  v_id uuid := (v_new ->> 'id')::uuid;
+begin
+  if tg_op = 'UPDATE' and coalesce(v_new ->> 'status', '') is not distinct from coalesce(v_old ->> 'status', '') then
+    return new;
+  end if;
+
+  insert into public.muse_connector_events(user_id, source_type, source_id, event_type, message, payload)
+  values (
+    new.user_id,
+    'publication',
+    v_id,
+    'publication_' || regexp_replace(lower(v_status), '[^a-z0-9_]+', '_', 'g'),
+    'Uma publicação de ' || v_platform || ' teve seu status atualizado para: ' || v_status || '.',
+    jsonb_build_object('platform', v_platform, 'status', v_status, 'scheduled_at', v_new ->> 'scheduled_at')
+  );
+  return new;
+end;
+$$;
+
+drop trigger if exists capture_muse_publication_event on public.publications;
+create trigger capture_muse_publication_event
+after insert or update of status on public.publications
+for each row execute function public.capture_muse_publication_event();
