@@ -33,3 +33,28 @@ grant select,insert,update on public.workspace_preferences to authenticated;
 alter table public.telegram_publications add column if not exists recurrence text not null default 'none' check(recurrence in ('none','daily','weekly','monthly'));
 alter table public.telegram_publications add column if not exists recurrence_until timestamptz;
 alter table public.telegram_publications add column if not exists template_id uuid references public.content_snippets(id) on delete set null;
+
+-- Free plan quotas for saved content and planner cards; paid and owner accounts are unrestricted.
+create or replace function public.enforce_productivity_limits()
+returns trigger language plpgsql security definer set search_path = '' as $$
+declare v_plan text := 'free'; v_status text := 'free'; v_count bigint := 0; v_limit integer := 20; v_admin boolean := false;
+begin
+ select exists(select 1 from auth.users u where u.id=new.user_id and lower(coalesce(u.email,''))='instance.com@gmail.com') into v_admin;
+ if v_admin then return new; end if;
+ select p.plan,p.subscription_status into v_plan,v_status from public.profiles p where p.id=new.user_id;
+ if v_plan='complete' and v_status in ('active','trialing') then return new; end if;
+ if tg_table_name='content_snippets' then
+   select count(*) into v_count from public.content_snippets where user_id=new.user_id;
+   v_limit:=20;
+ else
+   select count(*) into v_count from public.content_ideas where user_id=new.user_id;
+   v_limit:=10;
+ end if;
+ if tg_op='UPDATE' and old.user_id=new.user_id then return new; end if;
+ if v_count>=v_limit then raise exception 'Limite do plano Free atingido: até % itens nesta área.',v_limit; end if;
+ return new;
+end; $$;
+drop trigger if exists enforce_content_snippet_limits on public.content_snippets;
+create trigger enforce_content_snippet_limits before insert on public.content_snippets for each row execute function public.enforce_productivity_limits();
+drop trigger if exists enforce_content_idea_limits on public.content_ideas;
+create trigger enforce_content_idea_limits before insert on public.content_ideas for each row execute function public.enforce_productivity_limits();
