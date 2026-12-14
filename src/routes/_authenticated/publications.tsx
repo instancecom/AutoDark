@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { Copy, Search, Send } from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
 import { Button } from "@/components/ui/button";
@@ -16,6 +16,7 @@ export const Route = createFileRoute("/_authenticated/publications")({
 });
 function Publications(){
  const data=Route.useLoaderData();
+ const router=useRouter();
  const duplicate=useServerFn(duplicateInstagramPublication);
  const [duplicating,setDuplicating]=useState<string|null>(null);
  const [status,setStatus]=useState("all"),[platform,setPlatform]=useState("all"),[query,setQuery]=useState(""),[period,setPeriod]=useState("all");
@@ -37,7 +38,7 @@ function Publications(){
   const scheduledAt=new Date(value);
   if(Number.isNaN(scheduledAt.getTime())||scheduledAt.getTime()<=Date.now()){toast.error("Escolha uma data futura válida.");return;}
   setDuplicating(publicationId);
-  try{const result=await duplicate({data:{publicationId,scheduledAt:scheduledAt.toISOString()}});if(!result.ok){toast.error(result.error??"Não foi possível duplicar.");return;}toast.success("Agendamento duplicado.");await Route.invalidate();}catch{toast.error("Não foi possível duplicar o agendamento.");}finally{setDuplicating(null);}
+  try{const result=await duplicate({data:{publicationId,scheduledAt:scheduledAt.toISOString()}});if(!result.ok){toast.error(result.error??"Não foi possível duplicar.");return;}toast.success("Agendamento duplicado.");await router.invalidate();}catch{toast.error("Não foi possível duplicar o agendamento.");}finally{setDuplicating(null);}
  }
  return <WorkspaceShell data={data}><div className="page-heading"><div><h1>Publicações<span className="text-primary">.</span></h1><p className="subtitle">Histórico do Instagram com filtros por status, formato, período e conteúdo.</p></div></div>
  <div className="mb-5 grid gap-2 rounded-xl border border-border p-3 sm:grid-cols-2 xl:grid-cols-4">
