@@ -43,7 +43,7 @@ export const sendEmailCampaign = createServerFn({ method: "POST" })
     if (!campaign.list_id || !campaign.subject?.trim() || !campaign.body_text?.trim()) {
       return { ok: false, error: "A campanha precisa ter lista, assunto e mensagem." };
     }
-    if (!["draft", "failed", "ready"].includes(campaign.status)) {
+    if (!["draft", "ready"].includes(campaign.status)) {
       return { ok: false, error: "Esta campanha já foi iniciada ou enviada." };
     }
 
@@ -62,10 +62,10 @@ export const sendEmailCampaign = createServerFn({ method: "POST" })
     if (!recipients.length) return { ok: false, error: "Não há contatos com consentimento ativo nesta lista." };
     if (recipients.length > 500) return { ok: false, error: "Esta versão permite até 500 destinatários por campanha. Divida a audiência em listas menores." };
 
-    const { error: lockError } = await supabaseAdmin.from("email_campaigns" as any)
+    const { data: locked, error: lockError } = await supabaseAdmin.from("email_campaigns" as any)
       .update({ status: "sending", recipient_count: recipients.length })
-      .eq("id", campaign.id).eq("user_id", context.userId).in("status", ["draft", "failed", "ready"]);
-    if (lockError) return { ok: false, error: "Não foi possível iniciar a campanha." };
+      .eq("id", campaign.id).eq("user_id", context.userId).in("status", ["draft", "ready"]).select("id").maybeSingle();
+    if (lockError || !locked) return { ok: false, error: "Esta campanha já foi iniciada. Atualize a página antes de tentar novamente." };
 
     const tokens = recipients.map((contact: { id: string }) => ({
       token: crypto.randomUUID(), user_id: context.userId, contact_id: contact.id,
