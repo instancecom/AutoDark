@@ -327,7 +327,6 @@ export interface FileRouteTypes {
     | '/_authenticated/automations'
     | '/_authenticated/links'
     | '/_authenticated/ai-influencers'
-    | '/_authenticated/ai-influencers'
     | '/_authenticated/videos'
     | '/api/public/instagram/callback'
     | '/api/public/instagram/start'
@@ -425,7 +424,6 @@ declare module '@tanstack/react-router' {
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/studio': { id: '/_authenticated/studio'; path: '/studio'; fullPath: '/studio'; preLoaderRoute: typeof AuthenticatedStudioRouteImport; parentRoute: typeof AuthenticatedRouteRoute }
-    '/_authenticated/ai-influencers': { id: '/_authenticated/ai-influencers'; path: '/ai-influencers'; fullPath: '/ai-influencers'; preLoaderRoute: typeof AuthenticatedAIInfluencersRouteImport; parentRoute: typeof AuthenticatedRouteRoute }
     '/_authenticated/ai-influencers': { id: '/_authenticated/ai-influencers'; path: '/ai-influencers'; fullPath: '/ai-influencers'; preLoaderRoute: typeof AuthenticatedAIInfluencersRouteImport; parentRoute: typeof AuthenticatedRouteRoute }
     '/_authenticated/settings': {
       id: '/_authenticated/settings'
