@@ -2267,3 +2267,24 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .network-activity-bar { grid-column:1; }
   .network-activity-count { grid-column:2; }
 }
+
+
+/* Dashboard analytics charts */
+.analytics-heading { align-items:flex-end; }
+.analytics-range { display:flex; flex:0 0 auto; gap:4px; padding:4px; border:1px solid var(--border); border-radius:10px; background:var(--card); }
+.analytics-range button { min-height:31px; padding:0 11px; border:0; border-radius:7px; color:var(--muted-foreground); background:transparent; font-size:10px; font-weight:700; cursor:pointer; }
+.analytics-range button:hover { color:var(--foreground); }
+.analytics-range button.active { color:var(--primary-foreground); background:var(--primary); }
+.analytics-summary { display:flex; align-items:baseline; gap:9px; margin:0 0 10px; }
+.analytics-summary strong { color:var(--foreground); font-size:25px; line-height:1; letter-spacing:-.05em; }
+.analytics-summary span { color:var(--muted-foreground); font-size:10px; }
+.analytics-chart-card { min-width:0; padding:16px 12px 10px; border:1px solid var(--border); border-radius:13px; background:var(--card); }
+.analytics-bar-card { padding-top:18px; }
+.analytics-empty { display:grid; min-height:250px; place-items:center; color:var(--muted-foreground); font-size:12px; }
+@media(max-width:600px) {
+  .analytics-heading { align-items:flex-start; flex-direction:column; gap:13px; }
+  .analytics-range { width:100%; }
+  .analytics-range button { flex:1; }
+  .analytics-chart-card { padding:12px 5px 7px; }
+  .analytics-summary { margin-bottom:8px; }
+}
