@@ -1,6 +1,7 @@
 User-agent: *
 Allow: /
 Disallow: /auth
+Disallow: /email-unsubscribe
 Disallow: /reset-password
 Disallow: /dashboard
 Disallow: /organization
