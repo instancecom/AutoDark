@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import type { WorkspaceData } from "@/lib/workspace";
 import { WorkspaceShell, Accounts } from "./workspace-shell";
+import { MuseConnectorSettings } from "./muse-connector-settings";
 export function SettingsPage({ data, instagramResult = "" }: { data: WorkspaceData; instagramResult?: string }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
@@ -210,6 +211,7 @@ export function SettingsPage({ data, instagramResult = "" }: { data: WorkspaceDa
               ) : null}
             </div>
           </section>
+          <MuseConnectorSettings enabled={data.isAdmin || paidActive} />
           <h2 className="text-sm font-bold mb-6">Contas sociais</h2>
           <Accounts accounts={data.accounts} />
           <div className="mt-4 space-y-2">
