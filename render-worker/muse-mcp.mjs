@@ -128,7 +128,7 @@ function textResult(value, isError = false) {
 async function callTool(user, name, args = {}) {
   const canRead = (user.scopes || []).includes("read");
   const canWrite = (user.scopes || []).includes("write");
-  if (name.startsWith("autodark_get_") || name === "autodark_list_short_links") {
+  if (name.startsWith("autodark_get_") || name === "autodark_list_short_links" || name === "autodark_list_notifications") {
     if (!canRead) throw new Error("This connection does not have read permission.");
   } else if (!canWrite) {
     throw new Error("This connection does not have write permission.");
