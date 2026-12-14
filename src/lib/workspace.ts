@@ -52,8 +52,12 @@ export const getWorkspace = createServerFn({ method: "GET" })
       return { ...item, url };
     };
 
+    const userEmail = typeof context.claims.email === "string" ? context.claims.email.toLowerCase() : "";
+    const isAdmin = userEmail === "instance.com@gmail.com";
+
     return {
       profile: profile.data,
+      isAdmin,
       userId: context.userId,
       channelId,
       videos: videoRows.map((video: any) => withSignedUrl(video, videoUrls)),
