@@ -78,3 +78,14 @@ grant select, insert, update, delete on public.email_campaigns to authenticated;
 
 comment on table public.email_contacts is 'Contatos de e-mail pertencentes exclusivamente ao usuário; consent_status controla elegibilidade para campanhas.';
 comment on table public.email_campaigns is 'Campanhas de e-mail isoladas por usuário; nesta etapa são criadas e preparadas como rascunhos.';
+
+-- One-time, opaque unsubscribe links. Only trusted server-side code may read or mutate tokens.
+create table if not exists public.email_unsubscribe_tokens (
+  token uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  contact_id uuid not null,
+  created_at timestamptz not null default now(),
+  foreign key (contact_id, user_id) references public.email_contacts(id, user_id) on delete cascade
+);
+alter table public.email_unsubscribe_tokens enable row level security;
+revoke all on public.email_unsubscribe_tokens from public, anon, authenticated;
