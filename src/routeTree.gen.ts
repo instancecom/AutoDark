@@ -31,6 +31,7 @@ import { Route as AuthenticatedStudioRouteImport } from './routes/_authenticated
 import { Route as AuthenticatedTelegramRouteImport } from './routes/_authenticated/telegram'
 import { Route as AuthenticatedWhatsappRouteImport } from './routes/_authenticated/whatsapp'
 import { Route as AuthenticatedYoutubeRouteImport } from './routes/_authenticated/youtube'
+import { Route as AuthenticatedChatbotsRouteImport } from './routes/_authenticated/chatbots'
 import { Route as AuthenticatedVideosRouteImport } from './routes/_authenticated/videos'
 import { Route as ApiPublicInstagramCallbackRouteImport } from './routes/api/public/instagram/callback'
 import { Route as ApiPublicInstagramStartRouteImport } from './routes/api/public/instagram/start'
@@ -89,6 +90,7 @@ const AuthenticatedScheduleRoute = AuthenticatedScheduleRouteImport.update({
 const AuthenticatedStudioRoute = AuthenticatedStudioRouteImport.update({ id: '/studio', path: '/studio', getParentRoute: () => AuthenticatedRouteRoute } as any)
 const AuthenticatedWhatsappRoute = AuthenticatedWhatsappRouteImport.update({ id: '/whatsapp', path: '/whatsapp', getParentRoute: () => AuthenticatedRouteRoute } as any)
 const AuthenticatedYoutubeRoute = AuthenticatedYoutubeRouteImport.update({ id: '/youtube', path: '/youtube', getParentRoute: () => AuthenticatedRouteRoute } as any)
+const AuthenticatedChatbotsRoute = AuthenticatedChatbotsRouteImport.update({ id: '/chatbots', path: '/chatbots', getParentRoute: () => AuthenticatedRouteRoute } as any)
 const AuthenticatedTelegramRoute = AuthenticatedTelegramRouteImport.update({
   id: '/telegram',
   path: '/telegram',
@@ -144,6 +146,7 @@ export interface FileRoutesByFullPath {
   '/telegram': typeof AuthenticatedTelegramRoute
   '/whatsapp': typeof AuthenticatedWhatsappRoute
   '/youtube': typeof AuthenticatedYoutubeRoute
+  '/chatbots': typeof AuthenticatedChatbotsRoute
   '/whatsapp': typeof AuthenticatedWhatsappRoute
   '/videos': typeof AuthenticatedVideosRoute
   '/api/public/instagram/callback': typeof ApiPublicInstagramCallbackRoute
@@ -436,6 +439,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedTelegramRoute: typeof AuthenticatedTelegramRoute
   AuthenticatedWhatsappRoute: typeof AuthenticatedWhatsappRoute
   AuthenticatedYoutubeRoute: typeof AuthenticatedYoutubeRoute
+  AuthenticatedChatbotsRoute: typeof AuthenticatedChatbotsRoute
   AuthenticatedVideosRoute: typeof AuthenticatedVideosRoute
 }
 
@@ -452,6 +456,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedTelegramRoute: AuthenticatedTelegramRoute,
   AuthenticatedWhatsappRoute: AuthenticatedWhatsappRoute,
   AuthenticatedYoutubeRoute: AuthenticatedYoutubeRoute,
+  AuthenticatedChatbotsRoute,
   AuthenticatedVideosRoute: AuthenticatedVideosRoute,
 }
 
