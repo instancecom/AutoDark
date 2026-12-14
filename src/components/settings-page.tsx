@@ -21,6 +21,9 @@ export function SettingsPage({ data, instagramResult = "" }: { data: WorkspaceDa
   const [checkoutBusy, setCheckoutBusy] = useState(false);
   const [cancelBusy, setCancelBusy] = useState(false);
   const billing = data.profile as (NonNullable<typeof data.profile> & { plan?: string; subscription_status?: string; subscription_ends_at?: string | null; cakto_subscription_id?: string | null }) | null;
+  const paidActive = billing?.plan === "complete" && ["active", "trialing"].includes(billing.subscription_status ?? "");
+  const connectedInstagramCount = data.accounts.filter((account) => account.platform === "instagram" && account.status === "connected").length;
+  const instagramLimitReached = !data.isAdmin && !paidActive && connectedInstagramCount >= 1;
   const instagramAccounts = data.accounts.filter((a) => a.platform === "instagram");
   const connectedAccounts = instagramAccounts.filter((a) => a.status === "connected");
   const connected = connectedAccounts.length > 0;
@@ -191,14 +194,16 @@ export function SettingsPage({ data, instagramResult = "" }: { data: WorkspaceDa
             <div className="flex items-center justify-between gap-3">
               <div>
                 <span className="eyebrow">SUA ASSINATURA</span>
-                <h2 className="text-lg font-bold mt-1">{billing?.plan === "complete" ? "Plano Completo" : "Plano Free"}</h2>
-                <p className="subtitle mt-1">{billing?.plan === "complete" ? "Acesso aos recursos completos da AutoDark." : "Você está usando a experiência gratuita."}</p>
+                <h2 className="text-lg font-bold mt-1">{data.isAdmin ? "Administrador" : paidActive ? "Plano Completo" : "Plano Free"}</h2>
+                <p className="subtitle mt-1">{data.isAdmin ? "Acesso irrestrito a todos os recursos atuais e futuros da AutoDark." : paidActive ? "Acesso aos recursos completos da AutoDark." : "Experiência gratuita com limites de uso por recurso."}</p>
               </div>
               <CreditCard className="text-primary" size={22}/>
             </div>
             <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
               <span className="text-xs text-muted-foreground">{billing?.subscription_status === "active" ? "Assinatura ativa" : billing?.subscription_status === "past_due" ? "Pagamento pendente" : billing?.subscription_status === "canceled" ? "Assinatura cancelada" : "Sem cobrança recorrente"}</span>
-              {billing?.plan !== "complete" ? (
+              {data.isAdmin ? (
+                <span className="text-xs font-semibold text-primary">Acesso total liberado</span>
+              ) : !paidActive ? (
                 <Button onClick={subscribe} disabled={checkoutBusy}>{checkoutBusy ? "Preparando…" : "Assinar Completo · R$ 29,90/mês"}</Button>
               ) : billing?.cakto_subscription_id ? (
                 <Button variant="outline" onClick={cancelSubscription} disabled={cancelBusy}>{cancelBusy ? "Enviando…" : "Cancelar assinatura"}</Button>
@@ -213,7 +218,8 @@ export function SettingsPage({ data, instagramResult = "" }: { data: WorkspaceDa
               {account.status === "connected" && <Button variant="ghost" size="sm" onClick={() => disconnectInstagram(account.id)} aria-label={`Desconectar @${account.username ?? account.provider_account_id}`}><Trash2 /> Desconectar</Button>}
             </div>)}
           </div>
-          <Button className="mt-5" disabled={connecting} onClick={connectInstagram}>
+          {instagramLimitReached && <p className="subtitle mt-4">O plano Free permite conectar 1 conta Instagram. Faça upgrade para conectar até 5 contas.</p>}
+          <Button className="mt-5" disabled={connecting || instagramLimitReached} onClick={connectInstagram}>
             <Instagram /> {connecting ? "Conectando…" : "Adicionar conta Instagram"}
           </Button>
           {messages[instagramResult] && <p className="subtitle mt-4" role="status">{messages[instagramResult]}</p>}
