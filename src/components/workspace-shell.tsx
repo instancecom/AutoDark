@@ -43,11 +43,11 @@ const navigation = navigationGroups.flatMap((group) => group.items);
 export function Brand() { return <img className="brand-logo" src="/autodark-logo.png" alt="AutoDark — Crie. Agende. Publique. Automaticamente." />; }
 export function WorkspaceShell({ children, data }: { children: ReactNode; data?: WorkspaceData }) {
   const [open,setOpen] = useState(false);
-  const [theme,setTheme] = useState<'dark' | 'light'>(() => {
-    if (typeof window === 'undefined') return 'dark';
-    return window.localStorage.getItem('autodark-theme') === 'light' ? 'light' : 'dark';
-  });
+  const [theme,setTheme] = useState<'dark' | 'light'>('dark');
   const toggleTheme = () => setTheme(current => current === 'dark' ? 'light' : 'dark');
+  useEffect(() => {
+    if (window.localStorage.getItem('autodark-theme') === 'light') setTheme('light');
+  }, []);
   useEffect(() => {
     document.documentElement.classList.toggle('light', theme === 'light');
     document.documentElement.classList.toggle('dark', theme === 'dark');
