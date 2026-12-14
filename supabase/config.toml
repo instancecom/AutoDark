@@ -14,3 +14,6 @@ verify_jwt = false
 
 [functions.support-chatbot]
 verify_jwt = false
+
+[functions.ai-influencers]
+verify_jwt = false
