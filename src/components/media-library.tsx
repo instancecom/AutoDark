@@ -171,14 +171,14 @@ export function MediaLibrary({ data, kind }: { data: WorkspaceData; kind: "video
   }
   async function remove(ids: string[]) {
     if (!window.confirm(`Mover ${ids.length} arquivo(s) para a lixeira?`)) return;
-    const result = await supabase.from(kind).update({deleted_at:new Date().toISOString()}).in("id",ids).eq("user_id",data.userId);
+    const result = await supabase.from(kind as any).update({deleted_at:new Date().toISOString()}).in("id",ids).eq("user_id",data.userId);
     if(result.error){toast.error("Não foi possível mover os arquivos para a lixeira.");return;}
     toast.success(ids.length===1?"Arquivo movido para a lixeira.":`${ids.length} arquivos movidos para a lixeira.`);
     setSelected([]);
     await Promise.all([router.invalidate(),loadTrash()]);
   }
   async function restoreItem(id:string){
-    const {error}=await supabase.from(kind).update({deleted_at:null}).eq("id",id).eq("user_id",data.userId);
+    const {error}=await supabase.from(kind as any).update({deleted_at:null}).eq("id",id).eq("user_id",data.userId);
     if(error){toast.error("Não foi possível restaurar o arquivo.");return;}
     toast.success("Arquivo restaurado.");
     await Promise.all([router.invalidate(),loadTrash()]);
