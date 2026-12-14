@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { rescheduleInstagramPublication } from "@/lib/publication.functions";
+import { cancelInstagramPublications, rescheduleInstagramPublication } from "@/lib/publication.functions";
 import { CalendarDays, CheckCircle2, Circle, Eye, Bell, Gauge, FileText, Layers, ArrowRight, X, GripVertical, Plus, Trash2, RefreshCw } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -33,6 +33,7 @@ function captionFor(metadata: unknown) {
 export function OrganizationPage({ data }: { data: WorkspaceData }) {
   const router = useRouter();
   const rescheduleInstagram = useServerFn(rescheduleInstagramPublication);
+  const cancelInstagram = useServerFn(cancelInstagramPublications);
   const [tab, setTab] = useState<Tab>("preview");
   const [selected, setSelected] = useState<string[]>([]);
   const [telegram, setTelegram] = useState<TelegramItem[]>([]);
@@ -72,7 +73,7 @@ export function OrganizationPage({ data }: { data: WorkspaceData }) {
     const igIds = selected.filter(id => queuedInstagram.some(p => p.id === id));
     const tgIds = selected.filter(id => queuedTelegram.some(p => p.id === id));
     let failed = false;
-    if (igIds.length) { const r = await supabase.from("publications" as any).update({ status: "cancelled" }).eq("user_id", data.userId).in("id", igIds); failed ||= Boolean(r.error); }
+    if (igIds.length) { const result = await cancelInstagram({ data: { publicationIds: igIds } }); failed ||= !result.ok; }
     if (tgIds.length) { const r = await supabase.from("telegram_publications" as any).update({ status: "cancelled" }).eq("user_id", data.userId).in("id", tgIds); failed ||= Boolean(r.error); }
     if (failed) toast.error("Não foi possível cancelar todos os itens selecionados.");
     else toast.success("Agendamentos selecionados cancelados.");
