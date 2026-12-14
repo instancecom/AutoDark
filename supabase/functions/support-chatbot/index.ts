@@ -54,8 +54,10 @@ Deno.serve(async (req) => {
       if(error||!created) throw error??new Error("Não foi possível iniciar a conversa.");
       conversationId=created.id;
     }
-    if(body.visitor_name||body.visitor_email||body.visitor_phone) await db.from("support_chatbot_conversations").update({visitor_name:String(body.visitor_name??"").slice(0,120)||null,visitor_email:String(body.visitor_email??"").slice(0,254)||null,visitor_phone:String(body.visitor_phone??"").slice(0,40)||null}).eq("id",conversationId).eq("chatbot_id",bot.id);\n    const {error:visitorError}=await db.from("support_chatbot_messages").insert({conversation_id:conversationId,user_id:bot.user_id,sender:"visitor",content:message});
+    if(body.visitor_name||body.visitor_email||body.visitor_phone) await db.from("support_chatbot_conversations").update({visitor_name:String(body.visitor_name??"").slice(0,120)||null,visitor_email:String(body.visitor_email??"").slice(0,254)||null,visitor_phone:String(body.visitor_phone??"").slice(0,40)||null}).eq("id",conversationId).eq("chatbot_id",bot.id);
+    const {error:visitorError}=await db.from("support_chatbot_messages").insert({conversation_id:conversationId,user_id:bot.user_id,sender:"visitor",content:message});
     if(visitorError) throw visitorError;
+    if(body.conversation_id){const {data:current}=await db.from("support_chatbot_conversations").select("status").eq("id",conversationId).maybeSingle();if(current?.status==="human")return json({conversation_id:conversationId,reply:"Sua mensagem foi encaminhada para a equipe de atendimento. Em breve alguém continuará esta conversa."});}
     await db.from("support_chatbot_conversations").update({updated_at:new Date().toISOString()}).eq("id",conversationId);
     const {data:knowledge,error:knowledgeError}=await db.from("support_chatbot_knowledge").select("title,content").eq("chatbot_id",bot.id).order("created_at",{ascending:false}).limit(40);
     if(knowledgeError) throw knowledgeError;
