@@ -222,6 +222,7 @@ export interface FileRoutesById {
   '/_authenticated/automations': typeof AuthenticatedAutomationsRoute
   '/_authenticated/links': typeof AuthenticatedLinksRoute
   '/r/$code': typeof ShortLinkRedirectRoute
+  '/p/$slug': typeof BioPublicRoute
   '/_authenticated/videos': typeof AuthenticatedVideosRoute
   '/api/public/instagram/callback': typeof ApiPublicInstagramCallbackRoute
   '/api/public/instagram/start': typeof ApiPublicInstagramStartRoute
