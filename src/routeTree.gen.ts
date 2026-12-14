@@ -35,6 +35,7 @@ import { Route as AuthenticatedChatbotsRouteImport } from './routes/_authenticat
 import { Route as AuthenticatedAutomationsRouteImport } from './routes/_authenticated/automations'
 import { Route as AuthenticatedLinksRouteImport } from './routes/_authenticated/links'
 import { Route as ShortLinkRedirectRouteImport } from './routes/r/$code'
+import { Route as BioPublicRouteImport } from './routes/p/$slug'
 import { Route as AuthenticatedVideosRouteImport } from './routes/_authenticated/videos'
 import { Route as ApiPublicInstagramCallbackRouteImport } from './routes/api/public/instagram/callback'
 import { Route as ApiPublicInstagramStartRouteImport } from './routes/api/public/instagram/start'
@@ -97,6 +98,7 @@ const AuthenticatedChatbotsRoute = AuthenticatedChatbotsRouteImport.update({ id:
 const AuthenticatedAutomationsRoute = AuthenticatedAutomationsRouteImport.update({ id: '/automations', path: '/automations', getParentRoute: () => AuthenticatedRouteRoute } as any)
 const AuthenticatedLinksRoute = AuthenticatedLinksRouteImport.update({ id: '/links', path: '/links', getParentRoute: () => AuthenticatedRouteRoute } as any)
 const ShortLinkRedirectRoute = ShortLinkRedirectRouteImport.update({ id: '/r/$code', path: '/r/$code', getParentRoute: () => rootRouteImport } as any)
+const BioPublicRoute = BioPublicRouteImport.update({ id: '/p/$slug', path: '/p/$slug', getParentRoute: () => rootRouteImport } as any)
 const AuthenticatedTelegramRoute = AuthenticatedTelegramRouteImport.update({
   id: '/telegram',
   path: '/telegram',
@@ -156,6 +158,7 @@ export interface FileRoutesByFullPath {
   '/automations': typeof AuthenticatedAutomationsRoute
   '/links': typeof AuthenticatedLinksRoute
   '/r/$code': typeof ShortLinkRedirectRoute
+  '/p/$slug': typeof BioPublicRoute
   '/whatsapp': typeof AuthenticatedWhatsappRoute
   '/videos': typeof AuthenticatedVideosRoute
   '/api/public/instagram/callback': typeof ApiPublicInstagramCallbackRoute
@@ -185,6 +188,7 @@ export interface FileRoutesByTo {
   '/automations': typeof AuthenticatedAutomationsRoute
   '/links': typeof AuthenticatedLinksRoute
   '/r/$code': typeof ShortLinkRedirectRoute
+  '/p/$slug': typeof BioPublicRoute
   '/videos': typeof AuthenticatedVideosRoute
   '/api/public/instagram/callback': typeof ApiPublicInstagramCallbackRoute
   '/api/public/instagram/start': typeof ApiPublicInstagramStartRoute
@@ -218,6 +222,7 @@ export interface FileRoutesById {
   '/_authenticated/automations': typeof AuthenticatedAutomationsRoute
   '/_authenticated/links': typeof AuthenticatedLinksRoute
   '/r/$code': typeof ShortLinkRedirectRoute
+  '/p/$slug': typeof BioPublicRoute
   '/_authenticated/videos': typeof AuthenticatedVideosRoute
   '/api/public/instagram/callback': typeof ApiPublicInstagramCallbackRoute
   '/api/public/instagram/start': typeof ApiPublicInstagramStartRoute
@@ -230,6 +235,7 @@ export interface FileRouteTypes {
     | '/'
     | '/links'
     | '/r/$code'
+    | '/p/$slug'
     | '/auth'
     | '/reset-password'
     | '/privacy'
@@ -279,6 +285,7 @@ export interface FileRouteTypes {
     | '/automations'
     | '/links'
     | '/r/$code'
+    | '/p/$slug'
     | '/videos'
     | '/api/public/instagram/callback'
     | '/api/public/instagram/start'
@@ -287,6 +294,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/r/$code'
+    | '/p/$slug'
     | '/'
     | '/_authenticated'
     | '/auth'
@@ -334,6 +342,7 @@ export interface RootRouteChildren {
   ApiPublicJobsPublishRoute: typeof ApiPublicJobsPublishRoute
   ApiPublicResendWebhookRoute: typeof ApiPublicResendWebhookRoute
   ShortLinkRedirectRoute: typeof ShortLinkRedirectRoute
+  BioPublicRoute: typeof BioPublicRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -372,6 +381,7 @@ declare module '@tanstack/react-router' {
     '/api/public/meta/data-deletion': { id: '/api/public/meta/data-deletion'; path: '/api/public/meta/data-deletion'; fullPath: '/api/public/meta/data-deletion'; preLoaderRoute: typeof ApiPublicMetaDataDeletionRouteImport; parentRoute: typeof rootRouteImport }
     '/api/public/meta/deauthorize': { id: '/api/public/meta/deauthorize'; path: '/api/public/meta/deauthorize'; fullPath: '/api/public/meta/deauthorize'; preLoaderRoute: typeof ApiPublicMetaDeauthorizeRouteImport; parentRoute: typeof rootRouteImport }
     '/r/$code': { id: '/r/$code'; path: '/r/$code'; fullPath: '/r/$code'; preLoaderRoute: typeof ShortLinkRedirectRouteImport; parentRoute: typeof rootRouteImport }
+    '/p/$slug': { id: '/p/$slug'; path: '/p/$slug'; fullPath: '/p/$slug'; preLoaderRoute: typeof BioPublicRouteImport; parentRoute: typeof rootRouteImport }
   '/email-unsubscribe': { id: '/email-unsubscribe'; path: '/email-unsubscribe'; fullPath: '/email-unsubscribe'; preLoaderRoute: typeof EmailUnsubscribeRouteImport; parentRoute: typeof rootRouteImport }
     '/_authenticated/reports': { id: '/_authenticated/reports'; path: '/reports'; fullPath: '/reports'; preLoaderRoute: typeof AuthenticatedReportsRouteImport; parentRoute: typeof AuthenticatedRouteRoute }
     '/_authenticated/organization': { id: '/_authenticated/organization'; path: '/organization'; fullPath: '/organization'; preLoaderRoute: typeof AuthenticatedOrganizationRouteImport; parentRoute: typeof AuthenticatedRouteRoute }
@@ -500,6 +510,7 @@ const AuthenticatedRouteRouteWithChildren =
 const rootRouteChildren: RootRouteChildren = {
   EmailUnsubscribeRoute: EmailUnsubscribeRoute,
   ShortLinkRedirectRoute,
+  BioPublicRoute,
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
