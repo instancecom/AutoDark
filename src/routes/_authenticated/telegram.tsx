@@ -8,5 +8,6 @@ export const Route = createFileRoute("/_authenticated/telegram")({
   }),
   head: () => pageHead("Telegram", "Gerencie seus grupos, canais e publicações do Telegram."),
   loader: ({ location }) => getWorkspace({ data: { channelId: new URLSearchParams(location.searchStr).get("channel") || undefined } }),
+  staleTime: 15_000,
   component: () => <TelegramPage data={Route.useLoaderData()} />,
 });

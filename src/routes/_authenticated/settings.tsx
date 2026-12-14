@@ -9,5 +9,6 @@ export const Route = createFileRoute("/_authenticated/settings")({
   head: () =>
     pageHead("Configurações", "Gerencie seu perfil, segurança e contas sociais na AutoDark."),
   loader: ({ location }) => getWorkspace({ data: { channelId: new URLSearchParams(location.searchStr).get("channel") || undefined } }),
+  staleTime: 15_000,
   component: () => <SettingsPage data={Route.useLoaderData()} instagramResult={Route.useSearch().instagram} />,
 });
