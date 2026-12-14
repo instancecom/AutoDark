@@ -7,7 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 export function MuseConnectorSettings({ enabled }: { enabled: boolean }) {
   const [busy, setBusy] = useState(false);
   const [token, setToken] = useState("");
-  const endpoint = import.meta.env["VITE_MUSE_CONNECTOR_URL"] || "";
+  const endpoint = (import.meta.env as Record<string, string | undefined>)["VITE_MUSE_CONNECTOR_URL"] || "";
 
   async function createToken() {
     setBusy(true);
