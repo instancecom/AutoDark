@@ -95,6 +95,8 @@ export function pageHead(title: string, description: string) {
       { property: "og:title", content: `${title} · AutoDark` },
       { property: "og:description", content: description },
       { property: "og:type", content: "website" },
+      { property: "og:site_name", content: "AutoDark" },
+      { property: "og:locale", content: "pt_BR" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
   };
