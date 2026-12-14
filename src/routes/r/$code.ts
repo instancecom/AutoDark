@@ -9,7 +9,7 @@ export const Route = createFileRoute("/r/$code")({
         try {
           const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
           const { data: link, error } = await supabaseAdmin.from("short_links" as any)
-            .select("id,destination_url,variant_b_url,is_active").eq("code", code).maybeSingle();
+            .select("id,destination_url,variant_b_url,is_active,clicks_count").eq("code", code).maybeSingle();
           if (error || !link || !link.is_active) return new Response("Este link não está disponível.", { status: 404 });
           const userAgent = request.headers.get("user-agent") ?? "";
           const device_type = /tablet|ipad/i.test(userAgent) ? "tablet" : /mobile|android|iphone/i.test(userAgent) ? "mobile" : userAgent ? "desktop" : "other";
@@ -20,7 +20,7 @@ export const Route = createFileRoute("/r/$code")({
             referrer: request.headers.get("referer")?.slice(0, 500) ?? null,
           });
           await supabaseAdmin.from("short_links" as any).update({
-            clicks_count: (link as any).clicks_count ? (link as any).clicks_count + 1 : undefined,
+            clicks_count: Number((link as any).clicks_count ?? 0) + 1,
             last_clicked_at: new Date().toISOString(),
           }).eq("id", link.id);
           return Response.redirect(destination, 302);
