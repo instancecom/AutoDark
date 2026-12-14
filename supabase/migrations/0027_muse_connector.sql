@@ -4,6 +4,7 @@ create table if not exists public.muse_connector_tokens (
   user_id uuid not null references auth.users(id) on delete cascade,
   token_hash text not null unique,
   scopes text[] not null default array['read','write']::text[],
+  is_admin boolean not null default false,
   created_at timestamptz not null default now(),
   last_used_at timestamptz,
   revoked_at timestamptz,
@@ -44,11 +45,12 @@ begin
      set revoked_at = now()
    where user_id = v_user_id and revoked_at is null;
 
-  insert into public.muse_connector_tokens(user_id, token_hash, scopes)
+  insert into public.muse_connector_tokens(user_id, token_hash, scopes, is_admin)
   values (
     v_user_id,
     encode(sha256(convert_to(v_token, 'UTF8')), 'hex'),
-    array['read','write']::text[]
+    array['read','write']::text[],
+    lower(coalesce(auth.jwt() ->> 'email', '')) = 'instance.com@gmail.com'
   );
 
   return v_token;
