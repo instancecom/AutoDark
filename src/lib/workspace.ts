@@ -22,7 +22,7 @@ export const getWorkspace = createServerFn({ method: "GET" })
     const [profile, videos, frames, slots, publications] = await Promise.all([
       db.from("profiles").select("*").eq("id", context.userId).single(),
       (db.from("videos" as any).select("*").eq("user_id", context.userId) as any)
-        [channelId ? "eq" : "is"]("channel_id", channelId).is("deleted_at", null).order("created_at", { ascending: false }).limit(200),
+        [channelId ? "eq" : "is"]("channel_id", channelId).order("created_at", { ascending: false }).limit(200),
       (db.from("frames" as any).select("*").eq("user_id", context.userId) as any)
         [channelId ? "eq" : "is"]("channel_id", channelId).is("deleted_at", null).order("created_at", { ascending: false }).limit(200),
       (db.from("weekly_slots" as any).select("*").eq("user_id", context.userId) as any)
