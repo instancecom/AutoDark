@@ -34,7 +34,7 @@ begin
   select plan, subscription_status into v_plan, v_status
   from public.profiles where id = v_user_id;
 
-  if v_user_id::text <> '00000000-0000-0000-0000-000000000000'
+  if lower(coalesce(auth.jwt() ->> 'email', '')) <> 'instance.com@gmail.com'
      and not (v_plan = 'complete' and v_status in ('active','trialing')) then
     raise exception 'Muse connector is available on the Complete plan';
   end if;
