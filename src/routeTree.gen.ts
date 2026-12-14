@@ -32,6 +32,7 @@ import { Route as AuthenticatedVideosRouteImport } from './routes/_authenticated
 import { Route as ApiPublicInstagramCallbackRouteImport } from './routes/api/public/instagram/callback'
 import { Route as ApiPublicInstagramStartRouteImport } from './routes/api/public/instagram/start'
 import { Route as ApiPublicJobsPublishRouteImport } from './routes/api/public/jobs/publish'
+import { Route as ApiPublicResendWebhookRouteImport } from './routes/api/public/resend/webhook'
 
 const EmailUnsubscribeRoute = EmailUnsubscribeRouteImport.update({ id: '/email-unsubscribe', path: '/email-unsubscribe', getParentRoute: () => rootRouteImport } as any)
 const IndexRoute = IndexRouteImport.update({
@@ -136,7 +137,8 @@ export interface FileRoutesByFullPath {
   '/videos': typeof AuthenticatedVideosRoute
   '/api/public/instagram/callback': typeof ApiPublicInstagramCallbackRoute
   '/api/public/instagram/start': typeof ApiPublicInstagramStartRoute
-  '/api/public/jobs/publish': typeof ApiPublicJobsPublishRoute
+  '/api/public/jobs/publish': typeof ApiPublicJobsPublishRoute,
+  '/api/public/resend/webhook': typeof ApiPublicResendWebhookRoute
 }
 export interface FileRoutesByTo {
   '/email-unsubscribe': typeof EmailUnsubscribeRoute
