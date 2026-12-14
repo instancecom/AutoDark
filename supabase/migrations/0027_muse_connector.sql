@@ -36,7 +36,7 @@ begin
   from public.profiles where id = v_user_id;
 
   if lower(coalesce(auth.jwt() ->> 'email', '')) <> 'instance.com@gmail.com'
-     and not (v_plan = 'complete' and v_status in ('active','trialing')) then
+     and not coalesce(v_plan = 'complete' and v_status in ('active','trialing'), false) then
     raise exception 'Muse connector is available on the Complete plan';
   end if;
 
