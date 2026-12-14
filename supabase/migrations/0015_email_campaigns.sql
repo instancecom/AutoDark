@@ -17,6 +17,7 @@ create table if not exists public.email_contacts (
   normalized_email text not null,
   first_name text not null default '',
   consent_status text not null default 'subscribed' check (consent_status in ('subscribed','unsubscribed','pending')),
+  consented_at timestamptz,
   source text not null default 'manual' check (source in ('manual','csv','import')),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
