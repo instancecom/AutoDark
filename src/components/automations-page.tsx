@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Activity, ArrowDown, ArrowUp, Bell, BookOpen, Check, ChevronRight, CircleHelp, Clock3, Copy, GitBranch, Mail, MessageCircle, MoreHorizontal, Play, Plus, Save, Search, Settings2, Sparkles, Trash2, Workflow, Zap } from "lucide-react";
+import { Activity, ArrowDown, ArrowUp, Bell, BookOpen, Check, ChevronRight, CircleHelp, Clock3, Copy, GitBranch, Mail, MessageCircle, MoreHorizontal, Plus, Save, Search, Settings2, Sparkles, Trash2, Workflow, Zap } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -63,7 +63,7 @@ export function AutomationsPage({data}:{data:WorkspaceData}){
   setRuns((r.data??[]) as any[]);setLoading(false);
  },[]);
  useEffect(()=>{void load();},[load]);
- useEffect(()=>{if(selected){setName(selected.name);setDescription(selected.description);setSteps(selected.steps);setSelectedStep(selected.steps[0]?.id??"");}},[selectedId]);
+ useEffect(()=>{if(selected){setName(selected.name);setDescription(selected.description);setSteps(selected.steps);setSelectedStep(selected.steps[0]?.id??"");}},[selected,selectedId]);
  const counts=useMemo(()=>({total:flows.length,drafts:flows.filter(f=>f.status==="draft").length,ready:flows.filter(f=>f.status==="ready").length,paused:flows.filter(f=>f.status==="paused").length}),[flows]);
  function newFlow(){setSelectedId("");setName("Nova automação");setDescription("");setSteps([makeStep("trigger_manual")]);setSelectedStep("");setTab("flows");}
  function useTemplate(t:typeof templates[number]){setSelectedId("");setName(t.name);setDescription(t.desc);const s=[makeStep(t.trigger),...t.steps.map(([type,title])=>makeStep(type,title))];setSteps(s);setSelectedStep(s[0].id);setTab("flows");toast.success("Modelo carregado. Personalize as etapas e salve.");}
