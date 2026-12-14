@@ -210,6 +210,7 @@ export interface FileRouteTypes {
     | '/publications'
     | '/schedule'
     | '/settings'
+    | '/studio'
     | '/telegram'
     | '/videos'
     | '/api/public/instagram/callback'
@@ -317,7 +318,7 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedScheduleRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/studio': { id: '/_authenticated/studio'; path: '/studio'; fullPath: '/studio'; preLoaderRoute: typeof AuthenticatedStudioRouteImport; parentRoute: typeof AuthenticatedRouteRouteImport }
+    '/_authenticated/studio': { id: '/_authenticated/studio'; path: '/studio'; fullPath: '/studio'; preLoaderRoute: typeof AuthenticatedStudioRouteImport; parentRoute: typeof AuthenticatedRouteRoute }
     '/_authenticated/settings': {
       id: '/_authenticated/settings'
       path: '/settings'
@@ -380,6 +381,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedPublicationsRoute: AuthenticatedPublicationsRoute,
   AuthenticatedScheduleRoute: AuthenticatedScheduleRoute,
   AuthenticatedSettingsRoute: AuthenticatedSettingsRoute,
+  AuthenticatedStudioRoute: AuthenticatedStudioRoute,
   AuthenticatedTelegramRoute: AuthenticatedTelegramRoute,
   AuthenticatedVideosRoute: AuthenticatedVideosRoute,
 }
