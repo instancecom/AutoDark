@@ -72,3 +72,25 @@ export const rescheduleInstagramPublication = createServerFn({ method: "POST" })
     if (error) return { ok: false, error: "Não foi possível atualizar o agendamento." };
     return { ok: true, error: null };
   });
+
+
+export const cancelInstagramPublications = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(z.object({ publicationIds: z.array(z.string().uuid()).min(1).max(100) }))
+  .handler(async ({ context, data }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: rows, error: readError } = await context.supabase
+      .from("publications" as any)
+      .select("id,status,platform")
+      .eq("user_id", context.userId)
+      .in("id", data.publicationIds);
+    if (readError) return { ok: false, error: "Não foi possível validar os agendamentos selecionados." };
+    const ids = (rows ?? []).filter((row: any) => row.platform === "instagram" && ["waiting", "queued", "scheduled", "pending"].includes(row.status)).map((row: any) => row.id);
+    if (!ids.length) return { ok: true, cancelled: 0, error: null };
+    const { error } = await supabaseAdmin.from("publications" as any)
+      .update({ status: "cancelled" })
+      .eq("user_id", context.userId)
+      .in("id", ids);
+    if (error) return { ok: false, error: "Não foi possível cancelar os agendamentos do Instagram." };
+    return { ok: true, cancelled: ids.length, error: null };
+  });
