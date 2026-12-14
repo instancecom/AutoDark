@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { BarChart3, Download, RefreshCw } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { WorkspaceShell } from "@/components/workspace-shell";
+import { OverviewTabs, WorkspaceShell } from "@/components/workspace-shell";
 import { supabase } from "@/integrations/supabase/client";
 import type { WorkspaceData } from "@/lib/workspace";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
@@ -53,6 +53,7 @@ export function ReportsPage({data}:{data:WorkspaceData}) {
     const a=document.createElement("a");a.href=url;a.download="autodark-relatorio.csv";a.click();URL.revokeObjectURL(url);
   }
   return <WorkspaceShell data={data}><div className="page space-y-6">
+    <OverviewTabs active="reports" />
     <header className="page-heading flex flex-wrap items-end justify-between gap-3"><div><p className="eyebrow">DESEMPENHO</p><h1>Relatórios</h1><p className="subtitle">Acompanhe a atividade das suas redes e campanhas em um só lugar.</p></div><div className="flex gap-2"><select aria-label="Período do relatório" className="h-10 rounded-md border bg-background px-3 text-sm" value={range} onChange={e=>setRange(Number(e.target.value) as 7|30|90)}><option value={7}>Últimos 7 dias</option><option value={30}>Últimos 30 dias</option><option value={90}>Últimos 90 dias</option></select><Button variant="outline" onClick={()=>void load()} disabled={loading}><RefreshCw size={15}/> Atualizar</Button><Button variant="outline" onClick={()=>window.print()}>Salvar em PDF</Button><Button onClick={exportCsv}><Download size={15}/> Exportar CSV</Button></div></header>
     <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
       {[{label:"Publicações Instagram",value:igRows.length},{label:"Mensagens Telegram",value:tgRows.length},{label:"Campanhas de e-mail",value:emailRows.length},{label:"E-mails entregues",value:delivered}].map(item=><div key={item.label} className="rounded-xl border bg-card p-4"><p className="text-sm text-muted-foreground">{item.label}</p><p className="mt-2 text-3xl font-semibold">{loading?"—":item.value}</p></div>)}
