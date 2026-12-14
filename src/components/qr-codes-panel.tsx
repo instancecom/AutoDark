@@ -26,7 +26,7 @@ export function QrCodesPanel(){
   ]).then(([a,b])=>{setLinks((a.data??[]) as LinkRow[]);setPages((b.data??[]) as BioRow[]);});},[]);
 
   useEffect(()=>{
-    if(!target.trim()){setImage("");return;}
+    if(!target.trim()){setImage("");setBusy(false);return;}
     let active=true;
     setBusy(true);
     QRCode.toDataURL(target,{width:640,margin:3,errorCorrectionLevel:"H",color:{dark:foreground,light:background}})
