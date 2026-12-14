@@ -99,20 +99,25 @@ begin
 end;
 $$;
 create or replace function public.guard_whatsapp_template_fields()
-returns trigger language plpgsql set search_path = '' as $$
+returns trigger language plpgsql set search_path = '' as $
 begin
-  if coalesce(auth.role(), '') <> 'service_role' and (
-    new.status is distinct from old.status or new.meta_template_id is distinct from old.meta_template_id
-  ) then
-    raise exception 'A aprovação dos modelos é controlada pelo servidor.';
+  if coalesce(auth.role(), '') <> 'service_role' then
+    if tg_op = 'INSERT' and (new.status <> 'draft' or new.meta_template_id is not null) then
+      raise exception 'A aprovação dos modelos é controlada pelo servidor.';
+    end if;
+    if tg_op = 'UPDATE' and (
+      new.status is distinct from old.status or new.meta_template_id is distinct from old.meta_template_id
+    ) then
+      raise exception 'A aprovação dos modelos é controlada pelo servidor.';
+    end if;
   end if;
   return new;
 end;
-$$;
+$;
 drop trigger if exists guard_whatsapp_campaign_fields on public.whatsapp_campaigns;
 create trigger guard_whatsapp_campaign_fields before insert or update on public.whatsapp_campaigns for each row execute function public.guard_whatsapp_campaign_fields();
 drop trigger if exists guard_whatsapp_template_fields on public.whatsapp_templates;
-create trigger guard_whatsapp_template_fields before update on public.whatsapp_templates for each row execute function public.guard_whatsapp_template_fields();
+create trigger guard_whatsapp_template_fields before insert or update on public.whatsapp_templates for each row execute function public.guard_whatsapp_template_fields();
 
 -- Activation codes, connection credentials and delivery records are intentionally server-only
 -- and will be added with the WhatsApp Edge Functions phase.
