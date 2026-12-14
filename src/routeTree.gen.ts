@@ -124,7 +124,6 @@ export interface FileRoutesByFullPath {
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/organization': typeof AuthenticatedOrganizationRoute
   '/email-campaigns': typeof AuthenticatedEmailCampaignsRoute
-  '/email-campaigns': typeof AuthenticatedEmailCampaignsRoute
   '/organization': typeof AuthenticatedOrganizationRoute
   '/frames': typeof AuthenticatedFramesRoute
   '/publications': typeof AuthenticatedPublicationsRoute
@@ -138,6 +137,7 @@ export interface FileRoutesByFullPath {
   '/api/public/jobs/publish': typeof ApiPublicJobsPublishRoute
 }
 export interface FileRoutesByTo {
+  '/email-campaigns': typeof AuthenticatedEmailCampaignsRoute
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/reset-password': typeof ResetPasswordRoute
@@ -196,6 +196,7 @@ export interface FileRouteTypes {
     | '/api/public/meta/deauthorize'
     | '/dashboard'
     | '/organization'
+    | '/email-campaigns'
     | '/frames'
     | '/publications'
     | '/schedule'
@@ -208,6 +209,7 @@ export interface FileRouteTypes {
     | '/api/public/jobs/publish'
   fileRoutesByTo: FileRoutesByTo
   to:
+    | '/email-campaigns'
     | '/'
     | '/auth'
     | '/reset-password'
@@ -240,6 +242,7 @@ export interface FileRouteTypes {
     | '/api/public/meta/deauthorize'
     | '/_authenticated/dashboard'
     | '/_authenticated/organization'
+    | '/_authenticated/email-campaigns'
     | '/_authenticated/frames'
     | '/_authenticated/publications'
     | '/_authenticated/schedule'
@@ -380,7 +383,6 @@ declare module '@tanstack/react-router' {
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedOrganizationRoute: typeof AuthenticatedOrganizationRoute
-  AuthenticatedEmailCampaignsRoute: typeof AuthenticatedEmailCampaignsRoute
   AuthenticatedFramesRoute: typeof AuthenticatedFramesRoute
   AuthenticatedPublicationsRoute: typeof AuthenticatedPublicationsRoute
   AuthenticatedScheduleRoute: typeof AuthenticatedScheduleRoute
@@ -393,7 +395,6 @@ interface AuthenticatedRouteRouteChildren {
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedOrganizationRoute: AuthenticatedOrganizationRoute,
-  AuthenticatedEmailCampaignsRoute: AuthenticatedEmailCampaignsRoute,
   AuthenticatedFramesRoute: AuthenticatedFramesRoute,
   AuthenticatedPublicationsRoute: AuthenticatedPublicationsRoute,
   AuthenticatedScheduleRoute: AuthenticatedScheduleRoute,
@@ -409,7 +410,6 @@ const AuthenticatedRouteRouteWithChildren =
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
-  AuthenticatedEmailCampaignsRoute: AuthenticatedEmailCampaignsRoute,
   AuthRoute: AuthRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   PrivacyRoute: PrivacyRoute,
