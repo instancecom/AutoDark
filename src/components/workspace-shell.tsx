@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Link, useLocation, useNavigate, useRouter } from '@tanstack/react-router';
 import { useQueryClient } from '@tanstack/react-query';
-import { LayoutDashboard, Clapperboard, Scan, CalendarDays, Send, Settings, Zap, Menu, PanelsTopLeft, LogOut, ArrowUpRight, Instagram, Youtube, Music2, Clock, Plus, ArrowRight, Film, X, ChevronLeft, ChevronRight, Keyboard, ChevronDown, CheckCircle2, AlertTriangle, CalendarClock, MessageCircle, Sun, Moon, Mail } from 'lucide-react';
+import { LayoutDashboard, Clapperboard, Scan, CalendarDays, Send, Settings, BarChart3, Search, Bell, Zap, Menu, PanelsTopLeft, LogOut, ArrowUpRight, Instagram, Youtube, Music2, Clock, Plus, ArrowRight, Film, X, ChevronLeft, ChevronRight, Keyboard, ChevronDown, CheckCircle2, AlertTriangle, CalendarClock, MessageCircle, Sun, Moon, Mail } from 'lucide-react';
 import { useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { supabase } from '@/integrations/supabase/client';
@@ -17,6 +17,7 @@ const navigationGroups = [
       { to: '/schedule', label: 'Calendário geral', icon: CalendarDays },
       { to: '/studio', label: 'Estúdio de conteúdo', icon: Film },
       { to: '/organization', label: 'Central de organização', icon: PanelsTopLeft },
+      { to: '/reports', label: 'Relatórios', icon: BarChart3 },
     ],
   },
   {
@@ -61,8 +62,42 @@ export function WorkspaceShell({ children, data }: { children: ReactNode; data?:
   }, [theme]);
   const [expandedGroups,setExpandedGroups] = useState<string[]>([]);
   const [shortcutsOpen,setShortcutsOpen] = useState(false);
+  const [searchOpen,setSearchOpen] = useState(false);
+  const [searchTerm,setSearchTerm] = useState('');
+  const [searchResults,setSearchResults] = useState<Array<{label:string;detail:string;to:string}>>([]);
+  const [notificationsOpen,setNotificationsOpen] = useState(false);
+  const [notifications,setNotifications] = useState<Array<{id:string;title:string;detail:string;date:string;to:string}>>([]);
   const path = useLocation().pathname;
   const navigate = useNavigate(); const qc = useQueryClient(); const router = useRouter();
+  useEffect(() => {
+    if (!data?.userId || !searchOpen || searchTerm.trim().length < 2) { setSearchResults([]); return; }
+    let active = true; const term = searchTerm.trim();
+    void Promise.all([
+      supabase.from("videos" as any).select("id,name").eq("user_id",data.userId).ilike("name","%"+term+"%").limit(5),
+      supabase.from("telegram_destinations" as any).select("id,title").eq("user_id",data.userId).ilike("title","%"+term+"%").limit(5),
+      supabase.from("email_contacts" as any).select("id,email,first_name").eq("user_id",data.userId).or("email.ilike.%"+term+"%,first_name.ilike.%"+term+"%").limit(5),
+      supabase.from("email_campaigns" as any).select("id,name,subject").eq("user_id",data.userId).or("name.ilike.%"+term+"%,subject.ilike.%"+term+"%").limit(5),
+    ]).then(([videos,telegram,contacts,campaigns]) => { if (!active) return; setSearchResults([
+      ...(videos.data??[]).map((v:any)=>({label:v.name,detail:"Vídeo do Instagram",to:"/videos"})),
+      ...(telegram.data??[]).map((v:any)=>({label:v.title,detail:"Grupo ou canal do Telegram",to:"/telegram"})),
+      ...(contacts.data??[]).map((v:any)=>({label:v.first_name||v.email,detail:v.email,to:"/email-campaigns"})),
+      ...(campaigns.data??[]).map((v:any)=>({label:v.name,detail:v.subject,to:"/email-campaigns"})),
+    ]); });
+    return () => { active = false; };
+  }, [data?.userId,searchOpen,searchTerm]);
+  useEffect(() => {
+    if (!data?.userId) return; let active = true;
+    void Promise.all([
+      supabase.from("publications" as any).select("id,status,created_at").eq("user_id",data.userId).eq("status","failed").order("created_at",{ascending:false}).limit(5),
+      supabase.from("telegram_publications" as any).select("id,status,scheduled_at").eq("user_id",data.userId).eq("status","failed").order("scheduled_at",{ascending:false}).limit(5),
+      supabase.from("email_campaigns" as any).select("id,name,status,updated_at").eq("user_id",data.userId).in("status",["failed","sending"]).order("updated_at",{ascending:false}).limit(5),
+    ]).then(([ig,tg,email]) => { if (!active) return; setNotifications([
+      ...(ig.data??[]).map((v:any)=>({id:v.id,title:"Publicação do Instagram com falha",detail:"Verifique o conteúdo e tente novamente.",date:v.created_at,to:"/publications"})),
+      ...(tg.data??[]).map((v:any)=>({id:v.id,title:"Mensagem do Telegram com falha",detail:"Verifique o destino e o conteúdo.",date:v.scheduled_at,to:"/telegram"})),
+      ...(email.data??[]).map((v:any)=>({id:v.id,title:v.status==="failed"?"Campanha de e-mail com falha":"Campanha em andamento",detail:v.name,date:v.updated_at,to:"/email-campaigns"})),
+    ].sort((a,b)=>new Date(b.date).getTime()-new Date(a.date).getTime())); });
+    return () => { active = false; };
+  }, [data?.userId]);
   async function logout() { await qc.cancelQueries(); qc.clear(); await supabase.auth.signOut(); await navigate({ to: '/auth', replace: true }); }
   const name = data?.profile?.name || 'Meu espaço';
   useEffect(() => {
@@ -107,10 +142,12 @@ export function WorkspaceShell({ children, data }: { children: ReactNode; data?:
         })}
       </nav>
       <div className="header-actions flex items-center gap-2">
-        {data ? <><Button variant="ghost" size="icon" title={theme === 'dark' ? 'Ativar modo claro' : 'Ativar modo escuro'} aria-label={theme === 'dark' ? 'Ativar modo claro' : 'Ativar modo escuro'} onClick={toggleTheme}>{theme === 'dark' ? <Sun /> : <Moon />}</Button><Button variant="ghost" size="icon" title="Atalhos de teclado (Ctrl+/)" aria-label="Atalhos de teclado" onClick={() => setShortcutsOpen(true)}><Keyboard /></Button><Button variant="ghost" size="icon" title="Atualizar dados" aria-label="Atualizar dados" onClick={() => { void qc.invalidateQueries({ queryKey: ["workspace"] }); void router.invalidate(); }}><Clock /></Button><Button variant="ghost" size="icon" title="Sair da conta" aria-label="Sair da conta" onClick={logout}><LogOut /></Button><span className="avatar" title={name}>{name.slice(0,2).toUpperCase()}</span></> : <Button size="sm" asChild><Link to="/auth">Entrar <ArrowUpRight /></Link></Button>}
+        {data ? <><Button variant="ghost" size="icon" title="Busca global" aria-label="Busca global" onClick={() => { setSearchOpen(true); setNotificationsOpen(false); }}><Search /></Button><Button variant="ghost" size="icon" title="Notificações" aria-label="Notificações" onClick={() => { setNotificationsOpen(v => !v); setSearchOpen(false); }} className="relative"><Bell />{notifications.length>0&&<span className="absolute right-1 top-1 h-2 w-2 rounded-full bg-destructive"/>}</Button><Button variant="ghost" size="icon" title={theme === 'dark' ? 'Ativar modo claro' : 'Ativar modo escuro'} aria-label={theme === 'dark' ? 'Ativar modo claro' : 'Ativar modo escuro'} onClick={toggleTheme}>{theme === 'dark' ? <Sun /> : <Moon />}</Button><Button variant="ghost" size="icon" title="Atalhos de teclado (Ctrl+/)" aria-label="Atalhos de teclado" onClick={() => setShortcutsOpen(true)}><Keyboard /></Button><Button variant="ghost" size="icon" title="Atualizar dados" aria-label="Atualizar dados" onClick={() => { void qc.invalidateQueries({ queryKey: ["workspace"] }); void router.invalidate(); }}><Clock /></Button><Button variant="ghost" size="icon" title="Sair da conta" aria-label="Sair da conta" onClick={logout}><LogOut /></Button><span className="avatar" title={name}>{name.slice(0,2).toUpperCase()}</span></> : <Button size="sm" asChild><Link to="/auth">Entrar <ArrowUpRight /></Link></Button>}
       </div>
       <Button className="mobile-menu" variant="ghost" size="icon" aria-label={open ? 'Fechar menu' : 'Abrir menu'} onClick={() => setOpen(!open)}>{open ? <X/> : <Menu/>}</Button>
     </header>
+    {searchOpen && <div className="shortcut-backdrop" role="presentation" onClick={() => setSearchOpen(false)}><section className="shortcut-dialog w-full max-w-2xl" role="dialog" aria-modal="true" aria-label="Busca global" onClick={event=>event.stopPropagation()}><div className="flex items-center gap-2"><Search size={18}/><input autoFocus className="min-w-0 flex-1 bg-transparent outline-none" value={searchTerm} onChange={event=>setSearchTerm(event.target.value)} placeholder="Buscar vídeos, grupos, contatos e campanhas…"/><Button variant="ghost" size="icon" aria-label="Fechar busca" onClick={()=>setSearchOpen(false)}><X/></Button></div><div className="mt-4 divide-y">{searchTerm.trim().length<2?<p className="py-5 text-sm text-muted-foreground">Digite pelo menos 2 caracteres.</p>:searchResults.length===0?<p className="py-5 text-sm text-muted-foreground">Nenhum resultado encontrado.</p>:searchResults.map((item,index)=><button type="button" key={index} className="w-full py-3 text-left hover:bg-muted/50 rounded-md px-2" onClick={()=>{setSearchOpen(false);void navigate({to:item.to as any});}}><strong className="block text-sm">{item.label}</strong><span className="text-xs text-muted-foreground">{item.detail}</span></button>)}</div></section></div>}
+    {notificationsOpen && <div className="fixed right-4 top-20 z-50 w-[min(92vw,390px)] rounded-xl border bg-card p-4 shadow-xl"><div className="flex items-center justify-between"><h2 className="font-semibold">Notificações</h2><Button variant="ghost" size="icon" aria-label="Fechar notificações" onClick={()=>setNotificationsOpen(false)}><X size={16}/></Button></div>{notifications.length===0?<p className="py-6 text-sm text-muted-foreground">Tudo em ordem. Não há alertas recentes.</p>:<div className="mt-2 divide-y">{notifications.map(item=><button type="button" key={item.id} className="w-full py-3 text-left" onClick={()=>{setNotificationsOpen(false);void navigate({to:item.to as any});}}><strong className="block text-sm">{item.title}</strong><span className="block text-xs text-muted-foreground">{item.detail}</span><span className="text-[11px] text-muted-foreground">{new Date(item.date).toLocaleString("pt-BR")}</span></button>)}</div>}</div>}
     {shortcutsOpen && <div className="shortcut-backdrop" role="presentation" onClick={() => setShortcutsOpen(false)}><section className="shortcut-dialog" role="dialog" aria-modal="true" aria-labelledby="shortcut-title" onClick={(event) => event.stopPropagation()}><div className="section-title"><h2 id="shortcut-title">Atalhos de teclado</h2><Button variant="ghost" size="icon" aria-label="Fechar atalhos" onClick={() => setShortcutsOpen(false)}><X /></Button></div><p className="subtitle">Use Alt + número para navegar rapidamente.</p>{[['Alt + 1','Visão geral'],['Alt + 2','Modelos visuais'],['Alt + 3','Vídeos'],['Alt + 4','Publicações do Instagram'],['Alt + 5','Grupos e publicações do Telegram'],['Alt + 6','Calendário geral'],['Alt + 7','Estúdio de conteúdo'],['Alt + 8','Central de organização'],['Alt + 9','Configurações'],['Ctrl + /','Abrir esta ajuda']].map(([key,label]) => <div className="shortcut-row" key={key}><span>{label}</span><kbd>{key}</kbd></div>)}</section></div>}
     {open && <nav className="mobile-navigation" aria-label="Menu mobile">
       {data?.accounts.some((account) => account.platform === 'instagram') && <div className="mobile-menu-account"><span className="stream-nav-label">Conta do Instagram</span><label className="channel-switcher" aria-label="Canal ativo"><Instagram size={16}/><select value={data.channelId ?? ''} onChange={(event) => { const value = event.target.value; window.location.assign(value === '__add' ? '/settings' : `${path}?channel=${encodeURIComponent(value)}`); }}><option value="" disabled>Selecione um canal</option>{data.accounts.filter((account) => account.platform === 'instagram').map((account) => <option key={account.id} value={account.id}>@{account.username ?? account.provider_account_id}{account.status !== 'connected' ? ' · desconectada' : ''}</option>)}<option value="__add">+ Adicionar conta</option></select></label></div>}
