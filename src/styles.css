@@ -2205,3 +2205,65 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .mobile-navigation .network-nav-panel { margin-left: 13px; padding: 4px 0 6px 12px; }
   .mobile-navigation .network-nav-panel .nav-item { min-height: 39px; border: 0; font-size: 12px; }
 }
+
+
+/* Dashboard multirrede: status visual e métricas comparáveis */
+.network-status-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+.network-status-card { min-width:0; padding:18px 19px; border:1px solid var(--border); border-radius:13px; background:var(--card); }
+.network-status-card.is-upcoming { background:color-mix(in oklch,var(--card) 70%,var(--background)); }
+.network-status-main { display:flex; align-items:center; gap:12px; min-width:0; }
+.network-status-icon,.network-recent-icon { display:grid; flex:0 0 42px; place-items:center; width:42px; height:42px; border-radius:11px; }
+.network-status-icon.instagram,.network-recent-icon.instagram { color:#d85b91; background:color-mix(in oklch,#d85b91 12%,var(--background)); }
+.network-status-icon.telegram,.network-recent-icon.telegram { color:#279bd6; background:color-mix(in oklch,#279bd6 12%,var(--background)); }
+.network-status-icon.tiktok { color:var(--foreground); background:var(--muted); }
+.network-status-icon.youtube { color:#e34b4b; background:color-mix(in oklch,#e34b4b 11%,var(--background)); }
+.network-status-title { display:flex; flex:1; flex-direction:column; gap:4px; min-width:0; }
+.network-status-title strong { font-size:13px; }
+.network-status-title>span { overflow:hidden; color:var(--muted-foreground); font-size:10px; text-overflow:ellipsis; white-space:nowrap; }
+.network-status-pill { display:inline-flex; flex:0 0 auto; align-items:center; gap:7px; padding:6px 9px; border:1px solid var(--border); border-radius:999px; color:var(--muted-foreground); font-size:9px; font-weight:750; white-space:nowrap; }
+.network-status-pill i { width:7px; height:7px; border-radius:50%; background:currentColor; }
+.network-status-pill.is-online { border-color:color-mix(in oklch,var(--success) 28%,var(--border)); color:var(--success); background:color-mix(in oklch,var(--success) 7%,var(--card)); }
+.network-status-pill.is-offline { border-color:color-mix(in oklch,var(--destructive) 25%,var(--border)); color:var(--destructive); background:color-mix(in oklch,var(--destructive) 6%,var(--card)); }
+.network-status-pill.is-manual { border-color:color-mix(in oklch,var(--warning) 28%,var(--border)); color:var(--warning); background:color-mix(in oklch,var(--warning) 7%,var(--card)); }
+.network-status-pill.is-upcoming-pill { color:var(--muted-foreground); }
+.network-status-metrics { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin-top:17px; padding-top:14px; border-top:1px solid var(--border); }
+.network-status-metrics>div { display:flex; flex-direction:column; gap:4px; min-width:0; }
+.network-status-metrics strong { font-size:19px; line-height:1.1; letter-spacing:-.04em; }
+.network-status-metrics span { color:var(--muted-foreground); font-size:9px; line-height:1.35; }
+.network-status-note { margin-top:12px; color:var(--muted-foreground); font-size:10px; line-height:1.6; }
+.network-activity-panel { display:grid; gap:17px; padding:19px; border:1px solid var(--border); border-radius:13px; background:var(--card); }
+.network-activity-row { display:grid; grid-template-columns:minmax(150px,1fr) minmax(100px,2fr) auto; align-items:center; gap:18px; }
+.network-activity-label { display:flex; align-items:center; gap:8px; min-width:0; }
+.network-activity-label>svg { flex:0 0 auto; color:var(--muted-foreground); }
+.network-activity-label strong { font-size:11px; }
+.network-activity-label span { overflow:hidden; color:var(--muted-foreground); font-size:9px; text-overflow:ellipsis; white-space:nowrap; }
+.network-activity-bar { height:9px; overflow:hidden; border-radius:99px; background:var(--muted); }
+.network-activity-bar>span { display:block; height:100%; min-width:3px; border-radius:99px; background:var(--primary); transition:width .25s ease; }
+.network-activity-count { font-size:12px; font-weight:800; text-align:right; white-space:nowrap; }
+.network-activity-count small { color:var(--muted-foreground); font-size:9px; font-weight:500; }
+.network-recent-list { overflow:hidden; border:1px solid var(--border); border-radius:13px; background:var(--card); }
+.network-recent-row { display:flex; align-items:center; gap:12px; padding:12px 15px; border-bottom:1px solid var(--border); }
+.network-recent-row:last-child { border-bottom:0; }
+.network-recent-icon { flex-basis:34px; width:34px; height:34px; border-radius:9px; }
+.network-recent-row>div { display:flex; flex:1; flex-direction:column; gap:3px; min-width:0; }
+.network-recent-row>div strong { font-size:11px; }
+.network-recent-row>div span { color:var(--muted-foreground); font-size:9px; }
+.network-recent-status { padding:5px 8px; border-radius:99px; color:var(--warning); background:color-mix(in oklch,var(--warning) 8%,var(--background)); font-size:9px; font-weight:700; white-space:nowrap; }
+.network-recent-status.is-done { color:var(--success); background:color-mix(in oklch,var(--success) 8%,var(--background)); }
+.network-recent-status.is-failed { color:var(--destructive); background:color-mix(in oklch,var(--destructive) 8%,var(--background)); }
+@media(max-width:850px) { .network-status-list { grid-template-columns:1fr; } }
+@media(max-width:600px) {
+  .network-status-card { padding:15px 13px; }
+  .network-status-main { gap:9px; flex-wrap:wrap; }
+  .network-status-icon { flex-basis:36px; width:36px; height:36px; }
+  .network-status-title { flex:1 1 calc(100% - 55px); }
+  .network-status-pill { margin-left:45px; }
+  .network-status-metrics { gap:5px; }
+  .network-status-metrics strong { font-size:17px; }
+  .network-status-metrics span { font-size:8px; }
+  .network-activity-panel { padding:14px 11px; }
+  .network-activity-row { grid-template-columns:minmax(0,1fr) auto; gap:9px 12px; }
+  .network-activity-label { grid-column:1 / -1; }
+  .network-activity-bar { grid-column:1; }
+  .network-activity-count { grid-column:2; }
+}
