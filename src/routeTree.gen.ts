@@ -33,8 +33,8 @@ import { Route as ApiPublicInstagramCallbackRouteImport } from './routes/api/pub
 import { Route as ApiPublicInstagramStartRouteImport } from './routes/api/public/instagram/start'
 import { Route as ApiPublicJobsPublishRouteImport } from './routes/api/public/jobs/publish'
 
-const IndexRoute = IndexRouteImport.update({
 const EmailUnsubscribeRoute = EmailUnsubscribeRouteImport.update({ id: '/email-unsubscribe', path: '/email-unsubscribe', getParentRoute: () => rootRouteImport } as any)
+const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
