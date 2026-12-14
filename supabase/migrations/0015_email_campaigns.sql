@@ -91,3 +91,33 @@ create table if not exists public.email_unsubscribe_tokens (
 );
 alter table public.email_unsubscribe_tokens enable row level security;
 revoke all on public.email_unsubscribe_tokens from public, anon, authenticated;
+
+-- Campaign delivery state is writable only by the trusted server role.
+create or replace function public.guard_email_campaign_delivery_fields()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+  if coalesce(auth.role(), '') <> 'service_role' then
+    if tg_op = 'INSERT' and (
+      new.status <> 'draft' or new.accepted_count <> 0 or new.delivered_count <> 0 or new.sent_at is not null
+    ) then
+      raise exception 'O estado de envio da campanha só pode ser alterado pelo servidor.';
+    end if;
+    if tg_op = 'UPDATE' and (
+      new.status is distinct from old.status
+      or new.accepted_count is distinct from old.accepted_count
+      or new.delivered_count is distinct from old.delivered_count
+      or new.sent_at is distinct from old.sent_at
+    ) then
+      raise exception 'O estado de envio da campanha só pode ser alterado pelo servidor.';
+    end if;
+  end if;
+  return new;
+end;
+$$;
+drop trigger if exists guard_email_campaign_delivery_fields on public.email_campaigns;
+create trigger guard_email_campaign_delivery_fields
+before insert or update on public.email_campaigns
+for each row execute function public.guard_email_campaign_delivery_fields();
