@@ -128,4 +128,4 @@ revoke all on function public.reserve_ai_influencer_video(uuid) from public, aut
 revoke all on function public.release_ai_influencer_video(uuid,uuid) from public, authenticated;
 grant execute on function public.get_ai_influencer_entitlement(uuid) to service_role;
 grant execute on function public.reserve_ai_influencer_video(uuid) to service_role;
-grant execute on function public.release_ai_influencer_video(uuid) to service_role;
+grant execute on function public.release_ai_influencer_video(uuid,uuid) to service_role;
