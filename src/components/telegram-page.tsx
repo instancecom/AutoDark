@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { Copy, Plus, Send, Trash2, Users, Clock3, RefreshCw, ExternalLink, CalendarClock } from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
+import { Copy, Plus, Send, Trash2, Users, Clock3, RefreshCw, CalendarClock } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
@@ -99,7 +99,7 @@ export function TelegramPage({data}:{data:WorkspaceData}){
     if(error) toast.error("Não foi possível cancelar o agendamento.");
     else {toast.success("Agendamento cancelado.");await load();}
   }
-  const titleFor=useMemo(()=> (id:string)=>destinations.find(d=>d.id===id)?.title??"Destino removido",[destinations]);
+  const titleFor=(id:string)=>destinations.find(d=>d.id===id)?.title??"Destino removido";
   return <WorkspaceShell data={data}><div className="mx-auto max-w-6xl space-y-8">
     <header className="flex flex-wrap items-end justify-between gap-4"><div><span className="eyebrow">DISTRIBUIÇÃO</span><h1 className="text-3xl font-bold mt-2">Telegram</h1><p className="subtitle mt-2">Organize seus grupos, prepare conteúdos e controle seus agendamentos.</p></div><Button variant="outline" onClick={()=>void load()} disabled={loading}><RefreshCw size={16}/> Atualizar</Button></header>
     <section className="rounded-xl border border-border p-5 space-y-3">
