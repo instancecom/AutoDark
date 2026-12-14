@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Link, useLocation, useNavigate, useRouter } from '@tanstack/react-router';
 import { useQueryClient } from '@tanstack/react-query';
 import { LayoutDashboard, Clapperboard, Scan, CalendarDays, Send, Settings, Zap, Menu, LogOut, ArrowUpRight, Instagram, Youtube, Music2, Clock, Plus, ArrowRight, Film, X, ChevronLeft, ChevronRight, Keyboard, ChevronDown, CheckCircle2, AlertTriangle, CalendarClock, MessageCircle } from 'lucide-react';
@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { supabase } from '@/integrations/supabase/client';
 import type { WorkspaceData } from '@/lib/workspace';
 import { needsRendering, projectQueue, queuedVideos, videoStatus } from '@/lib/queue';
+import { Area, AreaChart, Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 const navigationGroups = [
   {
     section: 'Funções gerais',
@@ -133,6 +134,7 @@ export function FlowSteps({ current }: { current: number }) {
   return <nav className="flow-steps" aria-label="Fluxo de publicação">{[{ to:'/frames', name:'Modelo visual' }, { to:'/videos', name:'Vídeos e fila' }, { to:'/schedule', name:'Agendamento' }].map((s,i) => <Link to={s.to} key={s.to} className={current === i ? 'current' : ''}><span>0{i+1}</span>{s.name}{i<2 && <ArrowRight size={14}/>}</Link>)}</nav>;
 }
 export function Dashboard({ data }: { data?: WorkspaceData }) {
+  const [analyticsRange, setAnalyticsRange] = useState<7 | 30 | 90>(30);
   const [networkOverview, setNetworkOverview] = useState({
     instagramPublications: [] as { id: string; status: string; created_at?: string }[],
     telegramDestinations: [] as { id: string; status: string; title?: string }[],
@@ -186,6 +188,41 @@ export function Dashboard({ data }: { data?: WorkspaceData }) {
     ...networkOverview.telegramPublications.map(item => ({ ...item, network: 'Telegram' as const, time: item.created_at ? new Date(item.created_at).getTime() : 0 })),
   ].sort((a, b) => b.time - a.time).slice(0, 5);
   const statusLabel = (status: string) => status === 'published' ? 'Publicada' : status === 'failed' ? 'Com falha' : status === 'cancelled' ? 'Cancelada' : 'Pendente';
+
+  const analytics = useMemo(() => {
+    const now = new Date();
+    const start = new Date(now);
+    start.setHours(0, 0, 0, 0);
+    start.setDate(start.getDate() - analyticsRange + 1);
+    const inRange = (item: { created_at?: string }) => {
+      if (!item.created_at) return false;
+      const date = new Date(item.created_at);
+      return !Number.isNaN(date.getTime()) && date >= start && date <= now;
+    };
+    const instagram = networkOverview.instagramPublications.filter(inRange);
+    const telegram = networkOverview.telegramPublications.filter(inRange);
+    const days = Array.from({ length: analyticsRange }, (_, index) => {
+      const date = new Date(start);
+      date.setDate(start.getDate() + index);
+      const key = date.toISOString().slice(0, 10);
+      const count = (items: typeof instagram) => items.filter(item => item.created_at?.slice(0, 10) === key).length;
+      return {
+        date: key,
+        label: date.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }),
+        instagram: count(instagram),
+        telegram: count(telegram),
+      };
+    });
+    const countStatus = (items: typeof instagram, status: string) => items.filter(item => item.status === status).length;
+    return {
+      days,
+      total: instagram.length + telegram.length,
+      networks: [
+        { network: 'Instagram', published: countStatus(instagram, 'published'), pending: instagram.filter(item => ['queued', 'scheduled', 'pending', 'processing'].includes(item.status)).length, failed: countStatus(instagram, 'failed') },
+        { network: 'Telegram', published: countStatus(telegram, 'published'), pending: telegram.filter(item => ['queued', 'processing'].includes(item.status)).length, failed: countStatus(telegram, 'failed') },
+      ],
+    };
+  }, [analyticsRange, networkOverview.instagramPublications, networkOverview.telegramPublications]);
 
   return <WorkspaceShell {...(data ? {data} : {})}>
     <section className="ops-welcome">
@@ -274,20 +311,49 @@ export function Dashboard({ data }: { data?: WorkspaceData }) {
     </section>
 
     <section className="ops-section">
-      <div className="ops-section-heading"><div><span className="eyebrow">COMPARATIVO</span><h2>Atividade por rede</h2><p>Compare o volume de publicações registradas em cada plataforma.</p></div></div>
-      <div className="network-activity-panel">
-        <div className="network-activity-row">
-          <div className="network-activity-label"><Instagram size={17}/><strong>Instagram</strong><span>{instagramPending + instagramPublished + instagramFailed} publicações</span></div>
-          <div className="network-activity-bar"><span style={{width: `${((instagramPending + instagramPublished + instagramFailed) / networkMax) * 100}%`}}/></div>
-          <div className="network-activity-count">{instagramPublished} <small>concluídas</small></div>
+      <div className="ops-section-heading analytics-heading">
+        <div><span className="eyebrow">ANÁLISE DE OPERAÇÃO</span><h2>Evolução das publicações</h2><p>Acompanhe o volume de registros criados em cada rede no período.</p></div>
+        <div className="analytics-range" role="group" aria-label="Período dos gráficos">
+          {[7, 30, 90].map(days => <button key={days} type="button" className={analyticsRange === days ? 'active' : ''} onClick={() => setAnalyticsRange(days as 7 | 30 | 90)}>{days} dias</button>)}
         </div>
-        <div className="network-activity-row">
-          <div className="network-activity-label"><MessageCircle size={17}/><strong>Telegram</strong><span>{telegramPending + telegramPublished + telegramFailed} registros</span></div>
-          <div className="network-activity-bar"><span style={{width: `${((telegramPending + telegramPublished + telegramFailed) / networkMax) * 100}%`}}/></div>
-          <div className="network-activity-count">{telegramPublished} <small>enviadas</small></div>
-        </div>
-        <p className="network-status-note">As barras comparam o volume registrado; os fluxos do Instagram e do Telegram têm modos de operação diferentes.</p>
       </div>
+      <div className="analytics-summary"><strong>{networkOverview.loaded ? analytics.total : '—'}</strong><span>registros no período selecionado</span></div>
+      <div className="analytics-chart-card">
+        {networkOverview.loaded ? <ResponsiveContainer width="100%" height={270}>
+          <AreaChart data={analytics.days} margin={{ top: 12, right: 12, left: -18, bottom: 0 }}>
+            <defs>
+              <linearGradient id="instagramFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#d85b91" stopOpacity={0.28}/><stop offset="95%" stopColor="#d85b91" stopOpacity={0.02}/></linearGradient>
+              <linearGradient id="telegramFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#279bd6" stopOpacity={0.24}/><stop offset="95%" stopColor="#279bd6" stopOpacity={0.02}/></linearGradient>
+            </defs>
+            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="hsl(var(--border))"/>
+            <XAxis dataKey="label" tickLine={false} axisLine={false} minTickGap={22} tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 10 }}/>
+            <YAxis allowDecimals={false} tickLine={false} axisLine={false} width={34} tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 10 }}/>
+            <Tooltip contentStyle={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: 10, fontSize: 12 }}/>
+            <Legend/>
+            <Area type="monotone" dataKey="instagram" name="Instagram" stroke="#d85b91" strokeWidth={2} fill="url(#instagramFill)" activeDot={{ r: 4 }}/>
+            <Area type="monotone" dataKey="telegram" name="Telegram" stroke="#279bd6" strokeWidth={2} fill="url(#telegramFill)" activeDot={{ r: 4 }}/>
+          </AreaChart>
+        </ResponsiveContainer> : <div className="analytics-empty">Carregando dados do período…</div>}
+      </div>
+    </section>
+
+    <section className="ops-section">
+      <div className="ops-section-heading"><div><span className="eyebrow">COMPARATIVO</span><h2>Situação por rede</h2><p>Compare publicações concluídas, pendentes e com falha no mesmo período.</p></div></div>
+      <div className="analytics-chart-card analytics-bar-card">
+        {networkOverview.loaded ? <ResponsiveContainer width="100%" height={250}>
+          <BarChart data={analytics.networks} margin={{ top: 12, right: 12, left: -18, bottom: 0 }}>
+            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="hsl(var(--border))"/>
+            <XAxis dataKey="network" tickLine={false} axisLine={false} tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 11 }}/>
+            <YAxis allowDecimals={false} tickLine={false} axisLine={false} width={34} tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 10 }}/>
+            <Tooltip contentStyle={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: 10, fontSize: 12 }}/>
+            <Legend/>
+            <Bar dataKey="published" name="Concluídas / enviadas" fill="hsl(var(--success))" radius={[5,5,0,0]}/>
+            <Bar dataKey="pending" name="Pendentes / fila" fill="hsl(var(--primary))" radius={[5,5,0,0]}/>
+            <Bar dataKey="failed" name="Com falha" fill="hsl(var(--destructive))" radius={[5,5,0,0]}/>
+          </BarChart>
+        </ResponsiveContainer> : <div className="analytics-empty">Carregando comparativo…</div>}
+      </div>
+      <p className="network-status-note">O Telegram permanece como gerenciamento manual: os registros na fila não são enviados automaticamente pelo AutoDark.</p>
     </section>
 
     <section className="ops-section">
