@@ -20,6 +20,7 @@ import { Route as ApiPublicMetaDataDeletionRouteImport } from './routes/api/publ
 import { Route as ApiPublicMetaDeauthorizeRouteImport } from './routes/api/public/meta/deauthorize'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedOrganizationRouteImport } from './routes/_authenticated/organization'
+import { Route as AuthenticatedEmailCampaignsRouteImport } from './routes/_authenticated/email-campaigns'
 import { Route as AuthenticatedFramesRouteImport } from './routes/_authenticated/frames'
 import { Route as AuthenticatedPublicationsRouteImport } from './routes/_authenticated/publications'
 import { Route as AuthenticatedScheduleRouteImport } from './routes/_authenticated/schedule'
@@ -61,6 +62,7 @@ const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedOrganizationRoute = AuthenticatedOrganizationRouteImport.update({ id: '/organization', path: '/organization', getParentRoute: () => AuthenticatedRouteRoute } as any)
+const AuthenticatedEmailCampaignsRoute = AuthenticatedEmailCampaignsRouteImport.update({ id: '/email-campaigns', path: '/email-campaigns', getParentRoute: () => AuthenticatedRouteRoute } as any)
 const AuthenticatedFramesRoute = AuthenticatedFramesRouteImport.update({
   id: '/frames',
   path: '/frames',
@@ -121,6 +123,8 @@ export interface FileRoutesByFullPath {
   '/api/public/meta/deauthorize': typeof ApiPublicMetaDeauthorizeRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/organization': typeof AuthenticatedOrganizationRoute
+  '/email-campaigns': typeof AuthenticatedEmailCampaignsRoute
+  '/email-campaigns': typeof AuthenticatedEmailCampaignsRoute
   '/organization': typeof AuthenticatedOrganizationRoute
   '/frames': typeof AuthenticatedFramesRoute
   '/publications': typeof AuthenticatedPublicationsRoute
@@ -167,6 +171,7 @@ export interface FileRoutesById {
   '/api/public/meta/deauthorize': typeof ApiPublicMetaDeauthorizeRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/organization': typeof AuthenticatedOrganizationRoute
+  '/_authenticated/email-campaigns': typeof AuthenticatedEmailCampaignsRoute
   '/_authenticated/frames': typeof AuthenticatedFramesRoute
   '/_authenticated/publications': typeof AuthenticatedPublicationsRoute
   '/_authenticated/schedule': typeof AuthenticatedScheduleRoute
@@ -375,6 +380,7 @@ declare module '@tanstack/react-router' {
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedOrganizationRoute: typeof AuthenticatedOrganizationRoute
+  AuthenticatedEmailCampaignsRoute: typeof AuthenticatedEmailCampaignsRoute
   AuthenticatedFramesRoute: typeof AuthenticatedFramesRoute
   AuthenticatedPublicationsRoute: typeof AuthenticatedPublicationsRoute
   AuthenticatedScheduleRoute: typeof AuthenticatedScheduleRoute
@@ -387,6 +393,7 @@ interface AuthenticatedRouteRouteChildren {
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedOrganizationRoute: AuthenticatedOrganizationRoute,
+  AuthenticatedEmailCampaignsRoute: AuthenticatedEmailCampaignsRoute,
   AuthenticatedFramesRoute: AuthenticatedFramesRoute,
   AuthenticatedPublicationsRoute: AuthenticatedPublicationsRoute,
   AuthenticatedScheduleRoute: AuthenticatedScheduleRoute,
@@ -402,6 +409,7 @@ const AuthenticatedRouteRouteWithChildren =
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
+  AuthenticatedEmailCampaignsRoute: AuthenticatedEmailCampaignsRoute,
   AuthRoute: AuthRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   PrivacyRoute: PrivacyRoute,
