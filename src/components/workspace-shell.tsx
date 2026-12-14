@@ -134,159 +134,170 @@ export function FlowSteps({ current }: { current: number }) {
 }
 export function Dashboard({ data }: { data?: WorkspaceData }) {
   const [networkOverview, setNetworkOverview] = useState({
-    instagramPublications: [] as { id: string; status: string }[],
-    instagramVideoCount: 0,
-    telegramDestinations: [] as { id: string; status: string }[],
-    telegramPublications: [] as { id: string; status: string }[],
+    instagramPublications: [] as { id: string; status: string; created_at?: string }[],
+    telegramDestinations: [] as { id: string; status: string; title?: string }[],
+    telegramPublications: [] as { id: string; status: string; created_at?: string }[],
     loaded: false,
+    error: false,
   });
+
   useEffect(() => {
     if (!data?.userId) return;
     let active = true;
     void Promise.all([
-      supabase.from("publications" as any).select("id,status").eq("user_id", data.userId),
-      supabase.from("videos" as any).select("id", { count: "exact", head: true }).eq("user_id", data.userId),
-      supabase.from("telegram_destinations" as any).select("id,status").eq("user_id", data.userId),
-      supabase.from("telegram_publications" as any).select("id,status").eq("user_id", data.userId),
-    ]).then(([instagramPubs, instagramVideos, telegramDestinations, telegramPubs]) => {
+      supabase.from("publications" as any).select("id,status,created_at").eq("user_id", data.userId),
+      supabase.from("telegram_destinations" as any).select("id,status,title").eq("user_id", data.userId),
+      supabase.from("telegram_publications" as any).select("id,status,created_at").eq("user_id", data.userId),
+    ]).then(([instagramPubs, telegramDestinations, telegramPubs]) => {
       if (!active) return;
+      const hasError = Boolean(instagramPubs.error || telegramDestinations.error || telegramPubs.error);
       setNetworkOverview({
-        instagramPublications: (instagramPubs.data ?? []) as { id: string; status: string }[],
-        instagramVideoCount: instagramVideos.count ?? 0,
-        telegramDestinations: (telegramDestinations.data ?? []) as { id: string; status: string }[],
-        telegramPublications: (telegramPubs.data ?? []) as { id: string; status: string }[],
+        instagramPublications: (instagramPubs.data ?? []) as { id: string; status: string; created_at?: string }[],
+        telegramDestinations: (telegramDestinations.data ?? []) as { id: string; status: string; title?: string }[],
+        telegramPublications: (telegramPubs.data ?? []) as { id: string; status: string; created_at?: string }[],
         loaded: true,
+        error: hasError,
       });
+    }).catch(() => {
+      if (active) setNetworkOverview(current => ({ ...current, loaded: true, error: true }));
     });
     return () => { active = false; };
   }, [data?.userId]);
-  const videos = data?.videos ?? [];
-  const pubs = data?.publications ?? [];
-  const queue = queuedVideos(videos);
-  const ready = queue.filter(v => !needsRendering(v));
-  const timezone = data?.profile?.timezone ?? 'America/Sao_Paulo';
-  const projected = projectQueue(ready, data?.slots ?? [], timezone, new Date(), pubs.filter(p => p.status !== 'cancelled').map(p => p.scheduled_at));
-  const last = projected.at(-1)?.at;
-  const days = last ? Math.max(1, Math.ceil((last.getTime() - Date.now()) / 86400000)) : 0;
-  const connected = data?.accounts.find(a => a.id === data.channelId && a.platform === 'instagram' && a.status === 'connected');
-  const failedCount = pubs.filter(p => p.status === 'failed').length;
-  const attentionCount = Number(!connected) + Number(!data?.slots.length) + Number(!queue.length) + Number(failedCount > 0);
+
   const instagramAccounts = data?.accounts.filter(account => account.platform === 'instagram') ?? [];
   const connectedInstagramAccounts = instagramAccounts.filter(account => account.status === 'connected').length;
-  const telegramQueued = networkOverview.telegramPublications.filter(item => item.status === 'queued' || item.status === 'processing').length;
+  const instagramPending = networkOverview.instagramPublications.filter(item => ['queued', 'scheduled', 'pending', 'processing'].includes(item.status)).length;
+  const instagramPublished = networkOverview.instagramPublications.filter(item => item.status === 'published').length;
+  const instagramFailed = networkOverview.instagramPublications.filter(item => item.status === 'failed').length;
+  const telegramPending = networkOverview.telegramPublications.filter(item => ['queued', 'processing'].includes(item.status)).length;
   const telegramPublished = networkOverview.telegramPublications.filter(item => item.status === 'published').length;
   const telegramFailed = networkOverview.telegramPublications.filter(item => item.status === 'failed').length;
-  const instagramPublishedAll = networkOverview.instagramPublications.filter(item => item.status === 'published').length;
-  const instagramPendingAll = networkOverview.instagramPublications.filter(item => ['queued', 'scheduled', 'pending', 'processing'].includes(item.status)).length;
-  const instagramFailedAll = networkOverview.instagramPublications.filter(item => item.status === 'failed').length;
-  const totalConnectedAccounts = connectedInstagramAccounts + networkOverview.telegramDestinations.filter(item => item.status === 'connected').length;
-  const totalPending = instagramPendingAll + telegramQueued;
-  const totalPublished = instagramPublishedAll + telegramPublished;
-  const totalAttention = instagramFailedAll + telegramFailed + (instagramAccounts.length - connectedInstagramAccounts);
+  const telegramDestinations = networkOverview.telegramDestinations.length;
+  const telegramRecent = networkOverview.telegramPublications.length;
+  const totalPending = instagramPending + telegramPending;
+  const totalPublished = instagramPublished + telegramPublished;
+  const totalFailed = instagramFailed + telegramFailed;
+  const totalInstagramAccounts = instagramAccounts.length;
+  const hasInstagram = connectedInstagramAccounts > 0;
+  const hasTelegramDestinations = telegramDestinations > 0;
   const firstName = data?.profile?.name?.split(' ')[0];
+  const networkMax = Math.max(instagramPending + instagramPublished + instagramFailed, telegramPending + telegramPublished + telegramFailed, 1);
+  const activityRows = [
+    ...networkOverview.instagramPublications.map(item => ({ ...item, network: 'Instagram' as const, time: item.created_at ? new Date(item.created_at).getTime() : 0 })),
+    ...networkOverview.telegramPublications.map(item => ({ ...item, network: 'Telegram' as const, time: item.created_at ? new Date(item.created_at).getTime() : 0 })),
+  ].sort((a, b) => b.time - a.time).slice(0, 5);
+  const statusLabel = (status: string) => status === 'published' ? 'Publicada' : status === 'failed' ? 'Com falha' : status === 'cancelled' ? 'Cancelada' : 'Pendente';
+
   return <WorkspaceShell {...(data ? {data} : {})}>
     <section className="ops-welcome">
       <div className="ops-welcome-copy">
         <span className="eyebrow">PAINEL DE OPERAÇÕES</span>
         <h1>{firstName ? `Olá, ${firstName}.` : 'Sua operação, em um só lugar.'}</h1>
-        <p>Acompanhe todas as suas redes, organize os conteúdos e veja o que precisa da sua atenção em um só lugar.</p>
+        <p>Veja a situação das suas redes, acompanhe publicações e identifique rapidamente o que precisa de atenção.</p>
       </div>
       <div className="ops-welcome-actions">
-        <Button asChild size="lg"><Link to={data ? '/settings' : '/auth'} search={{ channel: data?.channelId ?? undefined }}><Plus/> Gerenciar redes</Link></Button>
+        <Button asChild size="lg"><Link to={data ? '/settings' : '/auth'} search={{ channel: data?.channelId ?? undefined }}><Settings/> Configurar integrações</Link></Button>
         <Button asChild variant="outline" size="lg"><Link to={data ? '/schedule' : '/auth'} search={{ channel: data?.channelId ?? undefined }}><CalendarDays/> Ver agenda</Link></Button>
       </div>
     </section>
 
-    <section className="ops-metrics" aria-label="Resumo geral de todas as redes">
+    <section className="ops-metrics" aria-label="Indicadores gerais">
       <article className="ops-metric">
-        <div className="ops-metric-top"><span>Contas e destinos ativos</span><span className="ops-metric-icon"><LayoutDashboard size={17}/></span></div>
-        <strong>{totalConnectedAccounts.toString().padStart(2,'0')}</strong>
-        <small>{connectedInstagramAccounts} conta(s) Instagram · {networkOverview.telegramDestinations.filter(item => item.status === 'connected').length} destino(s) Telegram</small>
+        <div className="ops-metric-top"><span>Contas Instagram conectadas</span><span className="ops-metric-icon"><Instagram size={17}/></span></div>
+        <strong>{networkOverview.loaded ? connectedInstagramAccounts : '—'}</strong>
+        <small>{totalInstagramAccounts} conta(s) cadastrada(s)</small>
       </article>
       <article className="ops-metric">
         <div className="ops-metric-top"><span>Publicações pendentes</span><span className="ops-metric-icon"><CalendarClock size={17}/></span></div>
-        <strong>{totalPending.toString().padStart(2,'0')}</strong>
-        <small>Instagram e fila manual do Telegram</small>
+        <strong>{networkOverview.loaded ? totalPending : '—'}</strong>
+        <small>Instagram + fila manual do Telegram</small>
       </article>
       <article className="ops-metric">
-        <div className="ops-metric-top"><span>Publicações concluídas</span><span className="ops-metric-icon"><CheckCircle2 size={17}/></span></div>
-        <strong>{totalPublished.toString().padStart(2,'0')}</strong>
-        <small>Somatório das redes integradas</small>
+        <div className="ops-metric-top"><span>Publicações realizadas</span><span className="ops-metric-icon"><CheckCircle2 size={17}/></span></div>
+        <strong>{networkOverview.loaded ? totalPublished : '—'}</strong>
+        <small>Total registrado nas redes integradas</small>
       </article>
       <article className="ops-metric">
-        <div className="ops-metric-top"><span>Pontos de atenção</span><span className="ops-metric-icon"><AlertTriangle size={17}/></span></div>
-        <strong>{totalAttention.toString().padStart(2,'0')}</strong>
-        <small>Falhas ou conexões que precisam ser verificadas</small>
+        <div className="ops-metric-top"><span>Publicações com falha</span><span className="ops-metric-icon"><AlertTriangle size={17}/></span></div>
+        <strong>{networkOverview.loaded ? totalFailed : '—'}</strong>
+        <small>{totalFailed ? 'Verifique os itens que precisam de atenção' : 'Nenhuma falha registrada'}</small>
       </article>
     </section>
 
     <section className="ops-section">
-      <div className="ops-section-heading"><div><span className="eyebrow">CENTRAL DE REDES</span><h2>Resumo por rede social</h2><p>Acompanhe o estado de cada integração em um só lugar.</p></div></div>
-      <div className="ops-action-grid">
-        <Link to="/settings" search={{ channel: data?.channelId ?? undefined }} className="ops-action-card">
-          <span className="ops-action-icon"><Instagram size={20}/></span><strong>Instagram</strong>
-          <p>{connectedInstagramAccounts} de {instagramAccounts.length} conta(s) conectada(s). {networkOverview.instagramVideoCount} vídeo(s) na biblioteca.</p>
-          <span className="ops-action-link">{instagramPendingAll} pendente(s) · {instagramPublishedAll} publicada(s) <ArrowRight size={15}/></span>
-          {instagramFailedAll > 0 && <small className="text-amber-600">{instagramFailedAll} publicação(ões) com falha</small>}
-        </Link>
-        <Link to="/telegram" className="ops-action-card">
-          <span className="ops-action-icon"><MessageCircle size={20}/></span><strong>Telegram</strong>
-          <p>{networkOverview.telegramDestinations.length} grupo(s) ou canal(is) cadastrado(s). Operação em modo manual.</p>
-          <span className="ops-action-link">{telegramQueued} aguardando ação · {telegramPublished} publicado(s) <ArrowRight size={15}/></span>
-          {telegramFailed > 0 && <small className="text-amber-600">{telegramFailed} publicação(ões) com falha</small>}
-        </Link>
-        <article className="ops-action-card opacity-70">
-          <span className="ops-action-icon"><Music2 size={20}/></span><strong>TikTok</strong>
-          <p>Integração preparada para entrar no painel quando estiver disponível.</p>
-          <span className="ops-action-link">Em breve</span>
-        </article>
-        <article className="ops-action-card opacity-70">
-          <span className="ops-action-icon"><Youtube size={20}/></span><strong>YouTube Shorts</strong>
-          <p>Integração preparada para entrar no painel quando estiver disponível.</p>
-          <span className="ops-action-link">Em breve</span>
-        </article>
-      </div>
-      {!networkOverview.loaded && <p className="subtitle">Atualizando indicadores das redes…</p>}
-    </section>
-
-    <section className="ops-section ops-attention-section">
-      <div className="ops-section-heading"><div><span className="eyebrow">INSTAGRAM</span><h2>Operação do Instagram</h2><p>Fila de vídeos, grade de publicação e atividade da conta selecionada.</p></div></div>
       <div className="ops-section-heading">
-        <div><span className="eyebrow">VISÃO GERAL</span><h2>O que precisa da sua atenção</h2><p>Resolva os pontos abaixo para manter sua operação pronta.</p></div>
-        <span className={`ops-count ${attentionCount ? 'has-attention' : ''}`}>{attentionCount ? `${attentionCount} ${attentionCount === 1 ? 'item' : 'itens'}` : 'Tudo em ordem'}</span>
+        <div><span className="eyebrow">STATUS DAS INTEGRAÇÕES</span><h2>Suas redes sociais</h2><p>Conexão e atividade de cada plataforma, sem precisar abrir cada menu.</p></div>
+        {networkOverview.loaded && <span className={`ops-count ${totalFailed ? 'has-attention' : ''}`}>{totalFailed ? `${totalFailed} falha(s)` : 'Sem falhas'}</span>}
       </div>
-      {attentionCount ? <div className="ops-attention-grid">
-        {!connected && <Link to="/settings" search={{ channel: data?.channelId ?? undefined }} className="ops-attention-card"><span className="ops-attention-icon"><Instagram size={18}/></span><span><strong>Conectar Instagram</strong><small>Conecte sua conta para habilitar as publicações.</small></span><ArrowRight size={17}/></Link>}
-        {!data?.slots.length && <Link to="/schedule" search={{ channel: data?.channelId ?? undefined }} className="ops-attention-card"><span className="ops-attention-icon"><CalendarDays size={18}/></span><span><strong>Configurar grade semanal</strong><small>Escolha os dias e horários da sua programação.</small></span><ArrowRight size={17}/></Link>}
-        {!queue.length && <Link to="/videos" search={{ channel: data?.channelId ?? undefined }} className="ops-attention-card"><span className="ops-attention-icon"><Clapperboard size={18}/></span><span><strong>Adicionar conteúdos</strong><small>Sua fila está vazia. Importe vídeos para começar.</small></span><ArrowRight size={17}/></Link>}
-        {failedCount > 0 && <Link to="/publications" className="ops-attention-card is-warning"><span className="ops-attention-icon"><AlertTriangle size={18}/></span><span><strong>{failedCount} publicação(ões) com falha</strong><small>Abra o histórico para consultar os detalhes.</small></span><ArrowRight size={17}/></Link>}
-      </div> : <div className="ops-all-clear"><CheckCircle2 size={20}/><div><strong>Está tudo em ordem por aqui.</strong><p>Continue acompanhando sua fila e os próximos horários.</p></div></div>}
-      {queue.some(needsRendering) && <div className="ops-processing-note"><Clock size={16}/><span>{queue.filter(needsRendering).length} vídeo(s) aguardam renderização da moldura. O serviço de processamento ainda não está conectado.</span></div>}
+      <div className="network-status-list">
+        <article className="network-status-card">
+          <div className="network-status-main">
+            <span className="network-status-icon instagram"><Instagram size={21}/></span>
+            <div className="network-status-title"><strong>Instagram</strong><span>{connectedInstagramAccounts} de {totalInstagramAccounts} conta(s) conectada(s)</span></div>
+            <span className={`network-status-pill ${hasInstagram ? 'is-online' : 'is-offline'}`}><i/>{hasInstagram ? 'Conectado' : 'Não conectado'}</span>
+          </div>
+          <div className="network-status-metrics">
+            <div><strong>{networkOverview.loaded ? instagramPending : '—'}</strong><span>Pendentes</span></div>
+            <div><strong>{networkOverview.loaded ? instagramPublished : '—'}</strong><span>Publicadas</span></div>
+            <div><strong>{networkOverview.loaded ? instagramFailed : '—'}</strong><span>Com falha</span></div>
+          </div>
+        </article>
+        <article className="network-status-card">
+          <div className="network-status-main">
+            <span className="network-status-icon telegram"><MessageCircle size={21}/></span>
+            <div className="network-status-title"><strong>Telegram</strong><span>{telegramDestinations} grupo(s) ou canal(is) cadastrado(s)</span></div>
+            <span className={`network-status-pill ${hasTelegramDestinations ? 'is-manual' : 'is-offline'}`}><i/>{hasTelegramDestinations ? 'Gerenciamento manual' : 'Sem destinos'}</span>
+          </div>
+          <div className="network-status-metrics">
+            <div><strong>{networkOverview.loaded ? telegramPending : '—'}</strong><span>Na fila manual</span></div>
+            <div><strong>{networkOverview.loaded ? telegramPublished : '—'}</strong><span>Registradas como enviadas</span></div>
+            <div><strong>{networkOverview.loaded ? telegramFailed : '—'}</strong><span>Com falha</span></div>
+          </div>
+          <p className="network-status-note">O Telegram está em modo manual. Os itens na fila não são enviados automaticamente pelo AutoDark.</p>
+        </article>
+        <article className="network-status-card is-upcoming">
+          <div className="network-status-main">
+            <span className="network-status-icon tiktok"><Music2 size={21}/></span>
+            <div className="network-status-title"><strong>TikTok</strong><span>Integração ainda não disponível</span></div>
+            <span className="network-status-pill is-upcoming-pill">Em breve</span>
+          </div>
+        </article>
+        <article className="network-status-card is-upcoming">
+          <div className="network-status-main">
+            <span className="network-status-icon youtube"><Youtube size={21}/></span>
+            <div className="network-status-title"><strong>YouTube Shorts</strong><span>Integração ainda não disponível</span></div>
+            <span className="network-status-pill is-upcoming-pill">Em breve</span>
+          </div>
+        </article>
+      </div>
+      {!networkOverview.loaded && <p className="subtitle">Carregando os indicadores das redes…</p>}
+      {networkOverview.error && <p className="network-status-note">Alguns indicadores não puderam ser carregados. Atualize o painel para tentar novamente.</p>}
     </section>
 
     <section className="ops-section">
-      <div className="ops-section-heading"><div><span className="eyebrow">FLUXO DE TRABALHO</span><h2>Organize sua próxima publicação</h2><p>Siga estas etapas para preparar seus conteúdos.</p></div></div>
-      <div className="ops-action-grid">
-        <Link to={data ? '/videos' : '/auth'} search={{ channel: data?.channelId ?? undefined }} className="ops-action-card"><span className="ops-action-number">01</span><span className="ops-action-icon"><Clapperboard size={20}/></span><strong>Biblioteca de vídeos</strong><p>Importe, encontre e revise os conteúdos que deseja publicar.</p><span className="ops-action-link">Abrir biblioteca <ArrowRight size={15}/></span></Link>
-        <Link to={data ? '/frames' : '/auth'} search={{ channel: data?.channelId ?? undefined }} className="ops-action-card"><span className="ops-action-number">02</span><span className="ops-action-icon"><Scan size={20}/></span><strong>Modelos visuais</strong><p>Organize sua identidade visual e escolha as molduras disponíveis.</p><span className="ops-action-link">Ver modelos <ArrowRight size={15}/></span></Link>
-        <Link to={data ? '/schedule' : '/auth'} search={{ channel: data?.channelId ?? undefined }} className="ops-action-card"><span className="ops-action-number">03</span><span className="ops-action-icon"><CalendarDays size={20}/></span><strong>Programação</strong><p>Defina os horários recorrentes e acompanhe o calendário.</p><span className="ops-action-link">Organizar agenda <ArrowRight size={15}/></span></Link>
+      <div className="ops-section-heading"><div><span className="eyebrow">COMPARATIVO</span><h2>Atividade por rede</h2><p>Compare o volume de publicações registradas em cada plataforma.</p></div></div>
+      <div className="network-activity-panel">
+        <div className="network-activity-row">
+          <div className="network-activity-label"><Instagram size={17}/><strong>Instagram</strong><span>{instagramPending + instagramPublished + instagramFailed} publicações</span></div>
+          <div className="network-activity-bar"><span style={{width: `${((instagramPending + instagramPublished + instagramFailed) / networkMax) * 100}%`}}/></div>
+          <div className="network-activity-count">{instagramPublished} <small>concluídas</small></div>
+        </div>
+        <div className="network-activity-row">
+          <div className="network-activity-label"><MessageCircle size={17}/><strong>Telegram</strong><span>{telegramPending + telegramPublished + telegramFailed} registros</span></div>
+          <div className="network-activity-bar"><span style={{width: `${((telegramPending + telegramPublished + telegramFailed) / networkMax) * 100}%`}}/></div>
+          <div className="network-activity-count">{telegramPublished} <small>enviadas</small></div>
+        </div>
+        <p className="network-status-note">As barras comparam o volume registrado; os fluxos do Instagram e do Telegram têm modos de operação diferentes.</p>
       </div>
     </section>
 
-    <section className="ops-section ops-queue-section">
-      <PosterRail title="Sua fila de conteúdos" link="/videos" channelId={data?.channelId} empty={!queue.length}>{queue.length ? queue.slice(0,12).map((v,i) => <article className="poster-item" key={v.id}><div className="poster-cover"><video src={v.url} preload="metadata" muted playsInline/><span className="poster-badge">{needsRendering(v) ? 'Aguardando renderização' : 'Na fila'}</span><span className="poster-index">{String(i+1).padStart(2,'0')}</span></div><h3>{v.name}</h3><p>{Math.round(v.duration)}s · Instagram Reels</p></article>) : <Empty title="Sua fila está vazia" description="Adicione vídeos para começar a organizar suas próximas publicações."><Button variant="outline" asChild><Link to={data ? '/videos' : '/auth'} search={{ channel: data?.channelId ?? undefined }}><Plus/> Adicionar vídeos</Link></Button></Empty>}</PosterRail>
+    <section className="ops-section">
+      <div className="ops-section-heading"><div><span className="eyebrow">ACOMPANHAMENTO</span><h2>Atividade recente</h2><p>Últimas publicações registradas em todas as redes disponíveis.</p></div></div>
+      {activityRows.length ? <div className="network-recent-list">{activityRows.map(item => <div className="network-recent-row" key={`${item.network}-${item.id}`}>
+        <span className={`network-recent-icon ${item.network === 'Instagram' ? 'instagram' : 'telegram'}`}>{item.network === 'Instagram' ? <Instagram size={17}/> : <MessageCircle size={17}/>}</span>
+        <div><strong>{item.network}</strong><span>{item.created_at ? new Date(item.created_at).toLocaleString('pt-BR',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}) : 'Data não disponível'}</span></div>
+        <span className={`network-recent-status ${item.status === 'failed' ? 'is-failed' : item.status === 'published' ? 'is-done' : ''}`}>{statusLabel(item.status)}</span>
+      </div>)}</div> : <div className="ops-all-clear"><CheckCircle2 size={20}/><div><strong>Nenhuma publicação registrada ainda.</strong><p>Quando houver atividade nas redes, ela aparecerá aqui.</p></div></div>}
     </section>
-
-    <div className="ops-lower-grid">
-      <section className="ops-lower-card">
-        <div className="section-title"><div><span className="eyebrow">PLANEJAMENTO</span><h2>Próximos horários</h2></div><Button variant="ghost" size="sm" asChild><Link to={data ? '/schedule' : '/auth'} search={{ channel: data?.channelId ?? undefined }}>Ver agenda <ArrowRight/></Link></Button></div>
-        {projected.some(p => p.at) ? projected.slice(0,4).map(p => <div className="activity-row" key={p.video.id}><div><strong>{p.video.name}</strong><p className="subtitle">{p.at?.toLocaleString('pt-BR',{timeZone:timezone,day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})}</p></div><span className="status-pill">Estimado</span></div>) : <Empty icon={CalendarDays} title="Nenhum horário previsto" description="Os próximos horários aparecem aqui quando houver vídeos prontos e uma grade configurada."/>}
-      </section>
-      <section className="ops-lower-card">
-        <div className="section-title"><div><span className="eyebrow">IDENTIDADE VISUAL</span><h2>Seus modelos</h2></div><Button variant="ghost" size="sm" asChild><Link to={data ? '/frames' : '/auth'} search={{ channel: data?.channelId ?? undefined }}>Ver modelos <ArrowRight/></Link></Button></div>
-        {data?.frames.length ? <div className="mini-models">{data.frames.slice(0,3).map(f => <Link to="/frames" search={{ channel: data?.channelId ?? undefined }} key={f.id}><img src={f.url} alt={f.name}/><span>{f.name}</span></Link>)}</div> : <Empty icon={Scan} title="Nenhum modelo salvo" description="Adicione uma moldura para manter sua identidade visual nas publicações."><Button variant="outline" asChild><Link to={data ? '/frames' : '/auth'} search={{ channel: data?.channelId ?? undefined }}><Plus/> Adicionar modelo</Link></Button></Empty>}
-      </section>
-    </div>
-    {videos.some(v => v.status === 'published') && <PosterRail title="Publicados recentemente" link="/publications">{videos.filter(v => v.status==='published').slice(0,8).map(v => <article className="poster-item" key={v.id}><div className="poster-cover"><video src={v.url} muted preload="metadata"/><span className="poster-badge connected">{videoStatus[v.status]}</span></div><h3>{v.name}</h3></article>)}</PosterRail>}
   </WorkspaceShell>;
 }
