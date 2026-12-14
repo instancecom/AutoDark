@@ -998,6 +998,7 @@ h1 {
     background: var(--background);
     border-right: 1px solid var(--border);
   }
+  .nav-section { display: flex; flex-direction: column; gap: 5px; }
   .stream-nav-group { display: flex; flex-direction: column; gap: 5px; }
   .stream-nav-label {
     padding: 0 12px 9px;
@@ -2158,6 +2159,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     background: var(--card); box-shadow: 0 22px 55px oklch(0 0 0 / 35%); z-index: 60;
   }
   .mobile-nav-group { display: grid; grid-template-columns: 1fr; gap: 5px; }
+  .mobile-nav-section { display: grid; align-content: start; gap: 5px; }
   .mobile-navigation .stream-nav-label { display: block; padding: 0 3px 5px; }
   .mobile-navigation .nav-item {
     min-height: 42px; display: flex; align-items: center; gap: 10px;
