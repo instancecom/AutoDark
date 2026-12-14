@@ -52,13 +52,6 @@ export const Route = createFileRoute("/api/public/resend/webhook")({
         }
         try {
           const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-          const { error: eventError } = await supabaseAdmin.from("email_provider_events" as any).insert({
-            provider_event_id: eventId, provider_email_id: emailId, event_type: eventType,
-            occurred_at: payload.created_at ?? new Date().toISOString(),
-          });
-          if (eventError?.code === "23505") return Response.json({ ok: true, duplicate: true });
-          if (eventError) throw eventError;
-
           const statusByEvent: Record<string, string> = {
             "email.sent": "accepted", "email.delivered": "delivered", "email.opened": "opened",
             "email.clicked": "clicked", "email.bounced": "bounced", "email.complained": "complained",
@@ -74,6 +67,14 @@ export const Route = createFileRoute("/api/public/resend/webhook")({
             .from("email_campaign_recipients" as any).select("campaign_id,user_id,status")
             .eq("provider_email_id", emailId).maybeSingle();
           if (recipientError) throw recipientError;
+          if (!recipient) return Response.json({ error: "Mensagem ainda não vinculada à campanha; o provedor pode repetir o webhook." }, { status: 503 });
+          const { error: eventError } = await supabaseAdmin.from("email_provider_events" as any).insert({
+            provider_event_id: eventId, provider_email_id: emailId, event_type: eventType,
+            occurred_at: payload.created_at ?? new Date().toISOString(),
+          });
+          if (eventError?.code === "23505") return Response.json({ ok: true, duplicate: true });
+          if (eventError) throw eventError;
+
           if (recipient) {
             const rank: Record<string, number> = { accepted: 0, delivered: 1, opened: 2, clicked: 3, bounced: 4, complained: 5 };
             if ((rank[status] ?? 0) >= (rank[recipient.status] ?? 0)) {
