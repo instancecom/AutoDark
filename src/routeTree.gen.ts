@@ -34,6 +34,7 @@ import { Route as AuthenticatedYoutubeRouteImport } from './routes/_authenticate
 import { Route as AuthenticatedChatbotsRouteImport } from './routes/_authenticated/chatbots'
 import { Route as AuthenticatedAutomationsRouteImport } from './routes/_authenticated/automations'
 import { Route as AuthenticatedLinksRouteImport } from './routes/_authenticated/links'
+import { Route as AuthenticatedAIInfluencersRouteImport } from './routes/_authenticated/ai-influencers'
 import { Route as ShortLinkRedirectRouteImport } from './routes/r/$code'
 import { Route as BioPublicRouteImport } from './routes/p/$slug'
 import { Route as AuthenticatedVideosRouteImport } from './routes/_authenticated/videos'
@@ -97,6 +98,7 @@ const AuthenticatedYoutubeRoute = AuthenticatedYoutubeRouteImport.update({ id: '
 const AuthenticatedChatbotsRoute = AuthenticatedChatbotsRouteImport.update({ id: '/chatbots', path: '/chatbots', getParentRoute: () => AuthenticatedRouteRoute } as any)
 const AuthenticatedAutomationsRoute = AuthenticatedAutomationsRouteImport.update({ id: '/automations', path: '/automations', getParentRoute: () => AuthenticatedRouteRoute } as any)
 const AuthenticatedLinksRoute = AuthenticatedLinksRouteImport.update({ id: '/links', path: '/links', getParentRoute: () => AuthenticatedRouteRoute } as any)
+const AuthenticatedAIInfluencersRoute = AuthenticatedAIInfluencersRouteImport.update({ id: '/ai-influencers', path: '/ai-influencers', getParentRoute: () => AuthenticatedRouteRoute } as any)
 const ShortLinkRedirectRoute = ShortLinkRedirectRouteImport.update({ id: '/r/$code', path: '/r/$code', getParentRoute: () => rootRouteImport } as any)
 const BioPublicRoute = BioPublicRouteImport.update({ id: '/p/$slug', path: '/p/$slug', getParentRoute: () => rootRouteImport } as any)
 const AuthenticatedTelegramRoute = AuthenticatedTelegramRouteImport.update({
@@ -157,6 +159,8 @@ export interface FileRoutesByFullPath {
   '/chatbots': typeof AuthenticatedChatbotsRoute
   '/automations': typeof AuthenticatedAutomationsRoute
   '/links': typeof AuthenticatedLinksRoute
+  '/ai-influencers': typeof AuthenticatedAIInfluencersRoute
+  '/ai-influencers': typeof AuthenticatedAIInfluencersRoute
   '/r/$code': typeof ShortLinkRedirectRoute
   '/p/$slug': typeof BioPublicRoute
   '/whatsapp': typeof AuthenticatedWhatsappRoute
@@ -221,6 +225,7 @@ export interface FileRoutesById {
   '/_authenticated/chatbots': typeof AuthenticatedChatbotsRoute
   '/_authenticated/automations': typeof AuthenticatedAutomationsRoute
   '/_authenticated/links': typeof AuthenticatedLinksRoute
+  '/_authenticated/ai-influencers': typeof AuthenticatedAIInfluencersRoute
   '/r/$code': typeof ShortLinkRedirectRoute
   '/p/$slug': typeof BioPublicRoute
   '/_authenticated/videos': typeof AuthenticatedVideosRoute
@@ -234,6 +239,8 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/links'
+    | '/ai-influencers'
+    | '/ai-influencers'
     | '/r/$code'
     | '/p/$slug'
     | '/auth'
@@ -319,6 +326,7 @@ export interface FileRouteTypes {
     | '/_authenticated/chatbots'
     | '/_authenticated/automations'
     | '/_authenticated/links'
+    | '/_authenticated/ai-influencers'
     | '/_authenticated/videos'
     | '/api/public/instagram/callback'
     | '/api/public/instagram/start'
@@ -482,6 +490,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedChatbotsRoute: typeof AuthenticatedChatbotsRoute
   AuthenticatedAutomationsRoute: typeof AuthenticatedAutomationsRoute
   AuthenticatedLinksRoute: typeof AuthenticatedLinksRoute
+  AuthenticatedAIInfluencersRoute: typeof AuthenticatedAIInfluencersRoute
   AuthenticatedVideosRoute: typeof AuthenticatedVideosRoute
 }
 
@@ -501,6 +510,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedChatbotsRoute,
   AuthenticatedAutomationsRoute,
   AuthenticatedLinksRoute,
+  AuthenticatedAIInfluencersRoute,
   AuthenticatedVideosRoute: AuthenticatedVideosRoute,
 }
 
