@@ -80,7 +80,7 @@ export function WorkspaceShell({ children, data }: { children: ReactNode; data?:
         })}
       </nav>
       <div className="header-actions flex items-center gap-2">
-        {data ? <><Button variant="ghost" size="icon" title="Atalhos de teclado (Ctrl+/)" aria-label="Atalhos de teclado" onClick={() => setShortcutsOpen(true)}><Keyboard /></Button><Button variant="ghost" size="icon" title="Atualizar dados" aria-label="Atualizar dados" onClick={() => router.invalidate()}><Clock /></Button><Button variant="ghost" size="icon" title="Sair da conta" aria-label="Sair da conta" onClick={logout}><LogOut /></Button><span className="avatar" title={name}>{name.slice(0,2).toUpperCase()}</span></> : <Button size="sm" asChild><Link to="/auth">Entrar <ArrowUpRight /></Link></Button>}
+        {data ? <><Button variant="ghost" size="icon" title="Atalhos de teclado (Ctrl+/)" aria-label="Atalhos de teclado" onClick={() => setShortcutsOpen(true)}><Keyboard /></Button><Button variant="ghost" size="icon" title="Atualizar dados" aria-label="Atualizar dados" onClick={() => { void qc.invalidateQueries({ queryKey: ["workspace"] }); void router.invalidate(); }}><Clock /></Button><Button variant="ghost" size="icon" title="Sair da conta" aria-label="Sair da conta" onClick={logout}><LogOut /></Button><span className="avatar" title={name}>{name.slice(0,2).toUpperCase()}</span></> : <Button size="sm" asChild><Link to="/auth">Entrar <ArrowUpRight /></Link></Button>}
       </div>
       <Button className="mobile-menu" variant="ghost" size="icon" aria-label={open ? 'Fechar menu' : 'Abrir menu'} onClick={() => setOpen(!open)}>{open ? <X/> : <Menu/>}</Button>
     </header>
@@ -99,7 +99,7 @@ export function WorkspaceShell({ children, data }: { children: ReactNode; data?:
           {expanded && <div className="network-nav-panel">{group.items.map(item => <Link key={item.to} to={data ? item.to : '/auth'} search={{ channel: data?.channelId ?? undefined }} onClick={() => setOpen(false)} className={`nav-item ${path === item.to ? 'active' : ''}`}><item.icon size={17}/>{item.label}</Link>)}</div>}
         </div>;
       })}
-      {data && <div className="mobile-menu-tools"><div className="mobile-menu-profile"><span className="avatar">{name.slice(0,2).toUpperCase()}</span><strong>{name}</strong></div><Button variant="outline" size="sm" onClick={() => { setShortcutsOpen(true); setOpen(false); }}><Keyboard size={16}/> Atalhos</Button><Button variant="outline" size="sm" onClick={() => { router.invalidate(); setOpen(false); }}><Clock size={16}/> Atualizar</Button><Button variant="outline" size="sm" onClick={logout}><LogOut size={16}/> Sair</Button></div>}
+      {data && <div className="mobile-menu-tools"><div className="mobile-menu-profile"><span className="avatar">{name.slice(0,2).toUpperCase()}</span><strong>{name}</strong></div><Button variant="outline" size="sm" onClick={() => { setShortcutsOpen(true); setOpen(false); }}><Keyboard size={16}/> Atalhos</Button><Button variant="outline" size="sm" onClick={() => { void qc.invalidateQueries({ queryKey: ["workspace"] }); void router.invalidate(); setOpen(false); }}><Clock size={16}/> Atualizar</Button><Button variant="outline" size="sm" onClick={logout}><LogOut size={16}/> Sair</Button></div>}
       {!data && <Button asChild className="w-full"><Link to="/auth">Entrar <ArrowUpRight/></Link></Button>}
     </nav>}
     <main className="content">{children}</main>
