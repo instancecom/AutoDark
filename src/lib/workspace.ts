@@ -31,17 +31,32 @@ export const getWorkspace = createServerFn({ method: "GET" })
     ]);
     for (const result of [profile, videos, frames, slots, publications])
       if (result.error) throw new Error("Não foi possível carregar seus dados. Tente novamente.");
-    const sign = async (path: string) => {
-      const { data, error } = await db.storage.from("autodark-media").createSignedUrl(path, 3600);
-      if (error) throw new Error("Não foi possível abrir o arquivo.");
-      return data.signedUrl;
+
+    // Sign media in batches instead of making one storage request per file.
+    const signMany = async (paths: string[]) => {
+      if (!paths.length) return new Map<string, string>();
+      const { data, error } = await db.storage.from("autodark-media").createSignedUrls(paths, 3600);
+      if (error) throw new Error("Não foi possível abrir os arquivos.");
+      return new Map((data ?? []).map((item) => [item.path, item.signedUrl]));
     };
+    const videoRows = videos.data ?? [];
+    const frameRows = frames.data ?? [];
+    const [videoUrls, frameUrls] = await Promise.all([
+      signMany(videoRows.map((video: any) => video.path)),
+      signMany(frameRows.map((frame: any) => frame.path)),
+    ]);
+    const withSignedUrl = (item: any, urls: Map<string, string>) => {
+      const url = urls.get(item.path);
+      if (!url) throw new Error("Não foi possível abrir um dos arquivos.");
+      return { ...item, url };
+    };
+
     return {
       profile: profile.data,
       userId: context.userId,
       channelId,
-      videos: await Promise.all((videos.data ?? []).map(async (v: any) => ({ ...v, url: await sign(v.path) }))),
-      frames: await Promise.all((frames.data ?? []).map(async (f: any) => ({ ...f, url: await sign(f.path) }))),
+      videos: videoRows.map((video: any) => withSignedUrl(video, videoUrls)),
+      frames: frameRows.map((frame: any) => withSignedUrl(frame, frameUrls)),
       slots: slots.data ?? [],
       publications: publications.data ?? [],
       accounts,
