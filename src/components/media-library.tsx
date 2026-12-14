@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ChangeEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type ChangeEvent } from "react";
 import { useRouter } from "@tanstack/react-router";
 import { Upload, Trash2, Scan, Clapperboard, Check, Search, Sparkles } from "lucide-react";
 import { toast } from "sonner";
@@ -23,18 +23,28 @@ export function MediaLibrary({ data, kind }: { data: WorkspaceData; kind: "video
   const [review, setReview] = useState<string | null>(null);
   const [bulkEditor, setBulkEditor] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [trashItems, setTrashItems] = useState<Array<{id:string;name:string;deleted_at:string}>>([]);
+  const [trashOpen, setTrashOpen] = useState(false);
   const frames = kind === "frames";
   const profilePlan = data.profile as (NonNullable<typeof data.profile> & { plan?: string; subscription_status?: string }) | null;
   const hasCompletePlan = profilePlan?.plan === "complete" && ["active", "trialing"].includes(profilePlan.subscription_status ?? "");
-  const allItems = frames ? data.frames : data.videos;
+  const allItems = (frames ? data.frames : data.videos).filter((item:any) => !item.deleted_at);
+  const loadTrash = useCallback(async () => {
+    let query = supabase.from(kind as any).select("id,name,deleted_at").eq("user_id",data.userId).not("deleted_at","is",null);
+    query = data.channelId ? query.eq("channel_id",data.channelId) : query.is("channel_id",null);
+    const {data:rows,error} = await query.order("deleted_at",{ascending:false}).limit(100);
+    if(error) toast.error("Não foi possível carregar a lixeira.");
+    else setTrashItems((rows??[]) as Array<{id:string;name:string;deleted_at:string}>);
+  },[kind,data.userId,data.channelId]);
+  useEffect(()=>{void loadTrash();},[loadTrash]);
   const sortItems = <T extends { name: string; created_at: string }>(list: T[]) =>
     [...list].sort((a, b) => sortBy === "oldest"
       ? a.created_at.localeCompare(b.created_at)
       : sortBy === "name" ? a.name.localeCompare(b.name, "pt-BR")
       : b.created_at.localeCompare(a.created_at));
   const items = frames
-    ? sortItems(data.frames.filter((v) => v.name.toLowerCase().includes(search.toLowerCase())))
-    : sortItems(data.videos
+    ? sortItems(allItems.filter((v) => v.name.toLowerCase().includes(search.toLowerCase())))
+    : sortItems(allItems
         .filter((v) => v.name.toLowerCase().includes(search.toLowerCase()))
         .filter((v) => filterStatus === "all" ||
           (filterStatus === "queued" && ["imported", "customizing", "review", "approved"].includes(v.status)) ||
@@ -160,19 +170,18 @@ export function MediaLibrary({ data, kind }: { data: WorkspaceData; kind: "video
     await router.invalidate();
   }
   async function remove(ids: string[]) {
-    if (!window.confirm(`Excluir ${ids.length} arquivo(s)?`)) return;
-    for (const id of ids) {
-      const item = allItems.find((v) => v.id === id);
-      if (!item) continue;
-      const result = await supabase.from(kind).delete().eq("id", id);
-      if (result.error) {
-        toast.error("Não foi possível excluir. O arquivo pode estar em uso.");
-        continue;
-      }
-      await supabase.storage.from("autodark-media").remove([item.path]);
-    }
+    if (!window.confirm(`Mover ${ids.length} arquivo(s) para a lixeira?`)) return;
+    const result = await supabase.from(kind as any).update({deleted_at:new Date().toISOString()}).in("id",ids).eq("user_id",data.userId);
+    if(result.error){toast.error("Não foi possível mover os arquivos para a lixeira.");return;}
+    toast.success(ids.length===1?"Arquivo movido para a lixeira.":`${ids.length} arquivos movidos para a lixeira.`);
     setSelected([]);
-    await router.invalidate();
+    await Promise.all([router.invalidate(),loadTrash()]);
+  }
+  async function restoreItem(id:string){
+    const {error}=await supabase.from(kind as any).update({deleted_at:null}).eq("id",id).eq("user_id",data.userId);
+    if(error){toast.error("Não foi possível restaurar o arquivo.");return;}
+    toast.success("Arquivo restaurado.");
+    await Promise.all([router.invalidate(),loadTrash()]);
   }
   const video = data.videos.find((v) => v.id === review);
   return (
@@ -326,6 +335,13 @@ export function MediaLibrary({ data, kind }: { data: WorkspaceData; kind: "video
           />
         </div>
       )}
+      <section className="mt-8 rounded-xl border border-border p-4">
+        <div className="flex items-center justify-between gap-3">
+          <div><h2 className="font-semibold">Lixeira</h2><p className="text-xs text-muted-foreground">{trashItems.length} arquivo(s) excluído(s). Você pode restaurá-los quando quiser.</p></div>
+          <Button variant="outline" size="sm" onClick={()=>setTrashOpen(v=>!v)}>{trashOpen?"Ocultar":"Abrir lixeira"}</Button>
+        </div>
+        {trashOpen&&<div className="mt-3 divide-y divide-border">{trashItems.length===0?<p className="py-4 text-sm text-muted-foreground">A lixeira está vazia.</p>:trashItems.map(item=><div key={item.id} className="flex items-center justify-between gap-3 py-3"><div className="min-w-0"><strong className="block truncate text-sm">{item.name}</strong><span className="text-xs text-muted-foreground">Excluído em {new Date(item.deleted_at).toLocaleString("pt-BR")}</span></div><Button size="sm" variant="outline" onClick={()=>void restoreItem(item.id)}>Restaurar</Button></div>)}</div>}
+      </section>
       {video && <Review data={data} video={video} close={() => setReview(null)} />}
       {bulkEditor && <BulkPublicationEditor videos={data.videos.filter((v) => selected.includes(v.id))} close={() => setBulkEditor(false)} />}
     </WorkspaceShell>
