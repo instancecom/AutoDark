@@ -169,7 +169,7 @@ export function WorkspaceShell({ children, data }: { children: ReactNode; data?:
     {open && <nav className="mobile-navigation" aria-label="Menu mobile">
       {data?.accounts.some((account) => account.platform === 'instagram') && <div className="mobile-menu-account"><span className="stream-nav-label">Conta do Instagram</span><label className="channel-switcher" aria-label="Canal ativo"><Instagram size={16}/><select value={data.channelId ?? ''} onChange={(event) => { const value = event.target.value; window.location.assign(value === '__add' ? '/settings' : `${path}?channel=${encodeURIComponent(value)}`); }}><option value="" disabled>Selecione um canal</option>{data.accounts.filter((account) => account.platform === 'instagram').map((account) => <option key={account.id} value={account.id}>@{account.username ?? account.provider_account_id}{account.status !== 'connected' ? ' · desconectada' : ''}</option>)}<option value="__add">+ Adicionar conta</option></select></label></div>}
       {navigationGroups.map((group, index) => {
-        const isNetwork = group.label === 'Instagram' || group.label === 'Telegram' || group.label === 'WhatsApp' || group.label === 'E-mail';
+        const isNetwork = group.label === 'Instagram' || group.label === 'YouTube' || group.label === 'Telegram' || group.label === 'WhatsApp' || group.label === 'E-mail';
         const isActive = group.items.some(item => path === item.to);
         const expanded = expandedGroups.includes(group.label) || isActive;
         return <div className="mobile-nav-section" key={group.label}>
