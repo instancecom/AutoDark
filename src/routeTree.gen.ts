@@ -163,6 +163,7 @@ export interface FileRoutesByTo {
   '/api/public/instagram/callback': typeof ApiPublicInstagramCallbackRoute
   '/api/public/instagram/start': typeof ApiPublicInstagramStartRoute
   '/api/public/jobs/publish': typeof ApiPublicJobsPublishRoute
+  '/api/public/resend/webhook': typeof ApiPublicResendWebhookRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -189,6 +190,7 @@ export interface FileRoutesById {
   '/api/public/instagram/callback': typeof ApiPublicInstagramCallbackRoute
   '/api/public/instagram/start': typeof ApiPublicInstagramStartRoute
   '/api/public/jobs/publish': typeof ApiPublicJobsPublishRoute
+  '/api/public/resend/webhook': typeof ApiPublicResendWebhookRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -239,6 +241,7 @@ export interface FileRouteTypes {
     | '/api/public/instagram/callback'
     | '/api/public/instagram/start'
     | '/api/public/jobs/publish'
+    | '/api/public/resend/webhook'
   id:
     | '__root__'
     | '/'
@@ -264,6 +267,7 @@ export interface FileRouteTypes {
     | '/api/public/instagram/callback'
     | '/api/public/instagram/start'
     | '/api/public/jobs/publish'
+    | '/api/public/resend/webhook'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
