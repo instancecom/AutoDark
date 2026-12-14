@@ -81,8 +81,10 @@ export const sendEmailCampaign = createServerFn({ method: "POST" })
     const htmlBody = escapeHtml(bodyText).replace(/\r?\n/g, "<br>");
     let accepted = 0;
     try {
-      for (let offset = 0; offset < recipients.length; offset += 100) {
-        const batch = recipients.slice(offset, offset + 100).map((contact: { id: string; email: string; first_name?: string }) => {
+      const isScheduled = Boolean(campaign.scheduled_at && new Date(campaign.scheduled_at).getTime() > Date.now());
+      const chunkSize = isScheduled ? 1 : 100;
+      for (let offset = 0; offset < recipients.length; offset += chunkSize) {
+        const batch = recipients.slice(offset, offset + chunkSize).map((contact: { id: string; email: string; first_name?: string }) => {
           const unsubscribeUrl = new URL("/email-unsubscribe", appUrl);
           unsubscribeUrl.searchParams.set("token", tokenByContact.get(contact.id)!);
           const greeting = contact.first_name ? \`<p>Olá, \${escapeHtml(contact.first_name)}!</p>\` : "";
@@ -106,12 +108,12 @@ export const sendEmailCampaign = createServerFn({ method: "POST" })
           console.error("email_campaign_provider_error", { status: response.status });
           throw new Error(response.status === 401 || response.status === 403 ? "A chave do Resend foi recusada." : "O provedor recusou o envio. Confira o domínio remetente e tente novamente.");
         }
-        const providerResult = await response.json().catch(() => ({})) as { data?: Array<{ id?: string }> };
-        const providerIds = providerResult.data ?? [];
+        const providerResult = await response.json().catch(() => ({})) as { id?: string; data?: Array<{ id?: string }> };
+        const providerIds = isScheduled ? (providerResult.id ? [{ id: providerResult.id }] : []) : (providerResult.data ?? []);
         if (providerIds.length !== batch.length || providerIds.some(item => !item.id)) {
           throw new Error("O provedor não retornou os identificadores de todos os e-mails. Confira o Resend antes de reenviar.");
         }
-        const recipientRows = recipients.slice(offset, offset + 100).map((contact: { id: string }, index: number) => ({
+        const recipientRows = recipients.slice(offset, offset + chunkSize).map((contact: { id: string }, index: number) => ({
           user_id: context.userId, campaign_id: campaign.id, contact_id: contact.id,
           provider_email_id: providerIds[index]!.id!, status: "accepted",
         }));
