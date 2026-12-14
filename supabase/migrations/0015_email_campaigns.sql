@@ -49,6 +49,7 @@ create table if not exists public.email_campaigns (
   scheduled_at timestamptz,
   sent_at timestamptz,
   recipient_count integer not null default 0 check (recipient_count >= 0),
+  accepted_count integer not null default 0 check (accepted_count >= 0),
   delivered_count integer not null default 0 check (delivered_count >= 0),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
@@ -77,7 +78,7 @@ grant select, insert, update, delete on public.email_list_contacts to authentica
 grant select, insert, update, delete on public.email_campaigns to authenticated;
 
 comment on table public.email_contacts is 'Contatos de e-mail pertencentes exclusivamente ao usuário; consent_status controla elegibilidade para campanhas.';
-comment on table public.email_campaigns is 'Campanhas de e-mail isoladas por usuário; nesta etapa são criadas e preparadas como rascunhos.';
+comment on table public.email_campaigns is 'Campanhas de e-mail isoladas por usuário; envios passam pelo provedor Resend e incluem descadastro individual.';
 
 -- One-time, opaque unsubscribe links. Only trusted server-side code may read or mutate tokens.
 create table if not exists public.email_unsubscribe_tokens (
@@ -85,6 +86,7 @@ create table if not exists public.email_unsubscribe_tokens (
   user_id uuid not null references auth.users(id) on delete cascade,
   contact_id uuid not null,
   created_at timestamptz not null default now(),
+  expires_at timestamptz not null default (now() + interval '180 days'),
   foreign key (contact_id, user_id) references public.email_contacts(id, user_id) on delete cascade
 );
 alter table public.email_unsubscribe_tokens enable row level security;
