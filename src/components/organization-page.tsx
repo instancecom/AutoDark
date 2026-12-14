@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
+import { rescheduleInstagramPublication } from "@/lib/publication.functions";
 import { CalendarDays, CheckCircle2, Circle, Eye, Bell, Gauge, FileText, Layers, ArrowRight, X, GripVertical, Plus, Trash2, RefreshCw } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -30,6 +32,7 @@ function captionFor(metadata: unknown) {
 
 export function OrganizationPage({ data }: { data: WorkspaceData }) {
   const router = useRouter();
+  const rescheduleInstagram = useServerFn(rescheduleInstagramPublication);
   const [tab, setTab] = useState<Tab>("preview");
   const [selected, setSelected] = useState<string[]>([]);
   const [telegram, setTelegram] = useState<TelegramItem[]>([]);
@@ -86,10 +89,14 @@ export function OrganizationPage({ data }: { data: WorkspaceData }) {
     const old = new Date(item.scheduled_at);
     const next = new Date(day); next.setHours(old.getHours(), old.getMinutes(), 0, 0);
     if (next.getTime() <= Date.now()) { toast.error("Escolha um horário futuro."); return; }
-    const table = item.network === "Instagram" ? "publications" : "telegram_publications";
-    const { error } = await supabase.from(table as any).update({ scheduled_at: next.toISOString() }).eq("id", item.id).eq("user_id", data.userId);
-    if (error) toast.error("Não foi possível mover o agendamento.");
-    else { toast.success("Agendamento atualizado."); await router.invalidate(); await loadExtras(); }
+    if (item.network === "Instagram") {
+      const result = await rescheduleInstagram({ data: { publicationId: item.id, scheduledAt: next.toISOString() } });
+      if (!result.ok) { toast.error(result.error ?? "Não foi possível mover o agendamento."); return; }
+    } else {
+      const { error } = await supabase.from("telegram_publications" as any).update({ scheduled_at: next.toISOString() }).eq("id", item.id).eq("user_id", data.userId).eq("status", "queued");
+      if (error) { toast.error("Não foi possível mover a mensagem do Telegram."); return; }
+    }
+    toast.success("Agendamento atualizado."); await router.invalidate(); await loadExtras();
   }
 
   async function createDraft() {
