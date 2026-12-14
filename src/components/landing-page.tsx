@@ -209,7 +209,8 @@ export function LandingPage() {
                 <div className="marketing-platform-item marketing-platform-active"><Instagram size={25} /><span><strong>Instagram</strong><small>Integração ativa</small></span></div>
                 <div className="marketing-platform-item"><Youtube size={25} /><span><strong>YouTube Shorts</strong><small>Em breve</small></span></div>
                 <div className="marketing-platform-item"><Music2 size={25} /><span><strong>TikTok</strong><small>Em breve</small></span></div>
-                <div className="marketing-platform-item"><Send size={24} /><span><strong>Telegram</strong><small>Em breve</small></span></div>
+                <div className="marketing-platform-item"><Send size={24} /><span><strong>Telegram</strong><small>Gestão de grupos</small></span></div>
+                <div className="marketing-platform-item"><Mail size={24} /><span><strong>E-mail</strong><small>Campanhas</small></span></div>
               </div>
             </div>
           </div>
