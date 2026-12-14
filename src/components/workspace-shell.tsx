@@ -173,7 +173,6 @@ export function Dashboard({ data }: { data?: WorkspaceData }) {
   const telegramPublished = networkOverview.telegramPublications.filter(item => item.status === 'published').length;
   const telegramFailed = networkOverview.telegramPublications.filter(item => item.status === 'failed').length;
   const telegramDestinations = networkOverview.telegramDestinations.length;
-  const telegramRecent = networkOverview.telegramPublications.length;
   const totalPending = instagramPending + telegramPending;
   const totalPublished = instagramPublished + telegramPublished;
   const totalFailed = instagramFailed + telegramFailed;
