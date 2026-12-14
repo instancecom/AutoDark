@@ -1,0 +1,134 @@
+import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+
+const campaignInput = z.object({ campaignId: z.string().uuid() });
+const escapeHtml = (value: string) => value.replace(/[&<>"']/g, (char) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[char] ?? char));
+
+export const getEmailCampaignConfig = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async () => ({
+    ready: Boolean(process.env["RESEND_API_KEY"] && process.env["EMAIL_FROM"] && process.env["EMAIL_APP_URL"]),
+    provider: "Resend",
+    missing: [
+      ...(!process.env["RESEND_API_KEY"] ? ["RESEND_API_KEY"] : []),
+      ...(!process.env["EMAIL_FROM"] ? ["EMAIL_FROM"] : []),
+      ...(!process.env["EMAIL_APP_URL"] ? ["EMAIL_APP_URL"] : []),
+    ],
+  }));
+
+export const sendEmailCampaign = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(campaignInput)
+  .handler(async ({ context, data }) => {
+    const apiKey = process.env["RESEND_API_KEY"];
+    const from = process.env["EMAIL_FROM"];
+    const appUrlValue = process.env["EMAIL_APP_URL"];
+    if (!apiKey || !from || !appUrlValue) {
+      return { ok: false, error: "Configure RESEND_API_KEY, EMAIL_FROM e EMAIL_APP_URL antes de enviar." };
+    }
+    let appUrl: URL;
+    try {
+      appUrl = new URL(appUrlValue);
+      if (appUrl.protocol !== "https:") throw new Error("HTTPS obrigatório");
+    } catch {
+      return { ok: false, error: "EMAIL_APP_URL precisa ser uma URL HTTPS válida." };
+    }
+
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: campaign, error: campaignError } = await supabaseAdmin
+      .from("email_campaigns" as any).select("id,user_id,list_id,name,subject,preview_text,body_text,status")
+      .eq("id", data.campaignId).eq("user_id", context.userId).maybeSingle();
+    if (campaignError || !campaign) return { ok: false, error: "Campanha não encontrada." };
+    if (!campaign.list_id || !campaign.subject?.trim() || !campaign.body_text?.trim()) {
+      return { ok: false, error: "A campanha precisa ter lista, assunto e mensagem." };
+    }
+    if (!["draft", "failed", "ready"].includes(campaign.status)) {
+      return { ok: false, error: "Esta campanha já foi iniciada ou enviada." };
+    }
+
+    const { data: members, error: membersError } = await supabaseAdmin
+      .from("email_list_contacts" as any).select("contact_id")
+      .eq("user_id", context.userId).eq("list_id", campaign.list_id);
+    if (membersError) return { ok: false, error: "Não foi possível carregar a lista de destinatários." };
+    const contactIds = (members ?? []).map((row: { contact_id: string }) => row.contact_id);
+    if (!contactIds.length) return { ok: false, error: "Esta lista ainda não possui contatos." };
+
+    const { data: contacts, error: contactsError } = await supabaseAdmin
+      .from("email_contacts" as any).select("id,email,first_name")
+      .eq("user_id", context.userId).eq("consent_status", "subscribed").in("id", contactIds);
+    if (contactsError) return { ok: false, error: "Não foi possível validar os contatos inscritos." };
+    const recipients = contacts ?? [];
+    if (!recipients.length) return { ok: false, error: "Não há contatos com consentimento ativo nesta lista." };
+    if (recipients.length > 500) return { ok: false, error: "Esta versão permite até 500 destinatários por campanha. Divida a audiência em listas menores." };
+
+    const { error: lockError } = await supabaseAdmin.from("email_campaigns" as any)
+      .update({ status: "sending", recipient_count: recipients.length })
+      .eq("id", campaign.id).eq("user_id", context.userId).in("status", ["draft", "failed", "ready"]);
+    if (lockError) return { ok: false, error: "Não foi possível iniciar a campanha." };
+
+    const tokens = recipients.map((contact: { id: string }) => ({
+      token: crypto.randomUUID(), user_id: context.userId, contact_id: contact.id,
+    }));
+    const { error: tokenError } = await supabaseAdmin.from("email_unsubscribe_tokens" as any).insert(tokens);
+    if (tokenError) {
+      await supabaseAdmin.from("email_campaigns" as any).update({ status: "failed" }).eq("id", campaign.id);
+      return { ok: false, error: "Não foi possível preparar os links de descadastro. Nenhum e-mail foi enviado." };
+    }
+
+    const tokenByContact = new Map(tokens.map((item) => [item.contact_id, item.token]));
+    const bodyText = String(campaign.body_text);
+    const htmlBody = escapeHtml(bodyText).replace(/\r?\n/g, "<br>");
+    let accepted = 0;
+    try {
+      for (let offset = 0; offset < recipients.length; offset += 100) {
+        const batch = recipients.slice(offset, offset + 100).map((contact: { id: string; email: string; first_name?: string }) => {
+          const unsubscribeUrl = new URL("/email-unsubscribe", appUrl);
+          unsubscribeUrl.searchParams.set("token", tokenByContact.get(contact.id)!);
+          const greeting = contact.first_name ? \`<p>Olá, \${escapeHtml(contact.first_name)}!</p>\` : "";
+          return {
+            from,
+            to: [contact.email],
+            subject: campaign.subject,
+            html: \`\${greeting}<div>\${htmlBody}</div><hr><p style="font-size:12px;color:#666">Você está recebendo esta mensagem porque se inscreveu para receber comunicações. <a href="\${unsubscribeUrl.toString()}">Cancelar inscrição</a>.</p>\`,
+            text: \`\${contact.first_name ? \`Olá, \${contact.first_name}!\\n\\n\` : ""}\${bodyText}\\n\\nCancelar inscrição: \${unsubscribeUrl.toString()}\`,
+            headers: { "List-Unsubscribe": \`<\${unsubscribeUrl.toString()}>\` },
+          };
+        });
+        const response = await fetch("https://api.resend.com/emails/batch", {
+          method: "POST",
+          headers: { Authorization: \`Bearer \${apiKey}\`, "Content-Type": "application/json", "Idempotency-Key": \`autodark-\${campaign.id}-\${offset}\` },
+          body: JSON.stringify(batch),
+          signal: AbortSignal.timeout(30000),
+        });
+        if (!response.ok) {
+          const details = await response.text().catch(() => "");
+          console.error("email_campaign_provider_error", { status: response.status, details: details.slice(0, 300) });
+          throw new Error(response.status === 401 || response.status === 403 ? "A chave do Resend foi recusada." : "O provedor recusou o envio. Confira o domínio remetente e tente novamente.");
+        }
+        accepted += batch.length;
+      }
+      await supabaseAdmin.from("email_campaigns" as any).update({
+        status: "sent", sent_at: new Date().toISOString(), recipient_count: accepted,
+      }).eq("id", campaign.id).eq("user_id", context.userId);
+      return { ok: true, accepted, error: null };
+    } catch (error) {
+      await supabaseAdmin.from("email_campaigns" as any).update({ status: "failed" }).eq("id", campaign.id).eq("user_id", context.userId);
+      return { ok: false, error: error instanceof Error ? error.message : "Falha ao enviar a campanha." };
+    }
+  });
+
+export const unsubscribeEmailContact = createServerFn({ method: "POST" })
+  .inputValidator(z.object({ token: z.string().uuid() }))
+  .handler(async ({ data }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: record, error } = await supabaseAdmin.from("email_unsubscribe_tokens" as any)
+      .select("token,user_id,contact_id").eq("token", data.token).maybeSingle();
+    if (error || !record) return { ok: false, error: "Este link de descadastro é inválido ou já foi utilizado." };
+    const { error: updateError } = await supabaseAdmin.from("email_contacts" as any)
+      .update({ consent_status: "unsubscribed", updated_at: new Date().toISOString() })
+      .eq("id", record.contact_id).eq("user_id", record.user_id);
+    if (updateError) return { ok: false, error: "Não foi possível concluir o descadastro. Tente novamente." };
+    await supabaseAdmin.from("email_unsubscribe_tokens" as any).delete().eq("token", data.token);
+    return { ok: true, error: null };
+  });
