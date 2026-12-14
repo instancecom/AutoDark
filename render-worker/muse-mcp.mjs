@@ -4,6 +4,34 @@ const SUPABASE_URL = (process.env.SUPABASE_URL || "").replace(/\/+$/, "");
 const SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || "";
 const PROTOCOL_VERSION = "2025-06-18";
 const MAX_BODY = 1024 * 1024;
+const rateBuckets = new Map();
+
+function consumeRateLimit(userId) {
+  const now = Date.now();
+  const bucket = rateBuckets.get(userId);
+  if (!bucket || now - bucket.startedAt >= 60_000) {
+    rateBuckets.set(userId, { startedAt: now, count: 1 });
+    if (rateBuckets.size > 5000) {
+      for (const [key, value] of rateBuckets) if (now - value.startedAt >= 60_000) rateBuckets.delete(key);
+    }
+    return true;
+  }
+  if (bucket.count >= 60) return false;
+  bucket.count += 1;
+  return true;
+}
+
+async function audit(user, eventType, sourceId, message, payload = {}) {
+  try {
+    await db("muse_connector_events", {
+      method: "POST",
+      headers: { prefer: "return=minimal" },
+      body: { user_id: user.user_id, source_type: "muse_connector", source_id: sourceId, event_type: eventType, message, payload },
+    });
+  } catch (error) {
+    console.error("Muse audit write failed:", error instanceof Error ? error.message : error);
+  }
+}
 
 function send(res, status, body) {
   res.writeHead(status, {
@@ -162,6 +190,7 @@ async function callTool(user, name, args = {}) {
     if (typeof args.link_id !== "string") throw new Error("A valid link_id is required.");
     const rows = await db(`short_links?id=eq.${encodeURIComponent(args.link_id)}&user_id=eq.${user.user_id}&select=id,code,title,clicks_count,last_clicked_at,is_active&limit=1`);
     if (!rows[0]) throw new Error("Short link not found in this account.");
+    await audit(user, args.active ? "short_link_resumed" : "short_link_paused", rows[0].id, args.active ? "Um link curto foi reativado pelo Meta Muse." : "Um link curto foi pausado pelo Meta Muse.", { code: rows[0].code });
     return rows[0];
   }
 
@@ -175,7 +204,9 @@ async function callTool(user, name, args = {}) {
       headers: { prefer: "return=representation" },
       body: { user_id: user.user_id, code, title, destination_url: destination.toString(), is_active: true },
     });
-    return rows[0] || { created: true, code };
+    const created = rows[0] || { created: true, code };
+    await audit(user, "short_link_created", created.id || null, "Um link curto foi criado pelo Meta Muse.", { code });
+    return created;
   }
 
   if (name === "autodark_set_short_link_status") {
@@ -218,6 +249,7 @@ export async function handleMuseMcp(req, res) {
     return send(res, 503, { error: "Muse connector authentication is temporarily unavailable." });
   }
   if (!user) return send(res, 401, { error: "Invalid, revoked, or ineligible AutoDark connection." });
+  if (!consumeRateLimit(user.user_id)) return send(res, 429, { error: "Rate limit exceeded. Try again in one minute." });
 
   const id = message.id ?? null;
   try {
