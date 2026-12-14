@@ -1,5 +1,6 @@
 import { createServer } from "node:http";
 import sharp from "sharp";
+import { handleMuseMcp } from "./muse-mcp.mjs";
 
 const PORT = Number(process.env.PORT || 8080);
 const SECRET = process.env.RENDER_WORKER_SECRET || "";
@@ -99,8 +100,9 @@ async function poll() {
 }
 const server = createServer(async (req, res) => {
   if (req.method === "GET" && req.url === "/health") {
-    return send(res, 200, { ok: true, service: "autodark-render-worker", bridgeConfigured: Boolean(BRIDGE_URL && SECRET), imageRendering: Boolean(BRIDGE_URL && SECRET), videoRendering: false });
+    return send(res, 200, { ok: true, service: "autodark-render-worker", bridgeConfigured: Boolean(BRIDGE_URL && SECRET), imageRendering: Boolean(BRIDGE_URL && SECRET), museConnectorConfigured: Boolean(process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY), videoRendering: false });
   }
+  if (req.url === "/mcp") return handleMuseMcp(req, res);
   if (req.method !== "POST" || req.url !== "/internal/wake") return send(res, 404, { error: "Not found" });
   const authorization = req.headers.authorization || "";
   if (!SECRET || !safeEqual(authorization, `Bearer ${SECRET}`)) return send(res, 401, { error: "Unauthorized" });
