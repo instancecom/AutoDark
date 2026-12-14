@@ -37,13 +37,13 @@ export const sendEmailCampaign = createServerFn({ method: "POST" })
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: campaign, error: campaignError } = await supabaseAdmin
-      .from("email_campaigns" as any).select("id,user_id,list_id,name,subject,preview_text,body_text,status")
+      .from("email_campaigns" as any).select("id,user_id,list_id,name,subject,preview_text,body_text,status,scheduled_at")
       .eq("id", data.campaignId).eq("user_id", context.userId).maybeSingle();
     if (campaignError || !campaign) return { ok: false, error: "Campanha não encontrada." };
     if (!campaign.list_id || !campaign.subject?.trim() || !campaign.body_text?.trim()) {
       return { ok: false, error: "A campanha precisa ter lista, assunto e mensagem." };
     }
-    if (!["draft", "ready"].includes(campaign.status)) {
+    if (!["draft", "ready", "scheduled"].includes(campaign.status)) {
       return { ok: false, error: "Esta campanha já foi iniciada ou enviada." };
     }
 
