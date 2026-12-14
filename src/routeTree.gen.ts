@@ -20,6 +20,7 @@ import { Route as DataDeletionRouteImport } from './routes/data-deletion'
 import { Route as ApiPublicMetaDataDeletionRouteImport } from './routes/api/public/meta/data-deletion'
 import { Route as ApiPublicMetaDeauthorizeRouteImport } from './routes/api/public/meta/deauthorize'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
+import { Route as AuthenticatedReportsRouteImport } from './routes/_authenticated/reports'
 import { Route as AuthenticatedOrganizationRouteImport } from './routes/_authenticated/organization'
 import { Route as AuthenticatedEmailCampaignsRouteImport } from './routes/_authenticated/email-campaigns'
 import { Route as AuthenticatedFramesRouteImport } from './routes/_authenticated/frames'
@@ -64,6 +65,7 @@ const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
   path: '/dashboard',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedReportsRoute = AuthenticatedReportsRouteImport.update({ id: '/reports', path: '/reports', getParentRoute: () => AuthenticatedRouteRoute } as any)
 const AuthenticatedOrganizationRoute = AuthenticatedOrganizationRouteImport.update({ id: '/organization', path: '/organization', getParentRoute: () => AuthenticatedRouteRoute } as any)
 const AuthenticatedEmailCampaignsRoute = AuthenticatedEmailCampaignsRouteImport.update({ id: '/email-campaigns', path: '/email-campaigns', getParentRoute: () => AuthenticatedRouteRoute } as any)
 const AuthenticatedFramesRoute = AuthenticatedFramesRouteImport.update({
@@ -126,6 +128,8 @@ export interface FileRoutesByFullPath {
   '/api/public/meta/data-deletion': typeof ApiPublicMetaDataDeletionRoute
   '/api/public/meta/deauthorize': typeof ApiPublicMetaDeauthorizeRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
+  '/reports': typeof AuthenticatedReportsRoute
+  '/reports': typeof AuthenticatedReportsRoute
   '/organization': typeof AuthenticatedOrganizationRoute
   '/email-campaigns': typeof AuthenticatedEmailCampaignsRoute
   '/email-unsubscribe': typeof EmailUnsubscribeRoute
@@ -177,6 +181,7 @@ export interface FileRoutesById {
   '/api/public/meta/data-deletion': typeof ApiPublicMetaDataDeletionRoute
   '/api/public/meta/deauthorize': typeof ApiPublicMetaDeauthorizeRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
+  '/_authenticated/reports': typeof AuthenticatedReportsRoute
   '/_authenticated/organization': typeof AuthenticatedOrganizationRoute
   '/_authenticated/email-campaigns': typeof AuthenticatedEmailCampaignsRoute
   '/email-unsubscribe': typeof EmailUnsubscribeRoute
@@ -204,6 +209,8 @@ export interface FileRouteTypes {
     | '/api/public/meta/data-deletion'
     | '/api/public/meta/deauthorize'
     | '/dashboard'
+    | '/reports'
+    | '/reports'
     | '/organization'
     | '/email-campaigns'
     | '/email-unsubscribe'
@@ -254,6 +261,7 @@ export interface FileRouteTypes {
     | '/api/public/meta/data-deletion'
     | '/api/public/meta/deauthorize'
     | '/_authenticated/dashboard'
+    | '/_authenticated/reports'
     | '/_authenticated/organization'
     | '/_authenticated/email-campaigns'
     | '/email-unsubscribe'
@@ -325,6 +333,7 @@ declare module '@tanstack/react-router' {
   '/email-unsubscribe': { id: '/email-unsubscribe'; path: '/email-unsubscribe'; fullPath: '/email-unsubscribe'; preLoaderRoute: typeof EmailUnsubscribeRouteImport; parentRoute: typeof rootRouteImport }
     '/_authenticated/organization': { id: '/_authenticated/organization'; path: '/organization'; fullPath: '/organization'; preLoaderRoute: typeof AuthenticatedOrganizationRouteImport; parentRoute: typeof AuthenticatedRouteRoute }
     '/_authenticated/email-campaigns': { id: '/_authenticated/email-campaigns'; path: '/email-campaigns'; fullPath: '/email-campaigns'; preLoaderRoute: typeof AuthenticatedEmailCampaignsRouteImport; parentRoute: typeof AuthenticatedRouteRoute }
+    '/_authenticated/reports': { id: '/_authenticated/reports'; path: '/reports'; fullPath: '/reports'; preLoaderRoute: typeof AuthenticatedReportsRouteImport; parentRoute: typeof AuthenticatedRouteRouteImport }
     '/_authenticated/dashboard': {
       id: '/_authenticated/dashboard'
       path: '/dashboard'
@@ -403,6 +412,7 @@ declare module '@tanstack/react-router' {
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedEmailCampaignsRoute: typeof AuthenticatedEmailCampaignsRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
+  AuthenticatedReportsRoute: typeof AuthenticatedReportsRoute
   AuthenticatedOrganizationRoute: typeof AuthenticatedOrganizationRoute
   AuthenticatedFramesRoute: typeof AuthenticatedFramesRoute
   AuthenticatedPublicationsRoute: typeof AuthenticatedPublicationsRoute
@@ -416,6 +426,7 @@ interface AuthenticatedRouteRouteChildren {
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedEmailCampaignsRoute: AuthenticatedEmailCampaignsRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
+  AuthenticatedReportsRoute: AuthenticatedReportsRoute,
   AuthenticatedOrganizationRoute: AuthenticatedOrganizationRoute,
   AuthenticatedFramesRoute: AuthenticatedFramesRoute,
   AuthenticatedPublicationsRoute: AuthenticatedPublicationsRoute,
