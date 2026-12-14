@@ -129,7 +129,6 @@ export interface FileRoutesByFullPath {
   '/api/public/meta/deauthorize': typeof ApiPublicMetaDeauthorizeRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/reports': typeof AuthenticatedReportsRoute
-  '/reports': typeof AuthenticatedReportsRoute
   '/organization': typeof AuthenticatedOrganizationRoute
   '/email-campaigns': typeof AuthenticatedEmailCampaignsRoute
   '/email-unsubscribe': typeof EmailUnsubscribeRoute
@@ -157,6 +156,7 @@ export interface FileRoutesByTo {
   '/api/public/meta/data-deletion': typeof ApiPublicMetaDataDeletionRoute
   '/api/public/meta/deauthorize': typeof ApiPublicMetaDeauthorizeRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
+  '/reports': typeof AuthenticatedReportsRoute
   '/frames': typeof AuthenticatedFramesRoute
   '/publications': typeof AuthenticatedPublicationsRoute
   '/schedule': typeof AuthenticatedScheduleRoute
@@ -210,7 +210,6 @@ export interface FileRouteTypes {
     | '/api/public/meta/deauthorize'
     | '/dashboard'
     | '/reports'
-    | '/reports'
     | '/organization'
     | '/email-campaigns'
     | '/email-unsubscribe'
@@ -238,6 +237,7 @@ export interface FileRouteTypes {
     | '/api/public/meta/data-deletion'
     | '/api/public/meta/deauthorize'
     | '/dashboard'
+    | '/reports'
     | '/frames'
     | '/publications'
     | '/schedule'
@@ -331,6 +331,7 @@ declare module '@tanstack/react-router' {
     '/api/public/meta/data-deletion': { id: '/api/public/meta/data-deletion'; path: '/api/public/meta/data-deletion'; fullPath: '/api/public/meta/data-deletion'; preLoaderRoute: typeof ApiPublicMetaDataDeletionRouteImport; parentRoute: typeof rootRouteImport }
     '/api/public/meta/deauthorize': { id: '/api/public/meta/deauthorize'; path: '/api/public/meta/deauthorize'; fullPath: '/api/public/meta/deauthorize'; preLoaderRoute: typeof ApiPublicMetaDeauthorizeRouteImport; parentRoute: typeof rootRouteImport }
   '/email-unsubscribe': { id: '/email-unsubscribe'; path: '/email-unsubscribe'; fullPath: '/email-unsubscribe'; preLoaderRoute: typeof EmailUnsubscribeRouteImport; parentRoute: typeof rootRouteImport }
+    '/_authenticated/reports': { id: '/_authenticated/reports'; path: '/reports'; fullPath: '/reports'; preLoaderRoute: typeof AuthenticatedReportsRouteImport; parentRoute: typeof AuthenticatedRouteRouteImport }
     '/_authenticated/organization': { id: '/_authenticated/organization'; path: '/organization'; fullPath: '/organization'; preLoaderRoute: typeof AuthenticatedOrganizationRouteImport; parentRoute: typeof AuthenticatedRouteRoute }
     '/_authenticated/email-campaigns': { id: '/_authenticated/email-campaigns'; path: '/email-campaigns'; fullPath: '/email-campaigns'; preLoaderRoute: typeof AuthenticatedEmailCampaignsRouteImport; parentRoute: typeof AuthenticatedRouteRoute }
     '/_authenticated/reports': { id: '/_authenticated/reports'; path: '/reports'; fullPath: '/reports'; preLoaderRoute: typeof AuthenticatedReportsRouteImport; parentRoute: typeof AuthenticatedRouteRouteImport }
