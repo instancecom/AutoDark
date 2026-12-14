@@ -53,7 +53,7 @@ export const Route = createFileRoute("/api/public/resend/webhook")({
         try {
           const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
           const statusByEvent: Record<string, string> = {
-            "email.sent": "accepted", "email.delivered": "delivered", "email.opened": "opened",
+            "email.sent": "sent", "email.delivered": "delivered", "email.opened": "opened",
             "email.clicked": "clicked", "email.bounced": "bounced", "email.complained": "complained",
           };
           const status = statusByEvent[eventType]!;
@@ -76,22 +76,22 @@ export const Route = createFileRoute("/api/public/resend/webhook")({
           if (eventError) throw eventError;
 
           if (recipient) {
-            const rank: Record<string, number> = { accepted: 0, delivered: 1, opened: 2, clicked: 3, bounced: 4, complained: 5 };
+            const rank: Record<string, number> = { accepted: 0, sent: 1, delivered: 2, opened: 3, clicked: 4, bounced: 5, complained: 6 };
             if ((rank[status] ?? 0) >= (rank[recipient.status] ?? 0)) {
               const { error: updateError } = await supabaseAdmin.from("email_campaign_recipients" as any)
                 .update(update).eq("provider_email_id", emailId);
               if (updateError) throw updateError;
-            }
-            if (eventType === "email.sent") {
-              const { error: sentError } = await supabaseAdmin.from("email_campaigns" as any)
-                .update({ status: "sent", sent_at: timestamp }).eq("id", recipient.campaign_id).eq("user_id", recipient.user_id);
-              if (sentError) throw sentError;
             }
             const { data: rows, error: rowsError } = await supabaseAdmin
               .from("email_campaign_recipients" as any).select("status")
               .eq("campaign_id", recipient.campaign_id).eq("user_id", recipient.user_id);
             if (rowsError) throw rowsError;
             const statuses = rows ?? [];
+            if (statuses.length > 0 && statuses.every((row: { status: string }) => row.status !== "accepted")) {
+              const { error: sentError } = await supabaseAdmin.from("email_campaigns" as any)
+                .update({ status: "sent", sent_at: timestamp }).eq("id", recipient.campaign_id).eq("user_id", recipient.user_id);
+              if (sentError) throw sentError;
+            }
             const delivered = statuses.filter((row: { status: string }) => ["delivered", "opened", "clicked"].includes(row.status)).length;
             const opened = statuses.filter((row: { status: string }) => ["opened", "clicked"].includes(row.status)).length;
             const clicked = statuses.filter((row: { status: string }) => row.status === "clicked").length;
