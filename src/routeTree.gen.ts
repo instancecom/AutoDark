@@ -19,6 +19,7 @@ import { Route as DataDeletionRouteImport } from './routes/data-deletion'
 import { Route as ApiPublicMetaDataDeletionRouteImport } from './routes/api/public/meta/data-deletion'
 import { Route as ApiPublicMetaDeauthorizeRouteImport } from './routes/api/public/meta/deauthorize'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
+import { Route as AuthenticatedOrganizationRouteImport } from './routes/_authenticated/organization'
 import { Route as AuthenticatedFramesRouteImport } from './routes/_authenticated/frames'
 import { Route as AuthenticatedPublicationsRouteImport } from './routes/_authenticated/publications'
 import { Route as AuthenticatedScheduleRouteImport } from './routes/_authenticated/schedule'
@@ -59,6 +60,7 @@ const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
   path: '/dashboard',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedOrganizationRoute = AuthenticatedOrganizationRouteImport.update({ id: '/organization', path: '/organization', getParentRoute: () => AuthenticatedRouteRoute } as any)
 const AuthenticatedFramesRoute = AuthenticatedFramesRouteImport.update({
   id: '/frames',
   path: '/frames',
@@ -118,6 +120,8 @@ export interface FileRoutesByFullPath {
   '/api/public/meta/data-deletion': typeof ApiPublicMetaDataDeletionRoute
   '/api/public/meta/deauthorize': typeof ApiPublicMetaDeauthorizeRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
+  '/organization': typeof AuthenticatedOrganizationRoute
+  '/organization': typeof AuthenticatedOrganizationRoute
   '/frames': typeof AuthenticatedFramesRoute
   '/publications': typeof AuthenticatedPublicationsRoute
   '/schedule': typeof AuthenticatedScheduleRoute
@@ -162,6 +166,7 @@ export interface FileRoutesById {
   '/api/public/meta/data-deletion': typeof ApiPublicMetaDataDeletionRoute
   '/api/public/meta/deauthorize': typeof ApiPublicMetaDeauthorizeRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
+  '/_authenticated/organization': typeof AuthenticatedOrganizationRoute
   '/_authenticated/frames': typeof AuthenticatedFramesRoute
   '/_authenticated/publications': typeof AuthenticatedPublicationsRoute
   '/_authenticated/schedule': typeof AuthenticatedScheduleRoute
@@ -185,6 +190,7 @@ export interface FileRouteTypes {
     | '/api/public/meta/data-deletion'
     | '/api/public/meta/deauthorize'
     | '/dashboard'
+    | '/organization'
     | '/frames'
     | '/publications'
     | '/schedule'
@@ -228,6 +234,7 @@ export interface FileRouteTypes {
     | '/api/public/meta/data-deletion'
     | '/api/public/meta/deauthorize'
     | '/_authenticated/dashboard'
+    | '/_authenticated/organization'
     | '/_authenticated/frames'
     | '/_authenticated/publications'
     | '/_authenticated/schedule'
@@ -290,6 +297,7 @@ declare module '@tanstack/react-router' {
     '/data-deletion': { id: '/data-deletion'; path: '/data-deletion'; fullPath: '/data-deletion'; preLoaderRoute: typeof DataDeletionRouteImport; parentRoute: typeof rootRouteImport }
     '/api/public/meta/data-deletion': { id: '/api/public/meta/data-deletion'; path: '/api/public/meta/data-deletion'; fullPath: '/api/public/meta/data-deletion'; preLoaderRoute: typeof ApiPublicMetaDataDeletionRouteImport; parentRoute: typeof rootRouteImport }
     '/api/public/meta/deauthorize': { id: '/api/public/meta/deauthorize'; path: '/api/public/meta/deauthorize'; fullPath: '/api/public/meta/deauthorize'; preLoaderRoute: typeof ApiPublicMetaDeauthorizeRouteImport; parentRoute: typeof rootRouteImport }
+    '/_authenticated/organization': { id: '/_authenticated/organization'; path: '/organization'; fullPath: '/organization'; preLoaderRoute: typeof AuthenticatedOrganizationRouteImport; parentRoute: typeof AuthenticatedRouteRoute }
     '/_authenticated/dashboard': {
       id: '/_authenticated/dashboard'
       path: '/dashboard'
@@ -366,6 +374,7 @@ declare module '@tanstack/react-router' {
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
+  AuthenticatedOrganizationRoute: typeof AuthenticatedOrganizationRoute
   AuthenticatedFramesRoute: typeof AuthenticatedFramesRoute
   AuthenticatedPublicationsRoute: typeof AuthenticatedPublicationsRoute
   AuthenticatedScheduleRoute: typeof AuthenticatedScheduleRoute
@@ -377,6 +386,7 @@ interface AuthenticatedRouteRouteChildren {
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
+  AuthenticatedOrganizationRoute: AuthenticatedOrganizationRoute,
   AuthenticatedFramesRoute: AuthenticatedFramesRoute,
   AuthenticatedPublicationsRoute: AuthenticatedPublicationsRoute,
   AuthenticatedScheduleRoute: AuthenticatedScheduleRoute,
