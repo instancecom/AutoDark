@@ -164,7 +164,7 @@ async function callTool(user, name, args = {}) {
 
   if (name === "autodark_get_overview") {
     const [accounts, publications, links] = await Promise.all([
-      db(`social_accounts?user_id=eq.${user.user_id}&select=id&limit=1000`),
+      db(`social_accounts?user_id=eq.${user.user_id}&status=eq.connected&select=id&limit=1000`),
       db(`publications?user_id=eq.${user.user_id}&select=id&limit=1000`),
       db(`short_links?user_id=eq.${user.user_id}&select=id,clicks_count&limit=1000`),
     ]);
