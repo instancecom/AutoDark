@@ -359,6 +359,35 @@ export function LandingPage() {
           <p className="text-xs text-muted-foreground mt-5">YouTube Shorts e TikTok fazem parte do planejamento de expansão e ainda não são apresentados como integrações ativas.</p>
         </section>
 
+        <section className="marketing-proof" id="depoimentos">
+          <div className="marketing-proof-heading" data-reveal>
+            <h2>Quem usa a AutoDark. <span>Tem espaço para contar.</span></h2>
+            <p>Uma área dedicada para reunir relatos, experiências e resultados de quem utiliza a plataforma.</p>
+          </div>
+          <div className="marketing-proof-marquee" aria-label="Espaço para depoimentos de usuários">
+            <div className="marketing-proof-track">
+              {[1, 2, 3, 4, 5, 6].map((item) => (
+                <article className="marketing-proof-card" key={"testimonial-" + item}>
+                  <div className="marketing-proof-placeholder">
+                    <span className="marketing-proof-placeholder-icon"><Instagram size={23}/></span>
+                    <strong>Depoimento de usuário</strong>
+                    <small>Adicione aqui um relato real de quem usa a AutoDark.</small>
+                  </div>
+                </article>
+              ))}
+              {[1, 2, 3, 4, 5, 6].map((item) => (
+                <article className="marketing-proof-card" key={"testimonial-copy-" + item} aria-hidden="true">
+                  <div className="marketing-proof-placeholder">
+                    <span className="marketing-proof-placeholder-icon"><Instagram size={23}/></span>
+                    <strong>Depoimento de usuário</strong>
+                    <small>Adicione aqui um relato real de quem usa a AutoDark.</small>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+
         <section className="marketing-pricing" id="assinatura">
           <div className="marketing-pricing-inner">
             <div className="marketing-pricing-heading" data-reveal>
