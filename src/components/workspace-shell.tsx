@@ -88,14 +88,14 @@ export function WorkspaceShell({ children, data }: { children: ReactNode; data?:
   useEffect(() => {
     if (!data?.userId) return; let active = true;
     void Promise.all([
-      supabase.from("publications" as any).select("id,status,created_at").eq("user_id",data.userId).eq("status","failed").order("created_at",{ascending:false}).limit(5),
-      supabase.from("telegram_publications" as any).select("id,status,scheduled_at").eq("user_id",data.userId).eq("status","failed").order("scheduled_at",{ascending:false}).limit(5),
-      supabase.from("email_campaigns" as any).select("id,name,status,updated_at").eq("user_id",data.userId).in("status",["failed","sending"]).order("updated_at",{ascending:false}).limit(5),
+      supabase.from("publications" as any).select("id,status,scheduled_at,created_at").eq("user_id",data.userId).in("status",["failed","waiting","processing"]).order("scheduled_at",{ascending:true}).limit(10),
+      supabase.from("telegram_publications" as any).select("id,status,scheduled_at,error").eq("user_id",data.userId).in("status",["failed","queued","processing"]).order("scheduled_at",{ascending:true}).limit(10),
+      supabase.from("email_campaigns" as any).select("id,name,status,updated_at").eq("user_id",data.userId).in("status",["failed","sending","sent"]).order("updated_at",{ascending:false}).limit(10),
     ]).then(([ig,tg,email]) => { if (!active) return; setNotifications([
-      ...(ig.data??[]).map((v:any)=>({id:v.id,title:"Publicação do Instagram com falha",detail:"Verifique o conteúdo e tente novamente.",date:v.created_at,to:"/publications"})),
-      ...(tg.data??[]).map((v:any)=>({id:v.id,title:"Mensagem do Telegram com falha",detail:"Verifique o destino e o conteúdo.",date:v.scheduled_at,to:"/telegram"})),
-      ...(email.data??[]).map((v:any)=>({id:v.id,title:v.status==="failed"?"Campanha de e-mail com falha":"Campanha em andamento",detail:v.name,date:v.updated_at,to:"/email-campaigns"})),
-    ].sort((a,b)=>new Date(b.date).getTime()-new Date(a.date).getTime())); });
+      ...(ig.data??[]).map((v:any)=>({id:"ig-"+v.id,title:v.status==="failed"?"Publicação do Instagram com falha":v.status==="processing"?"Publicação do Instagram em andamento":"Publicação do Instagram agendada",detail:v.status==="failed"?"Verifique o conteúdo e tente novamente.":v.status==="processing"?"O conteúdo está sendo processado.":"Previsão: "+new Date(v.scheduled_at).toLocaleString("pt-BR"),date:v.scheduled_at??v.created_at,to:"/publications"})),
+      ...(tg.data??[]).map((v:any)=>({id:"tg-"+v.id,title:v.status==="failed"?"Mensagem do Telegram com falha":v.status==="processing"?"Mensagem do Telegram em envio":"Mensagem do Telegram agendada",detail:v.status==="failed"?(v.error||"Verifique o destino e tente novamente."):v.status==="processing"?"O envio está em andamento.":"Previsão: "+new Date(v.scheduled_at).toLocaleString("pt-BR"),date:v.scheduled_at,to:"/telegram"})),
+      ...(email.data??[]).map((v:any)=>({id:"email-"+v.id,title:v.status==="failed"?"Campanha de e-mail com falha":v.status==="sending"?"Campanha de e-mail em andamento":"Campanha de e-mail enviada",detail:v.name,date:v.updated_at,to:"/email-campaigns"})),
+    ].sort((a,b)=>new Date(b.date).getTime()-new Date(a.date).getTime()).slice(0,20)); });
     return () => { active = false; };
   }, [data?.userId]);
   async function logout() { await qc.cancelQueries(); qc.clear(); await supabase.auth.signOut(); await navigate({ to: '/auth', replace: true }); }
