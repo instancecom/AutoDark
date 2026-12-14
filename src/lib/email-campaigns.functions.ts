@@ -63,7 +63,7 @@ export const sendEmailCampaign = createServerFn({ method: "POST" })
     if (recipients.length > 500) return { ok: false, error: "Esta versão permite até 500 destinatários por campanha. Divida a audiência em listas menores." };
 
     const { data: locked, error: lockError } = await supabaseAdmin.from("email_campaigns" as any)
-      .update({ status: "sending", recipient_count: recipients.length })
+      .update({ status: "sending", recipient_count: recipients.length, accepted_count: 0 })
       .eq("id", campaign.id).eq("user_id", context.userId).in("status", ["draft", "ready"]).select("id").maybeSingle();
     if (lockError || !locked) return { ok: false, error: "Esta campanha já foi iniciada. Atualize a página antes de tentar novamente." };
 
@@ -103,17 +103,18 @@ export const sendEmailCampaign = createServerFn({ method: "POST" })
         });
         if (!response.ok) {
           const details = await response.text().catch(() => "");
-          console.error("email_campaign_provider_error", { status: response.status, details: details.slice(0, 300) });
+          console.error("email_campaign_provider_error", { status: response.status });
           throw new Error(response.status === 401 || response.status === 403 ? "A chave do Resend foi recusada." : "O provedor recusou o envio. Confira o domínio remetente e tente novamente.");
         }
         accepted += batch.length;
+        await supabaseAdmin.from("email_campaigns" as any).update({ accepted_count: accepted }).eq("id", campaign.id).eq("user_id", context.userId);
       }
       await supabaseAdmin.from("email_campaigns" as any).update({
         status: "sent", sent_at: new Date().toISOString(), recipient_count: accepted,
       }).eq("id", campaign.id).eq("user_id", context.userId);
       return { ok: true, accepted, error: null };
     } catch (error) {
-      await supabaseAdmin.from("email_campaigns" as any).update({ status: "failed" }).eq("id", campaign.id).eq("user_id", context.userId);
+      await supabaseAdmin.from("email_campaigns" as any).update({ status: "failed", accepted_count: accepted }).eq("id", campaign.id).eq("user_id", context.userId);
       return { ok: false, error: error instanceof Error ? error.message : "Falha ao enviar a campanha." };
     }
   });
@@ -123,12 +124,12 @@ export const unsubscribeEmailContact = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: record, error } = await supabaseAdmin.from("email_unsubscribe_tokens" as any)
-      .select("token,user_id,contact_id").eq("token", data.token).maybeSingle();
-    if (error || !record) return { ok: false, error: "Este link de descadastro é inválido ou já foi utilizado." };
+      .select("token,user_id,contact_id,expires_at").eq("token", data.token).maybeSingle();
+    if (error || !record || new Date(record.expires_at).getTime() < Date.now()) return { ok: false, error: "Este link de descadastro é inválido, expirou ou já foi utilizado." };
     const { error: updateError } = await supabaseAdmin.from("email_contacts" as any)
       .update({ consent_status: "unsubscribed", updated_at: new Date().toISOString() })
       .eq("id", record.contact_id).eq("user_id", record.user_id);
     if (updateError) return { ok: false, error: "Não foi possível concluir o descadastro. Tente novamente." };
-    await supabaseAdmin.from("email_unsubscribe_tokens" as any).delete().eq("token", data.token);
+    await supabaseAdmin.from("email_unsubscribe_tokens" as any).delete().eq("contact_id", record.contact_id).eq("user_id", record.user_id);
     return { ok: true, error: null };
   });
