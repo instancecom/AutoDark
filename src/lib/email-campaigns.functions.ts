@@ -43,7 +43,7 @@ export const sendEmailCampaign = createServerFn({ method: "POST" })
     if (!campaign.list_id || !campaign.subject?.trim() || !campaign.body_text?.trim()) {
       return { ok: false, error: "A campanha precisa ter lista, assunto e mensagem." };
     }
-    if (!["draft", "ready", "scheduled"].includes(campaign.status)) {
+    if (!["draft", "ready"].includes(campaign.status)) {
       return { ok: false, error: "Esta campanha já foi iniciada ou enviada." };
     }
 
@@ -109,7 +109,7 @@ export const sendEmailCampaign = createServerFn({ method: "POST" })
         await supabaseAdmin.from("email_campaigns" as any).update({ accepted_count: accepted }).eq("id", campaign.id).eq("user_id", context.userId);
       }
       const { error: finishError } = await supabaseAdmin.from("email_campaigns" as any).update({
-        status: campaign.status === "scheduled" ? "scheduled" : "sent", sent_at: campaign.status === "scheduled" ? null : new Date().toISOString(), recipient_count: accepted,
+        status: campaign.scheduled_at && new Date(campaign.scheduled_at).getTime() > Date.now() ? "scheduled" : "sent", sent_at: campaign.scheduled_at && new Date(campaign.scheduled_at).getTime() > Date.now() ? null : new Date().toISOString(), recipient_count: accepted,
       }).eq("id", campaign.id).eq("user_id", context.userId);
       if (finishError) throw new Error("Os e-mails foram aceitos pelo provedor, mas não foi possível atualizar o status da campanha. Não tente reenviar; atualize e confira o histórico.");
       return { ok: true, accepted, error: null };
