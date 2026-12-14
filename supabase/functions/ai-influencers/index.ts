@@ -137,7 +137,7 @@ Deno.serve(async (request) => {
       if (signedError || !signed?.signedUrl) throw new Error("Não foi possível acessar a imagem do personagem.");
       const { data: reservation, error: quotaError } = await admin.rpc("reserve_ai_influencer_video", { p_user_id: userId, p_seconds: duration });
       if (quotaError) throw new Error("Não foi possível reservar uma geração.");
-      if (!reservation?.allowed) return json({ error: `Você usou os ${reservation.video_seconds_limit} vídeos deste mês. Seu limite renova no próximo mês.`, usage: reservation }, 403);
+      if (!reservation?.allowed) return json({ error: `Você atingiu o limite de ${reservation.video_seconds_limit} segundos de vídeo deste mês. Seu limite renova no próximo mês.`, usage: reservation }, 403);
       const { data: video, error: videoInsertError } = await admin.from("ai_influencer_videos").insert({
         user_id: userId, influencer_id: influencerId, product_name: productName,
         product_description: productDescription, script, aspect_ratio, duration_seconds: duration, status: "processing",
