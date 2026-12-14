@@ -9,19 +9,21 @@ create table if not exists public.support_chatbots (
   position text not null default 'right' check (position in ('right','left')),
   status text not null default 'draft' check (status in ('draft','active','paused')),
   created_at timestamptz not null default now(),
-  updated_at timestamptz not null default now()
+  updated_at timestamptz not null default now(),
+  unique (id, user_id)
 );
 create index if not exists support_chatbots_user_idx on public.support_chatbots(user_id, created_at desc);
 
 create table if not exists public.support_chatbot_knowledge (
   id uuid primary key default gen_random_uuid(),
-  chatbot_id uuid not null references public.support_chatbots(id) on delete cascade,
+  chatbot_id uuid not null,
   user_id uuid not null references auth.users(id) on delete cascade,
   title text not null check (char_length(trim(title)) between 1 and 160),
   content text not null check (char_length(trim(content)) between 1 and 12000),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
-  unique (id, user_id)
+  unique (id, user_id),
+  foreign key (chatbot_id, user_id) references public.support_chatbots(id, user_id) on delete cascade
 );
 create index if not exists support_chatbot_knowledge_bot_idx on public.support_chatbot_knowledge(chatbot_id, created_at desc);
 
@@ -33,17 +35,20 @@ create table if not exists public.support_chatbot_conversations (
   visitor_email text,
   status text not null default 'open' check (status in ('open','closed','human')),
   created_at timestamptz not null default now(),
-  updated_at timestamptz not null default now()
+  updated_at timestamptz not null default now(),
+  unique (id, user_id),
+  foreign key (chatbot_id, user_id) references public.support_chatbots(id, user_id) on delete cascade
 );
 create index if not exists support_chatbot_conversations_user_idx on public.support_chatbot_conversations(user_id, updated_at desc);
 
 create table if not exists public.support_chatbot_messages (
   id uuid primary key default gen_random_uuid(),
-  conversation_id uuid not null references public.support_chatbot_conversations(id) on delete cascade,
+  conversation_id uuid not null,
   user_id uuid not null references auth.users(id) on delete cascade,
   sender text not null check (sender in ('visitor','bot','agent')),
   content text not null check (char_length(trim(content)) between 1 and 8000),
-  created_at timestamptz not null default now()
+  created_at timestamptz not null default now(),
+  foreign key (conversation_id, user_id) references public.support_chatbot_conversations(id, user_id) on delete cascade
 );
 create index if not exists support_chatbot_messages_conversation_idx on public.support_chatbot_messages(conversation_id, created_at);
 
