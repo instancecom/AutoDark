@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Link, useLocation, useNavigate, useRouter } from '@tanstack/react-router';
 import { useQueryClient } from '@tanstack/react-query';
-import { LayoutDashboard, Clapperboard, Scan, CalendarDays, Send, Settings, BarChart3, Zap, Menu, PanelsTopLeft, LogOut, ArrowUpRight, Instagram, Youtube, Music2, Clock, Plus, ArrowRight, Film, X, ChevronLeft, ChevronRight, Keyboard, ChevronDown, CheckCircle2, AlertTriangle, CalendarClock, MessageCircle, Sun, Moon, Mail } from 'lucide-react';
+import { LayoutDashboard, Clapperboard, Scan, CalendarDays, Send, Settings, BarChart3, Search, Bell, Zap, Menu, PanelsTopLeft, LogOut, ArrowUpRight, Instagram, Youtube, Music2, Clock, Plus, ArrowRight, Film, X, ChevronLeft, ChevronRight, Keyboard, ChevronDown, CheckCircle2, AlertTriangle, CalendarClock, MessageCircle, Sun, Moon, Mail } from 'lucide-react';
 import { useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { supabase } from '@/integrations/supabase/client';
