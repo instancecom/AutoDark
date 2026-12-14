@@ -184,6 +184,8 @@ Deno.serve(async (request) => {
     }
 
     if (action === "refresh_character") {
+      const heygenKey = env("HEYGEN_API_KEY");
+      if (!heygenKey) return json({ error: "A conexão de vídeo ainda não está configurada." }, 503);
       const influencerId = String(body.influencer_id ?? "");
       const { data: influencer, error: influencerError } = await admin.from("ai_influencers")
         .select("id,heygen_group_id").eq("id", influencerId).eq("user_id", userId).single();
