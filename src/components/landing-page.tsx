@@ -321,33 +321,17 @@ export function LandingPage() {
           </div>
         </section>
 
-        <section className="marketing-proof" id="provas-reais">
+        <section className="marketing-proof" id="canais">
           <div className="marketing-proof-heading" data-reveal>
-            <h2>Provas reais. <span>Experiências reais.</span></h2>
-            <p>Espaço para mostrar experiências reais de quem organiza e publica conteúdo com a AutoDark — em contas dark e outros tipos de perfil.</p>
+            <h2>Uma plataforma. <span>Várias frentes da sua operação.</span></h2>
+            <p>A AutoDark reúne ferramentas para manter diferentes canais e rotinas de conteúdo organizados, sem confundir recursos disponíveis com integrações futuras.</p>
           </div>
-          <div className="marketing-proof-marquee" aria-label="Carrossel de provas reais">
-            <div className="marketing-proof-track">
-              {[1, 2, 3, 4, 5, 6].map((item) => (
-                <article className="marketing-proof-card" key={`proof-${item}`}>
-                  <div className="marketing-proof-placeholder">
-                    <span className="marketing-proof-placeholder-icon"><Instagram size={23}/></span>
-                    <strong>Seu print aqui</strong>
-                    <small>Adicione sua prova real {String(item).padStart(2, "0")}</small>
-                  </div>
-                </article>
-              ))}
-              {[1, 2, 3, 4, 5, 6].map((item) => (
-                <article className="marketing-proof-card" key={`proof-copy-${item}`} aria-hidden="true">
-                  <div className="marketing-proof-placeholder">
-                    <span className="marketing-proof-placeholder-icon"><Instagram size={23}/></span>
-                    <strong>Seu print aqui</strong>
-                    <small>Adicione sua prova real {String(item).padStart(2, "0")}</small>
-                  </div>
-                </article>
-              ))}
-            </div>
+          <div className="marketing-capability-grid">
+            <article className="marketing-capability-card" data-reveal><span className="marketing-capability-icon"><Instagram size={21}/></span><small>INSTAGRAM · DISPONÍVEL</small><h3>Organize e publique Reels</h3><p>Conecte contas compatíveis, organize vídeos, prepare modelos visuais e acompanhe a programação e o status das publicações.</p></article>
+            <article className="marketing-capability-card" data-reveal><span className="marketing-capability-icon"><Send size={21}/></span><small>TELEGRAM · PAINEL DISPONÍVEL</small><h3>Administre seus destinos</h3><p>Organize diferentes grupos e canais, prepare mensagens e gerencie seu planejamento. O envio automático depende da configuração da integração.</p></article>
+            <article className="marketing-capability-card" data-reveal><span className="marketing-capability-icon"><Mail size={21}/></span><small>E-MAIL · MÓDULO DISPONÍVEL</small><h3>Crie campanhas para sua audiência</h3><p>Gerencie seus próprios contatos, listas e campanhas, com prévia da mensagem, agendamento e acompanhamento dos resultados.</p></article>
           </div>
+          <p className="text-xs text-muted-foreground mt-5">YouTube Shorts e TikTok fazem parte do planejamento de expansão e ainda não são apresentados como integrações ativas.</p>
         </section>
 
         <section className="marketing-pricing" id="assinatura">
