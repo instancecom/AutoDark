@@ -181,7 +181,7 @@ Deno.serve(async (request) => {
       const patch = {
         status: failed ? "failed" : completed ? "completed" : "processing",
         video_url: completed ? videoUrl : null,
-        error_message: failed ? String(details.error?.message ?? details.error ?? "A geração não foi concluída.") : null,
+        error_message: failed ? String(details.failure_message ?? details.error?.message ?? details.error ?? "A geração não foi concluída.") : null,
         updated_at: new Date().toISOString(),
       };
       const { data: updated, error: updateError } = await admin.from("ai_influencer_videos").update(patch).eq("id", videoId).eq("user_id", userId)
