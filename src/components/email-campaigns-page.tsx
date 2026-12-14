@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Mail, Users, FolderOpen, Plus, Trash2, FileText, RefreshCw, AlertCircle } from "lucide-react";
+import { useServerFn } from "@tanstack/react-start";
+import { Mail, Users, FolderOpen, Plus, Trash2, FileText, RefreshCw, AlertCircle, CheckCircle2, Send } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -7,6 +8,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/integrations/supabase/client";
 import { WorkspaceShell } from "@/components/workspace-shell";
 import type { WorkspaceData } from "@/lib/workspace";
+import { getEmailCampaignConfig, sendEmailCampaign } from "@/lib/email-campaigns.functions";
 
 type EmailList = { id:string; name:string; description:string; created_at:string };
 type Contact = { id:string; email:string; first_name:string; consent_status:string; created_at:string };
@@ -48,6 +50,10 @@ export function EmailCampaignsPage({data}:{data:WorkspaceData}) {
   const [campaignList,setCampaignList]=useState("");
   const [saving,setSaving]=useState(false);
   const fileRef=useRef<HTMLInputElement>(null);
+  const getConfig=useServerFn(getEmailCampaignConfig);
+  const sendCampaignFn=useServerFn(sendEmailCampaign);
+  const [providerReady,setProviderReady]=useState(false);
+  const [missingConfig,setMissingConfig]=useState<string[]>([]);
 
   const load=useCallback(async()=>{
     setLoading(true);
@@ -59,7 +65,7 @@ export function EmailCampaignsPage({data}:{data:WorkspaceData}) {
     if(l.error||c.error||p.error){toast.error("Não foi possível carregar os dados de e-mail. Confira se a migration 0015 foi aplicada.");}
     setLists((l.data??[]) as EmailList[]);setContacts((c.data??[]) as Contact[]);setCampaigns((p.data??[]) as Campaign[]);setLoading(false);
   },[]);
-  useEffect(()=>{void load();},[load]);
+  useEffect(()=>{void load();void getConfig().then(result=>{setProviderReady(result.ready);setMissingConfig(result.missing);}).catch(()=>setProviderReady(false));},[load,getConfig]);
 
   const activeContacts=contacts.filter(c=>c.consent_status==="subscribed").length;
   const filteredContacts=useMemo(()=>contacts.filter(c=>(c.email+" "+c.first_name).toLowerCase().includes(search.toLowerCase())),[contacts,search]);
@@ -122,6 +128,15 @@ export function EmailCampaignsPage({data}:{data:WorkspaceData}) {
     if(error)toast.error("Não foi possível salvar a campanha.");else{toast.success("Campanha salva como rascunho.");setCampaignName("");setCampaignSubject("");setCampaignPreview("");setCampaignBody("");setCampaignList("");await load();}
     setSaving(false);
   }
+  async function sendCampaign(id:string){
+    const campaign=campaigns.find(item=>item.id===id);
+    if(!campaign||!window.confirm(`Enviar “${campaign.name}” para ${campaign.recipient_count} contatos elegíveis? Esta ação não pode ser desfeita.`))return;
+    setSaving(true);
+    const result=await sendCampaignFn({data:{campaignId:id}});
+    if(result.ok){toast.success(`Campanha enviada ao provedor para ${result.accepted} destinatários.`);await load();}
+    else toast.error(result.error??"Não foi possível enviar a campanha.");
+    setSaving(false);
+  }
   async function deleteCampaign(id:string){
     const {error}=await supabase.from("email_campaigns" as any).delete().eq("id",id);
     if(error)toast.error("Não foi possível excluir a campanha.");else{toast.success("Campanha excluída.");await load();}
@@ -134,6 +149,7 @@ export function EmailCampaignsPage({data}:{data:WorkspaceData}) {
 
   return <WorkspaceShell data={data}><div className="page space-y-6">
     <div className="page-heading flex flex-wrap items-start justify-between gap-4"><div><p className="eyebrow">FUNÇÕES GERAIS</p><h1>Campanhas de e-mail</h1><p className="subtitle">Organize seus contatos e prepare campanhas para sua própria audiência.</p></div><Button onClick={()=>setTab("campaigns")}><Plus size={16}/> Nova campanha</Button></div>
+    <div className="rounded-xl border bg-card p-4 flex items-start gap-3"><div className="rounded-lg bg-muted p-2"><Mail size={18}/></div><div className="min-w-0 flex-1"><p className="font-medium">Provedor de envio: Resend</p>{providerReady?<p className="text-sm text-emerald-600 flex items-center gap-1"><CheckCircle2 size={14}/> Configuração encontrada. O envio está habilitado.</p>:<><p className="text-sm text-muted-foreground">O cadastro e a preparação já funcionam. Para liberar disparos, configure as variáveis no ambiente do servidor:</p><p className="mt-1 text-xs font-mono break-words">{missingConfig.join(" · ")||"Verifique as variáveis do servidor"}</p></>}</div></div>
     <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
       <div className="rounded-xl border bg-card p-4"><div className="flex items-center gap-2 text-muted-foreground"><Users size={17}/> Contatos cadastrados</div><p className="mt-2 text-3xl font-semibold">{contacts.length}</p><p className="text-xs text-muted-foreground">{activeContacts} com consentimento ativo</p></div>
       <div className="rounded-xl border bg-card p-4"><div className="flex items-center gap-2 text-muted-foreground"><FolderOpen size={17}/> Listas</div><p className="mt-2 text-3xl font-semibold">{lists.length}</p><p className="text-xs text-muted-foreground">Audiências separadas</p></div>
@@ -143,7 +159,7 @@ export function EmailCampaignsPage({data}:{data:WorkspaceData}) {
     {loading?<p className="py-12 text-center text-muted-foreground">Carregando central de e-mail…</p>:<>
     {tab==="campaigns"&&<div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1.1fr)_minmax(320px,.9fr)] gap-5">
       <section className="rounded-xl border bg-card p-5 space-y-4"><h2 className="font-semibold text-lg">Criar campanha</h2><div className="space-y-1"><label className="text-sm font-medium">Nome interno</label><Input value={campaignName} onChange={e=>setCampaignName(e.target.value)} placeholder="Ex.: Novidades da semana"/></div><div className="space-y-1"><label className="text-sm font-medium">Lista de destinatários</label><select className="w-full h-10 rounded-md border bg-background px-3 text-sm" value={campaignList} onChange={e=>setCampaignList(e.target.value)}><option value="">Selecione uma lista</option>{lists.map(l=><option key={l.id} value={l.id}>{l.name}</option>)}</select></div><div className="space-y-1"><label className="text-sm font-medium">Assunto do e-mail</label><Input value={campaignSubject} onChange={e=>setCampaignSubject(e.target.value)} maxLength={180} placeholder="O assunto que aparecerá na caixa de entrada"/></div><div className="space-y-1"><label className="text-sm font-medium">Prévia (opcional)</label><Input value={campaignPreview} onChange={e=>setCampaignPreview(e.target.value)} maxLength={180} placeholder="Texto exibido ao lado do assunto"/></div><div className="space-y-1"><label className="text-sm font-medium">Mensagem</label><Textarea value={campaignBody} onChange={e=>setCampaignBody(e.target.value)} rows={8} placeholder="Escreva o conteúdo da sua campanha…"/></div><Button onClick={()=>void createCampaign()} disabled={saving}><FileText size={16}/> Salvar rascunho</Button><p className="text-xs text-muted-foreground">Nesta etapa, a campanha é salva e organizada. O disparo será habilitado após configurar o provedor, domínio remetente e descadastro automático.</p></section>
-      <section className="rounded-xl border bg-card p-5 space-y-4"><h2 className="font-semibold text-lg">Suas campanhas</h2>{campaigns.length===0?<div className="py-10 text-center text-muted-foreground"><Mail className="mx-auto mb-2"/><p>Nenhuma campanha criada.</p></div>:campaigns.map(c=><div key={c.id} className="rounded-lg border p-3 space-y-2"><div className="flex justify-between gap-3"><div className="min-w-0"><p className="font-medium truncate">{c.name}</p><p className="text-sm text-muted-foreground truncate">{c.subject||"Sem assunto"}</p></div><span className="text-xs rounded-full bg-muted px-2 py-1 h-fit">{campaignStatus(c.status)}</span></div><div className="flex items-center justify-between text-xs text-muted-foreground"><span>{c.recipient_count} destinatários elegíveis</span><span>{new Date(c.created_at).toLocaleDateString("pt-BR")}</span></div><div className="flex justify-end"><Button size="sm" variant="ghost" onClick={()=>void deleteCampaign(c.id)}><Trash2 size={14}/> Excluir</Button></div></div>)}</section>
+      <section className="rounded-xl border bg-card p-5 space-y-4"><h2 className="font-semibold text-lg">Suas campanhas</h2>{campaigns.length===0?<div className="py-10 text-center text-muted-foreground"><Mail className="mx-auto mb-2"/><p>Nenhuma campanha criada.</p></div>:campaigns.map(c=><div key={c.id} className="rounded-lg border p-3 space-y-2"><div className="flex justify-between gap-3"><div className="min-w-0"><p className="font-medium truncate">{c.name}</p><p className="text-sm text-muted-foreground truncate">{c.subject||"Sem assunto"}</p></div><span className="text-xs rounded-full bg-muted px-2 py-1 h-fit">{campaignStatus(c.status)}</span></div><div className="flex items-center justify-between text-xs text-muted-foreground"><span>{c.recipient_count} destinatários elegíveis</span><span>{new Date(c.created_at).toLocaleDateString("pt-BR")}</span></div><div className="flex justify-end gap-2"><Button size="sm" onClick={()=>void sendCampaign(c.id)} disabled={!providerReady||saving||c.status==="sent"||c.recipient_count===0}><Send size={14}/> Enviar agora</Button><Button size="sm" variant="ghost" onClick={()=>void deleteCampaign(c.id)} disabled={c.status==="sending"}><Trash2 size={14}/> Excluir</Button></div></div>)}</section>
     </div>}
     {tab==="contacts"&&<div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_minmax(320px,.8fr)] gap-5">
       <section className="rounded-xl border bg-card p-5 space-y-4"><div className="flex items-center justify-between gap-3"><h2 className="font-semibold text-lg">Seus contatos</h2><Button size="sm" variant="outline" onClick={()=>void load()}><RefreshCw size={14}/> Atualizar</Button></div><div className="flex gap-2"><Input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Buscar por nome ou e-mail"/><select className="h-10 rounded-md border bg-background px-2 text-sm" value={selectedList} onChange={e=>setSelectedList(e.target.value)}><option value="">Selecione lista para cadastro</option>{lists.map(l=><option key={l.id} value={l.id}>{l.name}</option>)}</select></div><div className="max-h-[520px] overflow-auto divide-y">{filteredContacts.length===0?<p className="py-8 text-center text-sm text-muted-foreground">Nenhum contato encontrado.</p>:filteredContacts.map(c=><div key={c.id} className="flex items-center justify-between gap-3 py-3"><div className="min-w-0"><p className="font-medium truncate">{c.first_name||c.email}</p><p className="text-sm text-muted-foreground truncate">{c.email}</p></div><div className="flex items-center gap-2"><span className={c.consent_status==="subscribed"?"text-xs text-emerald-600":"text-xs text-muted-foreground"}>{c.consent_status==="subscribed"?"Inscrito":"Descadastrado"}</span><Button size="icon" variant="ghost" onClick={()=>void deleteContact(c.id)} aria-label="Excluir contato"><Trash2 size={14}/></Button></div></div>)}</div></section>
@@ -151,6 +167,6 @@ export function EmailCampaignsPage({data}:{data:WorkspaceData}) {
     </div>}
     {tab==="lists"&&<div className="grid grid-cols-1 xl:grid-cols-[minmax(0,.8fr)_minmax(0,1.2fr)] gap-5"><section className="rounded-xl border bg-card p-5 space-y-3"><h2 className="font-semibold text-lg">Criar lista</h2><Input value={listName} onChange={e=>setListName(e.target.value)} placeholder="Ex.: Clientes, inscritos, leads"/><Textarea rows={3} value={listDescription} onChange={e=>setListDescription(e.target.value)} placeholder="Descrição da lista (opcional)"/><Button onClick={()=>void createList()} disabled={saving}><Plus size={15}/> Criar lista</Button></section><section className="rounded-xl border bg-card p-5 space-y-3"><h2 className="font-semibold text-lg">Suas listas</h2>{lists.length===0?<p className="py-8 text-center text-muted-foreground">Crie sua primeira lista.</p>:lists.map(l=><div key={l.id} className="flex items-center justify-between gap-3 rounded-lg border p-3"><div><p className="font-medium">{l.name}</p><p className="text-xs text-muted-foreground">{l.description||"Sem descrição"}</p></div><span className="text-xs text-muted-foreground">Lista privada</span></div>)}</section></div>}
     </>}
-    <div className="flex items-start gap-3 rounded-lg border bg-muted/40 p-4 text-sm"><AlertCircle size={18} className="mt-0.5 shrink-0 text-muted-foreground"/><p><strong>Privacidade e entregabilidade:</strong> suas listas são privadas. Cadastre somente pessoas que autorizaram receber mensagens. Não importe listas compradas ou coletadas sem consentimento. O módulo ainda não realiza disparos; o envio real depende da configuração de um provedor e do fluxo de descadastro.</p></div>
+    <div className="flex items-start gap-3 rounded-lg border bg-muted/40 p-4 text-sm"><AlertCircle size={18} className="mt-0.5 shrink-0 text-muted-foreground"/><p><strong>Privacidade e entregabilidade:</strong> suas listas são privadas. Cadastre somente pessoas que autorizaram receber mensagens. Não importe listas compradas ou coletadas sem consentimento. O envio usa o Resend, envia apenas contatos inscritos e inclui um link individual de descadastro. O disparo só fica habilitado após configurar as credenciais do servidor e aplicar a migration 0015.</p></div>
   </div></WorkspaceShell>;
 }
