@@ -6,19 +6,25 @@ import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/")({
   head: () => ({
+    links: [{ rel: "canonical", href: "https://autodarkia.lovable.app/" }],
     ...pageHead(
-      "Organize sua rotina de conteúdo",
-      "Organize vídeos, modelos visuais e programação de publicações em um só lugar com a AutoDark.",
+      "AutoDark | Gestão de Redes Sociais e Conteúdo",
+      "Organize vídeos, agende publicações no Instagram, gerencie Telegram e crie campanhas de e-mail. Para contas dark, criadores, páginas de nicho e marcas.",
     ),
     meta: [
       ...pageHead(
-        "Organize sua rotina de conteúdo",
-        "Organize vídeos, modelos visuais e programação de publicações em um só lugar com a AutoDark.",
+        "AutoDark | Gestão de Redes Sociais e Conteúdo",
+        "Organize vídeos, agende publicações no Instagram, gerencie Telegram e crie campanhas de e-mail. Para contas dark, criadores, páginas de nicho e marcas.",
       ).meta,
+      { property: "og:site_name", content: "AutoDark" },
+      { property: "og:locale", content: "pt_BR" },
+      { property: "og:url", content: "https://autodarkia.lovable.app/" },
       { property: "og:image", content: "https://autodarkia.lovable.app/og-image.png" },
       { property: "og:image:width", content: "1672" },
       { property: "og:image:height", content: "941" },
       { property: "og:image:alt", content: "AutoDark — Crie. Agende. Publique. Automaticamente." },
+      { name: "twitter:title", content: "AutoDark | Gestão de Conteúdo, Redes Sociais e E-mail" },
+      { name: "twitter:description", content: "Organize conteúdos, gerencie canais e planeje publicações e campanhas em um só lugar." },
       { name: "twitter:image", content: "https://autodarkia.lovable.app/og-image.png" },
     ],
   }),

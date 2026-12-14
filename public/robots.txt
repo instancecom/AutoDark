@@ -1,14 +1,18 @@
-User-agent: Googlebot
-Allow: /
-
-User-agent: Bingbot
-Allow: /
-
-User-agent: Twitterbot
-Allow: /
-
-User-agent: facebookexternalhit
-Allow: /
-
 User-agent: *
 Allow: /
+Disallow: /auth
+Disallow: /email-unsubscribe
+Disallow: /reset-password
+Disallow: /dashboard
+Disallow: /organization
+Disallow: /email-campaigns
+Disallow: /frames
+Disallow: /publications
+Disallow: /schedule
+Disallow: /settings
+Disallow: /studio
+Disallow: /telegram
+Disallow: /videos
+Disallow: /api/
+
+Sitemap: https://autodarkia.lovable.app/sitemap.xml

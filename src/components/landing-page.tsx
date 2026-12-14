@@ -21,6 +21,9 @@ import {
   Send,
   Youtube,
   Music2,
+  Mail,
+  Users,
+  MessageSquareText,
 } from "lucide-react";
 import { Brand } from "@/components/workspace-shell";
 
@@ -104,7 +107,7 @@ export function LandingPage() {
         <nav className="marketing-nav" aria-label="Navegação principal">
           <a href="#recursos">Recursos</a>
           <a href="#como-funciona">Como funciona</a>
-          <a href="#provas-reais">Provas reais</a>
+          <a href="#canais">Canais e ferramentas</a>
           <a href="#assinatura">Planos</a>
           <a href="#duvidas">Dúvidas</a>
         </nav>
@@ -119,14 +122,25 @@ export function LandingPage() {
       </header>
 
       <main>
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify([
+          { "@context": "https://schema.org", "@type": "Organization", "name": "AutoDark", "url": "https://autodarkia.lovable.app/", "logo": "https://autodarkia.lovable.app/autodark-logo.png", "email": "instance.com@gmail.com" },
+          { "@context": "https://schema.org", "@type": "SoftwareApplication", "name": "AutoDark", "applicationCategory": "BusinessApplication", "operatingSystem": "Web", "url": "https://autodarkia.lovable.app/", "description": "Plataforma de gestão de conteúdo para contas dark, criadores, páginas de nicho e marcas. Organize vídeos, gerencie canais, planeje publicações e crie campanhas de e-mail.", "offers": [{ "@type": "Offer", "name": "Freemium", "price": "0", "priceCurrency": "BRL" }, { "@type": "Offer", "name": "Completo", "price": "29.90", "priceCurrency": "BRL" }] },
+          { "@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
+            { "@type": "Question", "name": "O que é a AutoDark?", "acceptedAnswer": { "@type": "Answer", "text": "A AutoDark é uma plataforma de gestão de conteúdo e canais que reúne biblioteca de vídeos, modelos visuais, calendário editorial, gestão de destinos do Telegram e campanhas de e-mail." } },
+            { "@type": "Question", "name": "A AutoDark funciona apenas para contas dark?", "acceptedAnswer": { "@type": "Answer", "text": "Não. A plataforma atende contas dark, páginas de nicho, criadores, perfis pessoais, negócios e marcas." } },
+            { "@type": "Question", "name": "Quais canais estão disponíveis na AutoDark?", "acceptedAnswer": { "@type": "Answer", "text": "O Instagram oferece conexão e publicação de Reels para contas compatíveis. O módulo Telegram permite organizar destinos e mensagens, com envio automático dependente da configuração. O módulo de e-mail permite criar e agendar campanhas. YouTube Shorts e TikTok estão no planejamento." } },
+            { "@type": "Question", "name": "A AutoDark permite criar campanhas de e-mail?", "acceptedAnswer": { "@type": "Answer", "text": "Sim. O módulo permite gerenciar contatos próprios, listas, criar campanhas, visualizar mensagens e programar envios." } },
+            { "@type": "Question", "name": "Quanto custa a AutoDark?", "acceptedAnswer": { "@type": "Answer", "text": "A AutoDark oferece um plano Freemium gratuito e um plano Completo por R$ 29,90 por mês." } }
+          ] }
+        ]) }} />
         <section className="marketing-hero">
           <div className="marketing-hero-copy" data-reveal="left">
             <h1>
-              Cresça com conteúdo.
-              <span> Organize tudo em um só lugar.</span>
+              Gestão de conteúdo e canais.
+              <span> Tudo conectado à sua rotina.</span>
             </h1>
             <p className="marketing-lead">
-              Organize sua biblioteca, planeje sua programação e prepare seus conteúdos para diferentes canais, em uma só plataforma.
+              A AutoDark é uma plataforma de gestão de conteúdo para criadores, páginas de nicho, contas dark e marcas. Organize vídeos, gerencie Instagram e Telegram, planeje publicações e crie campanhas de e-mail em um só lugar.
             </p>
             <div className="marketing-hero-actions">
               <Link to="/auth" className="marketing-button">
@@ -188,13 +202,15 @@ export function LandingPage() {
                 <div className="marketing-platform-item marketing-platform-active"><Instagram size={25} /><span><strong>Instagram</strong><small>Integração ativa</small></span></div>
                 <div className="marketing-platform-item"><Youtube size={25} /><span><strong>YouTube Shorts</strong><small>Em breve</small></span></div>
                 <div className="marketing-platform-item"><Music2 size={25} /><span><strong>TikTok</strong><small>Em breve</small></span></div>
-                <div className="marketing-platform-item"><Send size={24} /><span><strong>Telegram</strong><small>Em breve</small></span></div>
+                <div className="marketing-platform-item"><Send size={24} /><span><strong>Telegram</strong><small>Gestão de grupos</small></span></div>
+                <div className="marketing-platform-item"><Mail size={24} /><span><strong>E-mail</strong><small>Campanhas</small></span></div>
               </div>
               <div className="marketing-platforms-group" aria-hidden="true">
                 <div className="marketing-platform-item marketing-platform-active"><Instagram size={25} /><span><strong>Instagram</strong><small>Integração ativa</small></span></div>
                 <div className="marketing-platform-item"><Youtube size={25} /><span><strong>YouTube Shorts</strong><small>Em breve</small></span></div>
                 <div className="marketing-platform-item"><Music2 size={25} /><span><strong>TikTok</strong><small>Em breve</small></span></div>
-                <div className="marketing-platform-item"><Send size={24} /><span><strong>Telegram</strong><small>Em breve</small></span></div>
+                <div className="marketing-platform-item"><Send size={24} /><span><strong>Telegram</strong><small>Gestão de grupos</small></span></div>
+                <div className="marketing-platform-item"><Mail size={24} /><span><strong>E-mail</strong><small>Campanhas</small></span></div>
               </div>
             </div>
           </div>
@@ -203,7 +219,7 @@ export function LandingPage() {
         <section className="marketing-section" id="recursos">
           <div className="marketing-section-heading" data-reveal>
             <h2>Sua operação de conteúdo, <span>sob controle.</span></h2>
-            <p>Da produção em escala de contas dark à gestão de um perfil pessoal ou comercial: mantenha vídeos, modelos e horários organizados em um só lugar.</p>
+            <p>Da produção em escala de contas dark à gestão de um perfil pessoal ou comercial: organize conteúdos, canais, campanhas, modelos visuais e horários em uma plataforma de gestão de redes sociais.</p>
           </div>
           <div className="marketing-feature-grid" data-reveal>
             {features.map((feature) => (
@@ -221,7 +237,7 @@ export function LandingPage() {
           <div className="marketing-capabilities-inner">
             <div className="marketing-capabilities-heading" data-reveal>
               <h2>Ferramentas para gerenciar <span>toda a rotina de conteúdo.</span></h2>
-              <p>Do arquivo de vídeo à publicação: conheça as funções que ajudam a organizar, preparar, programar e acompanhar sua operação — especialmente útil para contas dark e páginas de nicho.</p>
+              <p>Centralize a rotina de conteúdo: biblioteca de mídia, gestão de Instagram, organização de grupos do Telegram, campanhas de e-mail, calendário editorial e acompanhamento da operação.</p>
             </div>
             <div className="marketing-capability-grid">
               <article className="marketing-capability-card" data-reveal>
@@ -265,6 +281,18 @@ export function LandingPage() {
                 <h3>Tenha uma visão geral</h3>
                 <p>Veja seus vídeos na fila, a autonomia estimada da programação, os conteúdos publicados e os pontos de atenção.</p>
                 <span className="marketing-capability-index">06</span>
+              </article>
+              <article className="marketing-capability-card" data-reveal>
+                <span className="marketing-capability-icon"><Users size={21}/></span><small>GESTÃO DO TELEGRAM</small>
+                <h3>Organize grupos e canais</h3><p>Centralize destinos, organize mensagens e acompanhe o planejamento de conteúdo para diferentes grupos e canais.</p><span className="marketing-capability-index">07</span>
+              </article>
+              <article className="marketing-capability-card" data-reveal>
+                <span className="marketing-capability-icon"><Mail size={21}/></span><small>CAMPANHAS DE E-MAIL</small>
+                <h3>Gerencie contatos e campanhas</h3><p>Crie listas próprias, importe contatos com consentimento, monte campanhas, visualize mensagens e programe envios.</p><span className="marketing-capability-index">08</span>
+              </article>
+              <article className="marketing-capability-card" data-reveal>
+                <span className="marketing-capability-icon"><MessageSquareText size={21}/></span><small>ORGANIZAÇÃO MULTICANAL</small>
+                <h3>Planeje sua operação em conjunto</h3><p>Visualize a programação do Instagram, Telegram e campanhas de e-mail em um calendário central.</p><span className="marketing-capability-index">09</span>
               </article>
             </div>
           </div>
@@ -318,33 +346,17 @@ export function LandingPage() {
           </div>
         </section>
 
-        <section className="marketing-proof" id="provas-reais">
+        <section className="marketing-proof" id="canais">
           <div className="marketing-proof-heading" data-reveal>
-            <h2>Provas reais. <span>Experiências reais.</span></h2>
-            <p>Espaço para mostrar experiências reais de quem organiza e publica conteúdo com a AutoDark — em contas dark e outros tipos de perfil.</p>
+            <h2>Uma plataforma. <span>Várias frentes da sua operação.</span></h2>
+            <p>A AutoDark reúne ferramentas para manter diferentes canais e rotinas de conteúdo organizados, sem confundir recursos disponíveis com integrações futuras.</p>
           </div>
-          <div className="marketing-proof-marquee" aria-label="Carrossel de provas reais">
-            <div className="marketing-proof-track">
-              {[1, 2, 3, 4, 5, 6].map((item) => (
-                <article className="marketing-proof-card" key={`proof-${item}`}>
-                  <div className="marketing-proof-placeholder">
-                    <span className="marketing-proof-placeholder-icon"><Instagram size={23}/></span>
-                    <strong>Seu print aqui</strong>
-                    <small>Adicione sua prova real {String(item).padStart(2, "0")}</small>
-                  </div>
-                </article>
-              ))}
-              {[1, 2, 3, 4, 5, 6].map((item) => (
-                <article className="marketing-proof-card" key={`proof-copy-${item}`} aria-hidden="true">
-                  <div className="marketing-proof-placeholder">
-                    <span className="marketing-proof-placeholder-icon"><Instagram size={23}/></span>
-                    <strong>Seu print aqui</strong>
-                    <small>Adicione sua prova real {String(item).padStart(2, "0")}</small>
-                  </div>
-                </article>
-              ))}
-            </div>
+          <div className="marketing-capability-grid">
+            <article className="marketing-capability-card" data-reveal><span className="marketing-capability-icon"><Instagram size={21}/></span><small>INSTAGRAM · DISPONÍVEL</small><h3>Organize e publique Reels</h3><p>Conecte contas compatíveis, organize vídeos, prepare modelos visuais e acompanhe a programação e o status das publicações.</p></article>
+            <article className="marketing-capability-card" data-reveal><span className="marketing-capability-icon"><Send size={21}/></span><small>TELEGRAM · PAINEL DISPONÍVEL</small><h3>Administre seus destinos</h3><p>Organize diferentes grupos e canais, prepare mensagens e gerencie seu planejamento. O envio automático depende da configuração da integração.</p></article>
+            <article className="marketing-capability-card" data-reveal><span className="marketing-capability-icon"><Mail size={21}/></span><small>E-MAIL · MÓDULO DISPONÍVEL</small><h3>Crie campanhas para sua audiência</h3><p>Gerencie seus próprios contatos, listas e campanhas, com prévia da mensagem, agendamento e acompanhamento dos resultados.</p></article>
           </div>
+          <p className="text-xs text-muted-foreground mt-5">YouTube Shorts e TikTok fazem parte do planejamento de expansão e ainda não são apresentados como integrações ativas.</p>
         </section>
 
         <section className="marketing-pricing" id="assinatura">
@@ -425,7 +437,7 @@ export function LandingPage() {
             <div className="marketing-trust-grid">
               <article data-reveal><span><ShieldCheck size={21}/></span><h3>Autorização oficial da Meta</h3><p>A conexão com o Instagram acontece pelo fluxo oficial de autorização da Meta.</p></article>
               <article data-reveal><span><LockKeyhole size={21}/></span><h3>Sem informar sua senha aqui</h3><p>Você autoriza o acesso pela Meta, sem precisar digitar sua senha do Instagram na AutoDark.</p></article>
-              <article data-reveal><span><Layers3 size={21}/></span><h3>Canais apresentados com clareza</h3><p>O Instagram está disponível. YouTube Shorts, TikTok e Telegram aparecem como próximos canais, sem confundir previsão com integração ativa.</p></article>
+              <article data-reveal><span><Layers3 size={21}/></span><h3>Canais apresentados com clareza</h3><p>O Instagram oferece publicação de Reels. O painel do Telegram e o módulo de campanhas de e-mail estão disponíveis; o envio automático pelo Telegram depende da configuração da integração. YouTube Shorts e TikTok seguem no planejamento.</p></article>
             </div>
           </div>
         </section>
@@ -439,7 +451,7 @@ export function LandingPage() {
             <div className="marketing-faq-list" data-reveal>
               <details>
                 <summary>O que é a AutoDark?<span>+</span></summary>
-                <p>A AutoDark é uma plataforma de gestão e programação de conteúdo, especialmente útil para quem opera contas dark, páginas de nicho e também perfis pessoais ou comerciais.</p>
+                <p>A AutoDark é uma plataforma de gestão de conteúdo e canais. Ela reúne biblioteca de vídeos, modelos visuais, calendário de publicações, gestão de destinos do Telegram e campanhas de e-mail. É especialmente útil para contas dark, páginas de nicho, criadores e marcas.</p>
               </details>
               <details>
                 <summary>Preciso deixar o computador ligado para publicar?<span>+</span></summary>
@@ -451,7 +463,15 @@ export function LandingPage() {
               </details>
               <details>
                 <summary>Quais plataformas fazem parte da AutoDark?<span>+</span></summary>
-                <p>A AutoDark está ampliando seu ecossistema para Instagram, YouTube Shorts, TikTok e Telegram. A integração com Instagram já está disponível; os demais canais estão previstos no nosso planejamento.</p>
+                <p>O Instagram possui conexão e publicação de Reels para contas compatíveis. O módulo de gestão do Telegram está disponível para organizar destinos e mensagens, enquanto o envio automático depende da configuração da integração. O módulo de campanhas de e-mail permite gerenciar contatos e campanhas. YouTube Shorts e TikTok estão no planejamento e ainda não são integrações ativas.</p>
+              </details>
+              <details>
+                <summary>Posso criar campanhas de e-mail na AutoDark?<span>+</span></summary>
+                <p>Sim. Você pode gerenciar seus próprios contatos e listas, importar contatos com consentimento, criar campanhas, visualizar a prévia do e-mail e programar envios. Os resultados de entrega e engajamento ficam associados às campanhas.</p>
+              </details>
+              <details>
+                <summary>Posso administrar mais de um grupo ou canal no Telegram?<span>+</span></summary>
+                <p>Sim. O painel permite organizar diferentes destinos, como grupos e canais com finalidades distintas. O envio automático depende da configuração do bot e da integração.</p>
               </details>
               <details>
                 <summary>Como conecto minha conta do Instagram?<span>+</span></summary>
@@ -459,7 +479,7 @@ export function LandingPage() {
               </details>
               <details>
                 <summary>Posso usar a AutoDark em perfis que não são dark?<span>+</span></summary>
-                <p>Sim. A plataforma é especialmente útil para operações de contas dark e páginas de nicho, mas também pode ajudar a organizar perfis pessoais, criadores e marcas.</p>
+                <p>Sim. A AutoDark atende operações de contas dark, páginas de nicho, perfis pessoais, criadores de conteúdo, negócios e marcas.</p>
               </details>
               <details>
                 <summary>Como funciona a publicação automática?<span>+</span></summary>
@@ -467,7 +487,7 @@ export function LandingPage() {
               </details>
               <details>
                 <summary>Posso cancelar ou alterar meu plano?<span>+</span></summary>
-                <p>As opções de gerenciamento da assinatura serão apresentadas na área da conta quando a contratação do plano estiver habilitada.</p>
+                <p>Você pode consultar as condições do plano contratado na sua conta e solicitar suporte pelos canais de atendimento da AutoDark.</p>
               </details>
               <details>
                 <summary>Como consigo ajuda se tiver algum problema?<span>+</span></summary>
