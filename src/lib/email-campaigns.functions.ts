@@ -108,9 +108,10 @@ export const sendEmailCampaign = createServerFn({ method: "POST" })
         accepted += batch.length;
         await supabaseAdmin.from("email_campaigns" as any).update({ accepted_count: accepted }).eq("id", campaign.id).eq("user_id", context.userId);
       }
-      await supabaseAdmin.from("email_campaigns" as any).update({
+      const { error: finishError } = await supabaseAdmin.from("email_campaigns" as any).update({
         status: "sent", sent_at: new Date().toISOString(), recipient_count: accepted,
       }).eq("id", campaign.id).eq("user_id", context.userId);
+      if (finishError) throw new Error("Os e-mails foram aceitos pelo provedor, mas não foi possível atualizar o status da campanha. Não tente reenviar; atualize e confira o histórico.");
       return { ok: true, accepted, error: null };
     } catch (error) {
       await supabaseAdmin.from("email_campaigns" as any).update({ status: "failed", accepted_count: accepted }).eq("id", campaign.id).eq("user_id", context.userId);
