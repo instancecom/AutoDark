@@ -169,10 +169,8 @@ export function Dashboard({ data }: { data?: WorkspaceData }) {
   const last = projected.at(-1)?.at;
   const days = last ? Math.max(1, Math.ceil((last.getTime() - Date.now()) / 86400000)) : 0;
   const connected = data?.accounts.find(a => a.id === data.channelId && a.platform === 'instagram' && a.status === 'connected');
-  const channelPaused = connected?.paused ?? false;
   const failedCount = pubs.filter(p => p.status === 'failed').length;
   const attentionCount = Number(!connected) + Number(!data?.slots.length) + Number(!queue.length) + Number(failedCount > 0);
-  const publishedCount = pubs.filter(p => p.status === 'published').length;
   const instagramAccounts = data?.accounts.filter(account => account.platform === 'instagram') ?? [];
   const connectedInstagramAccounts = instagramAccounts.filter(account => account.status === 'connected').length;
   const telegramQueued = networkOverview.telegramPublications.filter(item => item.status === 'queued' || item.status === 'processing').length;
@@ -192,7 +190,7 @@ export function Dashboard({ data }: { data?: WorkspaceData }) {
       <div className="ops-welcome-copy">
         <span className="eyebrow">PAINEL DE OPERAÇÕES</span>
         <h1>{firstName ? `Olá, ${firstName}.` : 'Sua operação, em um só lugar.'}</h1>
-        <p>{channelPaused ? 'Sua programação está pausada. Você pode revisar a fila e retomar quando estiver pronto.' : 'Acompanhe seus conteúdos, organize a programação e veja o que precisa da sua atenção.'}</p>
+        <p>Acompanhe todas as suas redes, organize os conteúdos e veja o que precisa da sua atenção em um só lugar.</p>
       </div>
       <div className="ops-welcome-actions">
         <Button asChild size="lg"><Link to={data ? '/settings' : '/auth'} search={{ channel: data?.channelId ?? undefined }}><Plus/> Gerenciar redes</Link></Button>
