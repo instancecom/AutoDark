@@ -143,7 +143,7 @@ Deno.serve(async (request) => {
         product_description: productDescription, script, aspect_ratio, duration_seconds: duration, status: "processing",
       }).select("id").single();
       if (videoInsertError) {
-        await admin.rpc("release_ai_influencer_video", { p_user_id: userId, p_video_id: video.id });
+        await admin.rpc("release_ai_influencer_video", { p_user_id: userId });
         throw new Error("Não foi possível iniciar a geração.");
       }
       try {
