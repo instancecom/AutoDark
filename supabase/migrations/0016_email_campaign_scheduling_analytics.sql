@@ -12,7 +12,7 @@ create table if not exists public.email_campaign_recipients (
   campaign_id uuid not null,
   contact_id uuid not null,
   provider_email_id text not null,
-  status text not null default 'accepted' check (status in ('accepted','delivered','opened','clicked','bounced','complained')),
+  status text not null default 'accepted' check (status in ('accepted','sent','delivered','opened','clicked','bounced','complained')),
   delivered_at timestamptz,
   opened_at timestamptz,
   clicked_at timestamptz,
