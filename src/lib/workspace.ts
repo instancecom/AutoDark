@@ -68,12 +68,20 @@ export type WorkspaceData = Awaited<ReturnType<typeof getWorkspace>>;
 // Share the workspace payload between authenticated pages. Previously every route
 // called getWorkspace independently, repeating six database reads and signing up
 // to 400 media URLs even when the user was only switching sections.
-export function loadWorkspace(queryClient: QueryClient, channelId?: string) {
-  return queryClient.ensureQueryData({
-    queryKey: ["workspace", channelId ?? "default"],
+export async function loadWorkspace(queryClient: QueryClient, channelId?: string) {
+  const workspace = await queryClient.ensureQueryData({
+    queryKey: ["workspace", channelId ?? "current"],
     queryFn: () => getWorkspace({ data: { channelId } }),
     staleTime: 30_000,
   });
+
+  // Alias the initial "current account" result under its resolved channel id,
+  // so links that include that id reuse the same payload instead of refetching.
+  if (!channelId && workspace.channelId) {
+    queryClient.setQueryData(["workspace", workspace.channelId], workspace);
+  }
+
+  return workspace;
 }
 export function pageHead(title: string, description: string) {
   return {
