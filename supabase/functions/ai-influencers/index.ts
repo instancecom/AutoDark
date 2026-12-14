@@ -143,7 +143,7 @@ Deno.serve(async (request) => {
         product_description: productDescription, script, aspect_ratio, duration_seconds: duration, status: "processing",
       }).select("id").single();
       if (videoInsertError) {
-        await admin.rpc("release_ai_influencer_video", { p_user_id: userId });
+        await admin.rpc("release_ai_influencer_video", { p_user_id: userId, p_video_id: video.id });
         throw new Error("Não foi possível iniciar a geração.");
       }
       try {
@@ -160,7 +160,7 @@ Deno.serve(async (request) => {
         return json({ video_id: video.id, provider_video_id: requestId, status: "processing" });
       } catch (error) {
         await admin.from("ai_influencer_videos").update({ status: "failed", error_message: String(error).slice(0, 500) }).eq("id", video.id).eq("user_id", userId);
-        await admin.rpc("release_ai_influencer_video", { p_user_id: userId });
+        await admin.rpc("release_ai_influencer_video", { p_user_id: userId, p_video_id: video.id });
         throw error;
       }
     }
@@ -196,7 +196,7 @@ Deno.serve(async (request) => {
       const statusResult = await providerJson(safeStatusUrl(video.provider_status_url), { method: "GET", headers: { authorization: apiHeaders.authorization, accept: "application/json" } });
       const status = String(statusResult.status ?? "").toLowerCase();
       if (status === "completed") {
-        const remoteUrl = statusResult.video?.url ?? statusResult.video_url ?? statusResult.output?.url ?? statusResult.files?.[0]?.url;
+        const remoteUrl = (typeof statusResult.video === "string" ? statusResult.video : statusResult.video?.url) ?? statusResult.video_url ?? statusResult.output?.url ?? statusResult.files?.[0]?.url;
         if (!remoteUrl) throw new Error("O vídeo finalizado não foi retornado.");
         const videoPath = await storeRemoteFile(admin, userId, remoteUrl, "video");
         const { data: updated, error: updateError } = await admin.from("ai_influencer_videos").update({
@@ -209,6 +209,7 @@ Deno.serve(async (request) => {
         const { data: updated } = await admin.from("ai_influencer_videos").update({
           status: "failed", error_message: String(statusResult.error?.message ?? statusResult.error ?? "A geração não foi concluída.").slice(0,500),
         }).eq("id", videoId).eq("user_id", userId).select("id,status,error_message").single();
+        await admin.rpc("release_ai_influencer_video", { p_user_id: userId, p_video_id: videoId });
         return json({ video: updated });
       }
       return json({ video: { id: videoId, status: "processing" } });
