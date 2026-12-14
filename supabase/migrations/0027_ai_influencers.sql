@@ -105,7 +105,7 @@ returns void
 language plpgsql
 security definer
 set search_path = ''
-as $
+as $body$
 declare v_month date := date_trunc('month',now())::date; v_released boolean := true;
 begin
   if p_video_id is not null then
@@ -121,7 +121,7 @@ begin
       where user_id=p_user_id and usage_month=v_month;
   end if;
 end;
-$;
+$body$;
 
 revoke all on function public.get_ai_influencer_entitlement(uuid) from public, authenticated;
 revoke all on function public.reserve_ai_influencer_video(uuid) from public, authenticated;
