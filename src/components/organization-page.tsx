@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "@tanstack/react-router";
-import { CalendarDays, CheckCircle2, Circle, Eye, Bell, Gauge, FileText, Layers, ArrowRight, Clock, X, GripVertical, Plus, Trash2, RefreshCw } from "lucide-react";
+import { CalendarDays, CheckCircle2, Circle, Eye, Bell, Gauge, FileText, Layers, ArrowRight, X, GripVertical, Plus, Trash2, RefreshCw } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
@@ -24,7 +24,7 @@ const tabs: Array<{ id: Tab; label: string; icon: typeof Eye }> = [
 
 function captionFor(metadata: unknown) {
   const meta = (metadata ?? {}) as Record<string, any>;
-  const item = meta.captions?.instagram ?? meta.instagram ?? {};
+  const item = meta.platforms?.instagram ?? {};
   return [item.title, item.caption, item.hashtags].filter(Boolean).join("\n\n") || String(meta.caption ?? "Nenhuma legenda salva.");
 }
 
@@ -141,7 +141,7 @@ export function OrganizationPage({ data }: { data: WorkspaceData }) {
 
   return <WorkspaceShell data={data}>
     <div className="page-heading"><div><h1>Central de organização<span className="text-primary">.</span></h1><p className="subtitle">Pré-visualize, organize, acompanhe limites e mantenha sua rotina de conteúdo em dia.</p></div><Button variant="outline" onClick={() => void loadExtras()}><RefreshCw size={15}/> Atualizar</Button></div>
-    <div className="flex gap-2 overflow-x-auto border-b border-border pb-3 mb-5">{tabs.map(t => <button key={t.id} type="button" onClick={() => setTab(t.id)} className={`inline-flex shrink-0 items-center gap-2 rounded-lg px-3 py-2 text-sm ${tab===t.id?"bg-primary text-primary-foreground":"bg-muted text-muted-foreground hover:text-foreground"}`}><t.icon size={15}/>{t.label}</button>)}</div>
+    <p className="mb-3 text-xs text-muted-foreground">{loadingExtra ? "Atualizando dados complementares..." : "Dados atualizados."}</p><div className="flex gap-2 overflow-x-auto border-b border-border pb-3 mb-5">{tabs.map(t => <button key={t.id} type="button" onClick={() => setTab(t.id)} className={`inline-flex shrink-0 items-center gap-2 rounded-lg px-3 py-2 text-sm ${tab===t.id?"bg-primary text-primary-foreground":"bg-muted text-muted-foreground hover:text-foreground"}`}><t.icon size={15}/>{t.label}</button>)}</div>
 
     {tab === "preview" && <section className="space-y-4"><div><h2 className="text-lg font-semibold">Pré-visualização do conteúdo</h2><p className="subtitle">Confira a mídia e os textos salvos antes de seguir para o agendamento.</p></div>{data.videos.length ? <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{data.videos.map(v => <article key={v.id} className="rounded-xl border border-border overflow-hidden bg-card"><button type="button" onClick={() => setPreviewId(v.id)} className="block w-full text-left"><div className="aspect-[9/12] bg-muted max-h-80 overflow-hidden flex items-center justify-center">{v.media_type === "image" ? <img src={v.url} alt={v.name} className="w-full h-full object-contain"/> : <video src={v.url} muted preload="metadata" className="w-full h-full object-contain"/>}</div><div className="p-3"><strong className="block truncate">{v.name}</strong><p className="subtitle line-clamp-2 mt-1">{captionFor(v.metadata)}</p><span className="text-xs text-primary inline-flex items-center gap-1 mt-2">Abrir prévia <ArrowRight size={13}/></span></div></button></article>)}</div> : <p className="rounded-xl border border-dashed border-border p-8 text-center text-muted-foreground">Adicione vídeos ou imagens à biblioteca para visualizar suas publicações aqui.</p>}</section>}
 
