@@ -1,12 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Send } from "lucide-react";
-import { getWorkspace, pageHead } from "@/lib/workspace";
+import { loadWorkspace, pageHead } from "@/lib/workspace";
 import { WorkspaceShell, Empty } from "@/components/workspace-shell";
 export const Route = createFileRoute("/_authenticated/publications")({
   validateSearch: (search: Record<string, unknown>) => ({ channel: typeof search["channel"] === "string" ? search["channel"] : undefined }),
   head: () =>
     pageHead("Publicações", "Acompanhe o histórico e os resultados oficiais de suas publicações."),
-  loader: ({ location }) => getWorkspace({ data: { channelId: new URLSearchParams(location.searchStr).get("channel") || undefined } }),
+  loader: ({ context, location }) => loadWorkspace(context.queryClient, new URLSearchParams(location.searchStr).get("channel") || undefined),
   staleTime: 15_000,
   component: Publications,
 });
