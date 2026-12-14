@@ -7,15 +7,30 @@ import { Button } from '@/components/ui/button';
 import { supabase } from '@/integrations/supabase/client';
 import type { WorkspaceData } from '@/lib/workspace';
 import { needsRendering, projectQueue, queuedVideos, videoStatus } from '@/lib/queue';
-const navigation = [
-  { to: '/dashboard', label: 'Início', icon: LayoutDashboard },
-  { to: '/frames', label: 'Modelos', icon: Scan },
-  { to: '/videos', label: 'Vídeos', icon: Clapperboard },
-  { to: '/schedule', label: 'Agendamento', icon: CalendarDays },
-  { to: '/publications', label: 'Publicações', icon: Send },
-  { to: '/telegram', label: 'Telegram', icon: MessageCircle },
-  { to: '/settings', label: 'Configurações', icon: Settings },
+const navigationGroups = [
+  {
+    label: 'Início',
+    items: [{ to: '/dashboard', label: 'Visão geral', icon: LayoutDashboard }],
+  },
+  {
+    label: 'Instagram',
+    items: [
+      { to: '/videos', label: 'Vídeos', icon: Clapperboard },
+      { to: '/frames', label: 'Modelos visuais', icon: Scan },
+      { to: '/schedule', label: 'Agendamento', icon: CalendarDays },
+      { to: '/publications', label: 'Publicações', icon: Send },
+    ],
+  },
+  {
+    label: 'Telegram',
+    items: [{ to: '/telegram', label: 'Grupos e publicações', icon: MessageCircle }],
+  },
+  {
+    label: 'Conta',
+    items: [{ to: '/settings', label: 'Configurações', icon: Settings }],
+  },
 ] as const;
+const navigation = navigationGroups.flatMap((group) => group.items);
 export function Brand() { return <img className="brand-logo" src="/autodark-logo.png" alt="AutoDark — Crie. Agende. Publique. Automaticamente." />; }
 export function WorkspaceShell({ children, data }: { children: ReactNode; data?: WorkspaceData }) {
   const [open,setOpen] = useState(false);
@@ -50,26 +65,18 @@ export function WorkspaceShell({ children, data }: { children: ReactNode; data?:
       <Link to={data ? '/dashboard' : '/'} search={{ channel: data?.channelId ?? undefined }} aria-label="AutoDark início"><Brand /></Link>
       {data?.accounts.some((account) => account.platform === 'instagram') && <label className="channel-switcher" aria-label="Canal ativo"><Instagram size={16}/><select value={data.channelId ?? ''} onChange={(event) => { const value = event.target.value; window.location.assign(value === '__add' ? '/settings' : `${path}?channel=${encodeURIComponent(value)}`); }}><option value="" disabled>Selecione um canal</option>{data.accounts.filter((account) => account.platform === 'instagram').map((account) => <option key={account.id} value={account.id}>@{account.username ?? account.provider_account_id}{account.status !== 'connected' ? ' · desconectada' : ''}</option>)}<option value="__add">+ Adicionar conta</option></select></label>}
       <nav className="stream-nav" aria-label="Navegação principal">
-        <div className="stream-nav-group">
-          <span className="stream-nav-label">Planejamento</span>
-          {navigation.slice(0, 4).map(item => <Link key={item.to} to={data ? item.to : '/auth'} search={{ channel: data?.channelId ?? undefined }} className={`stream-link ${path === item.to ? 'active' : ''}`}><item.icon size={17} strokeWidth={1.8}/><span>{item.label}</span></Link>)}
-        </div>
-        <div className="stream-nav-group">
-          <span className="stream-nav-label">Acompanhamento</span>
-          {navigation.slice(4, 6).map(item => <Link key={item.to} to={data ? item.to : '/auth'} search={{ channel: data?.channelId ?? undefined }} className={`stream-link ${path === item.to ? 'active' : ''}`}><item.icon size={17} strokeWidth={1.8}/><span>{item.label}</span></Link>)}
-        </div>
-        <div className="stream-nav-group">
-          <span className="stream-nav-label">Conta</span>
-          {navigation.slice(6).map(item => <Link key={item.to} to={data ? item.to : '/auth'} search={{ channel: data?.channelId ?? undefined }} className={`stream-link ${path === item.to ? 'active' : ''}`}><item.icon size={17} strokeWidth={1.8}/><span>{item.label}</span></Link>)}
-        </div>
+        {navigationGroups.map(group => <div className="stream-nav-group" key={group.label}>
+          <span className="stream-nav-label">{group.label}</span>
+          {group.items.map(item => <Link key={item.to} to={data ? item.to : '/auth'} search={{ channel: data?.channelId ?? undefined }} className={`stream-link ${path === item.to ? 'active' : ''}`}><item.icon size={17} strokeWidth={1.8}/><span>{item.label}</span></Link>)}
+        </div>)}
       </nav>
       <div className="flex items-center gap-2">
         {data ? <><Button variant="ghost" size="icon" title="Atalhos de teclado (Ctrl+/)" aria-label="Atalhos de teclado" onClick={() => setShortcutsOpen(true)}><Keyboard /></Button><Button variant="ghost" size="icon" title="Atualizar dados" aria-label="Atualizar dados" onClick={() => router.invalidate()}><Clock /></Button><Button variant="ghost" size="icon" title="Sair da conta" aria-label="Sair da conta" onClick={logout}><LogOut /></Button><span className="avatar" title={name}>{name.slice(0,2).toUpperCase()}</span></> : <Button size="sm" asChild><Link to="/auth">Entrar <ArrowUpRight /></Link></Button>}
         <Button className="mobile-menu" variant="ghost" size="icon" aria-label={open ? 'Fechar menu' : 'Abrir menu'} onClick={() => setOpen(!open)}>{open ? <X/> : <Menu/>}</Button>
       </div>
     </header>
-    {shortcutsOpen && <div className="shortcut-backdrop" role="presentation" onClick={() => setShortcutsOpen(false)}><section className="shortcut-dialog" role="dialog" aria-modal="true" aria-labelledby="shortcut-title" onClick={(event) => event.stopPropagation()}><div className="section-title"><h2 id="shortcut-title">Atalhos de teclado</h2><Button variant="ghost" size="icon" aria-label="Fechar atalhos" onClick={() => setShortcutsOpen(false)}><X /></Button></div><p className="subtitle">Use Alt + número para navegar rapidamente.</p>{[['Alt + 1','Início'],['Alt + 2','Modelos'],['Alt + 3','Vídeos'],['Alt + 4','Agendamento'],['Alt + 5','Publicações'],['Alt + 6','Telegram'],['Alt + 7','Configurações'],['Ctrl + /','Abrir esta ajuda']].map(([key,label]) => <div className="shortcut-row" key={key}><span>{label}</span><kbd>{key}</kbd></div>)}</section></div>}
-    {open && <nav className="mobile-navigation" aria-label="Menu mobile">{navigation.map(item => <Link key={item.to} to={data ? item.to : '/auth'} search={{ channel: data?.channelId ?? undefined }} onClick={() => setOpen(false)} className={`nav-item ${path === item.to ? 'active' : ''}`}><item.icon size={18}/>{item.label}</Link>)}</nav>}
+    {shortcutsOpen && <div className="shortcut-backdrop" role="presentation" onClick={() => setShortcutsOpen(false)}><section className="shortcut-dialog" role="dialog" aria-modal="true" aria-labelledby="shortcut-title" onClick={(event) => event.stopPropagation()}><div className="section-title"><h2 id="shortcut-title">Atalhos de teclado</h2><Button variant="ghost" size="icon" aria-label="Fechar atalhos" onClick={() => setShortcutsOpen(false)}><X /></Button></div><p className="subtitle">Use Alt + número para navegar rapidamente.</p>{[['Alt + 1','Visão geral'],['Alt + 2','Modelos visuais'],['Alt + 3','Vídeos'],['Alt + 4','Agendamento do Instagram'],['Alt + 5','Publicações do Instagram'],['Alt + 6','Grupos e publicações do Telegram'],['Alt + 7','Configurações'],['Ctrl + /','Abrir esta ajuda']].map(([key,label]) => <div className="shortcut-row" key={key}><span>{label}</span><kbd>{key}</kbd></div>)}</section></div>}
+    {open && <nav className="mobile-navigation" aria-label="Menu mobile">{navigationGroups.map(group => <div className="mobile-nav-group" key={group.label}><span className="stream-nav-label">{group.label}</span>{group.items.map(item => <Link key={item.to} to={data ? item.to : '/auth'} search={{ channel: data?.channelId ?? undefined }} onClick={() => setOpen(false)} className={`nav-item ${path === item.to ? 'active' : ''}`}><item.icon size={18}/>{item.label}</Link>)}</div>)}</nav>}
     <main className="content">{children}</main>
     <footer className="stream-footer"><span>AutoDark</span><span>Seu conteúdo. Seu ritmo.</span></footer>
   </div>;
