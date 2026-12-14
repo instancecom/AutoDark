@@ -5,7 +5,7 @@ import { Brand } from "@/components/workspace-shell";
 import { supabase } from "@/integrations/supabase/client";
 import { pageHead } from "@/lib/workspace";
 export const Route = createFileRoute("/reset-password")({
-  head: () => pageHead("Redefinir senha", "Recupere seu acesso à AutoDark com segurança."),
+  head: () => ({ ...pageHead("Redefinir senha", "Recupere seu acesso à AutoDark com segurança."), meta: [...pageHead("Redefinir senha", "Recupere seu acesso à AutoDark com segurança.").meta, { name: "robots", content: "noindex, nofollow" }] }),
   component: Reset,
 });
 function Reset() {
