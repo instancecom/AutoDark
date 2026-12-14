@@ -61,38 +61,45 @@ grant select, insert, update, delete on public.whatsapp_contacts to authenticate
 grant select, insert, update, delete on public.whatsapp_campaigns to authenticated;
 grant select, insert, update, delete on public.whatsapp_templates to authenticated;
 
--- Delivery state and Meta approval state are controlled only by trusted server-side code.
-create or replace function public.guard_whatsapp_server_fields()
+-- Delivery counters and Meta approval metadata can only be changed by trusted server code.
+create or replace function public.guard_whatsapp_campaign_fields()
 returns trigger language plpgsql set search_path = '' as $$
 begin
   if coalesce(auth.role(), '') <> 'service_role' then
     if tg_op = 'INSERT' and (
       new.status <> 'draft' or new.recipient_count <> 0 or new.sent_count <> 0
       or new.delivered_count <> 0 or new.failed_count <> 0
-      or (tg_table_name = 'whatsapp_templates' and new.meta_template_id is not null)
     ) then
-      raise exception 'O status de envio e aprovação é controlado pelo servidor.';
+      raise exception 'O status de envio é controlado pelo servidor.';
     end if;
     if tg_op = 'UPDATE' and (
       new.status is distinct from old.status
-      or (tg_table_name = 'whatsapp_campaigns' and (
-        new.recipient_count is distinct from old.recipient_count
-        or new.sent_count is distinct from old.sent_count
-        or new.delivered_count is distinct from old.delivered_count
-        or new.failed_count is distinct from old.failed_count
-      ))
-      or (tg_table_name = 'whatsapp_templates' and new.meta_template_id is distinct from old.meta_template_id)
+      or new.recipient_count is distinct from old.recipient_count
+      or new.sent_count is distinct from old.sent_count
+      or new.delivered_count is distinct from old.delivered_count
+      or new.failed_count is distinct from old.failed_count
     ) then
-      raise exception 'O status de envio e aprovação é controlado pelo servidor.';
+      raise exception 'O status de envio é controlado pelo servidor.';
     end if;
   end if;
   return new;
 end;
 $$;
+create or replace function public.guard_whatsapp_template_fields()
+returns trigger language plpgsql set search_path = '' as $$
+begin
+  if coalesce(auth.role(), '') <> 'service_role' and (
+    new.status is distinct from old.status or new.meta_template_id is distinct from old.meta_template_id
+  ) then
+    raise exception 'A aprovação dos modelos é controlada pelo servidor.';
+  end if;
+  return new;
+end;
+$$;
 drop trigger if exists guard_whatsapp_campaign_fields on public.whatsapp_campaigns;
-create trigger guard_whatsapp_campaign_fields before insert or update on public.whatsapp_campaigns for each row execute function public.guard_whatsapp_server_fields();
+create trigger guard_whatsapp_campaign_fields before insert or update on public.whatsapp_campaigns for each row execute function public.guard_whatsapp_campaign_fields();
 drop trigger if exists guard_whatsapp_template_fields on public.whatsapp_templates;
-create trigger guard_whatsapp_template_fields before insert or update on public.whatsapp_templates for each row execute function public.guard_whatsapp_server_fields();
+create trigger guard_whatsapp_template_fields before update on public.whatsapp_templates for each row execute function public.guard_whatsapp_template_fields();
 
--- Activation codes, connection credentials and message delivery records are intentionally server-only
+-- Activation codes, connection credentials and delivery records are intentionally server-only
 -- and will be added with the WhatsApp Edge Functions phase.
