@@ -59,7 +59,7 @@ export function WorkspaceShell({ children, data }: { children: ReactNode; data?:
         setShortcutsOpen(true);
         return;
       }
-      if (event.altKey && /^[1-7]$/.test(event.key)) {
+      if (event.altKey && /^[1-8]$/.test(event.key)) {
         event.preventDefault();
         const destinations = ['/dashboard', '/frames', '/videos', '/publications', '/telegram', '/schedule', '/studio', '/settings'] as const;
         const destination = destinations[Number(event.key) - 1];
