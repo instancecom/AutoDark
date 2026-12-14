@@ -21,6 +21,9 @@ import {
   Send,
   Youtube,
   Music2,
+  Mail,
+  Users,
+  MessageSquareText,
 } from "lucide-react";
 import { Brand } from "@/components/workspace-shell";
 
@@ -203,7 +206,7 @@ export function LandingPage() {
         <section className="marketing-section" id="recursos">
           <div className="marketing-section-heading" data-reveal>
             <h2>Sua operação de conteúdo, <span>sob controle.</span></h2>
-            <p>Da produção em escala de contas dark à gestão de um perfil pessoal ou comercial: mantenha vídeos, modelos e horários organizados em um só lugar.</p>
+            <p>Da produção em escala de contas dark à gestão de um perfil pessoal ou comercial: organize conteúdos, canais, campanhas, modelos visuais e horários em uma plataforma de gestão de redes sociais.</p>
           </div>
           <div className="marketing-feature-grid" data-reveal>
             {features.map((feature) => (
@@ -221,7 +224,7 @@ export function LandingPage() {
           <div className="marketing-capabilities-inner">
             <div className="marketing-capabilities-heading" data-reveal>
               <h2>Ferramentas para gerenciar <span>toda a rotina de conteúdo.</span></h2>
-              <p>Do arquivo de vídeo à publicação: conheça as funções que ajudam a organizar, preparar, programar e acompanhar sua operação — especialmente útil para contas dark e páginas de nicho.</p>
+              <p>Centralize a rotina de conteúdo: biblioteca de mídia, gestão de Instagram, organização de grupos do Telegram, campanhas de e-mail, calendário editorial e acompanhamento da operação.</p>
             </div>
             <div className="marketing-capability-grid">
               <article className="marketing-capability-card" data-reveal>
