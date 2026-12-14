@@ -139,7 +139,6 @@ export interface FileRoutesByFullPath {
   '/api/public/instagram/callback': typeof ApiPublicInstagramCallbackRoute
   '/api/public/instagram/start': typeof ApiPublicInstagramStartRoute
   '/api/public/jobs/publish': typeof ApiPublicJobsPublishRoute
-  '/api/public/resend/webhook': typeof ApiPublicResendWebhookRoute,
   '/api/public/resend/webhook': typeof ApiPublicResendWebhookRoute
 }
 export interface FileRoutesByTo {
