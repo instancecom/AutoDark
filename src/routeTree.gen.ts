@@ -160,7 +160,6 @@ export interface FileRoutesByFullPath {
   '/automations': typeof AuthenticatedAutomationsRoute
   '/links': typeof AuthenticatedLinksRoute
   '/ai-influencers': typeof AuthenticatedAIInfluencersRoute
-  '/ai-influencers': typeof AuthenticatedAIInfluencersRoute
   '/r/$code': typeof ShortLinkRedirectRoute
   '/p/$slug': typeof BioPublicRoute
   '/whatsapp': typeof AuthenticatedWhatsappRoute
@@ -240,7 +239,6 @@ export interface FileRouteTypes {
     | '/'
     | '/links'
     | '/ai-influencers'
-    | '/ai-influencers'
     | '/r/$code'
     | '/p/$slug'
     | '/auth'
@@ -291,6 +289,7 @@ export interface FileRouteTypes {
     | '/chatbots'
     | '/automations'
     | '/links'
+    | '/ai-influencers'
     | '/r/$code'
     | '/p/$slug'
     | '/videos'
@@ -326,6 +325,7 @@ export interface FileRouteTypes {
     | '/_authenticated/chatbots'
     | '/_authenticated/automations'
     | '/_authenticated/links'
+    | '/_authenticated/ai-influencers'
     | '/_authenticated/ai-influencers'
     | '/_authenticated/videos'
     | '/api/public/instagram/callback'
