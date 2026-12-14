@@ -173,7 +173,6 @@ export interface FileRoutesByTo {
   '/settings': typeof AuthenticatedSettingsRoute
   '/studio': typeof AuthenticatedStudioRoute
   '/telegram': typeof AuthenticatedTelegramRoute
-  '/chatbots': typeof AuthenticatedChatbotsRoute
   '/videos': typeof AuthenticatedVideosRoute
   '/api/public/instagram/callback': typeof ApiPublicInstagramCallbackRoute
   '/api/public/instagram/start': typeof ApiPublicInstagramStartRoute
@@ -391,7 +390,6 @@ declare module '@tanstack/react-router' {
     }
     '/_authenticated/whatsapp': { id: '/_authenticated/whatsapp'; path: '/whatsapp'; fullPath: '/whatsapp'; preLoaderRoute: typeof AuthenticatedWhatsappRouteImport; parentRoute: typeof AuthenticatedRouteRoute }
     '/_authenticated/youtube': { id: '/_authenticated/youtube'; path: '/youtube'; fullPath: '/youtube'; preLoaderRoute: typeof AuthenticatedYoutubeRouteImport; parentRoute: typeof AuthenticatedRouteRoute }
-    '/_authenticated/chatbots': { id: '/_authenticated/chatbots'; path: '/chatbots'; fullPath: '/chatbots'; preLoaderRoute: typeof AuthenticatedChatbotsRouteImport; parentRoute: typeof AuthenticatedRouteRoute }
     '/_authenticated/chatbots': { id: '/_authenticated/chatbots'; path: '/chatbots'; fullPath: '/chatbots'; preLoaderRoute: typeof AuthenticatedChatbotsRouteImport; parentRoute: typeof AuthenticatedRouteRoute }
     '/_authenticated/telegram': {
       id: '/_authenticated/telegram'
