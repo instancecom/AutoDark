@@ -23,6 +23,7 @@ import { Route as AuthenticatedFramesRouteImport } from './routes/_authenticated
 import { Route as AuthenticatedPublicationsRouteImport } from './routes/_authenticated/publications'
 import { Route as AuthenticatedScheduleRouteImport } from './routes/_authenticated/schedule'
 import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
+import { Route as AuthenticatedStudioRouteImport } from './routes/_authenticated/studio'
 import { Route as AuthenticatedTelegramRouteImport } from './routes/_authenticated/telegram'
 import { Route as AuthenticatedVideosRouteImport } from './routes/_authenticated/videos'
 import { Route as ApiPublicInstagramCallbackRouteImport } from './routes/api/public/instagram/callback'
@@ -74,6 +75,7 @@ const AuthenticatedScheduleRoute = AuthenticatedScheduleRouteImport.update({
   path: '/schedule',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedStudioRoute = AuthenticatedStudioRouteImport.update({ id: '/studio', path: '/studio', getParentRoute: () => AuthenticatedRouteRoute } as any)
 const AuthenticatedTelegramRoute = AuthenticatedTelegramRouteImport.update({
   id: '/telegram',
   path: '/telegram',
@@ -120,6 +122,7 @@ export interface FileRoutesByFullPath {
   '/publications': typeof AuthenticatedPublicationsRoute
   '/schedule': typeof AuthenticatedScheduleRoute
   '/settings': typeof AuthenticatedSettingsRoute
+  '/studio': typeof AuthenticatedStudioRoute
   '/telegram': typeof AuthenticatedTelegramRoute
   '/videos': typeof AuthenticatedVideosRoute
   '/api/public/instagram/callback': typeof ApiPublicInstagramCallbackRoute
@@ -140,6 +143,7 @@ export interface FileRoutesByTo {
   '/publications': typeof AuthenticatedPublicationsRoute
   '/schedule': typeof AuthenticatedScheduleRoute
   '/settings': typeof AuthenticatedSettingsRoute
+  '/studio': typeof AuthenticatedStudioRoute
   '/telegram': typeof AuthenticatedTelegramRoute
   '/videos': typeof AuthenticatedVideosRoute
   '/api/public/instagram/callback': typeof ApiPublicInstagramCallbackRoute
@@ -162,6 +166,7 @@ export interface FileRoutesById {
   '/_authenticated/publications': typeof AuthenticatedPublicationsRoute
   '/_authenticated/schedule': typeof AuthenticatedScheduleRoute
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
+  '/_authenticated/studio': typeof AuthenticatedStudioRoute
   '/_authenticated/telegram': typeof AuthenticatedTelegramRoute
   '/_authenticated/videos': typeof AuthenticatedVideosRoute
   '/api/public/instagram/callback': typeof ApiPublicInstagramCallbackRoute
@@ -184,6 +189,7 @@ export interface FileRouteTypes {
     | '/publications'
     | '/schedule'
     | '/settings'
+    | '/studio'
     | '/telegram'
     | '/videos'
     | '/api/public/instagram/callback'
@@ -204,6 +210,7 @@ export interface FileRouteTypes {
     | '/publications'
     | '/schedule'
     | '/settings'
+    | '/studio'
     | '/telegram'
     | '/videos'
     | '/api/public/instagram/callback'
@@ -225,6 +232,7 @@ export interface FileRouteTypes {
     | '/_authenticated/publications'
     | '/_authenticated/schedule'
     | '/_authenticated/settings'
+    | '/_authenticated/studio'
     | '/_authenticated/telegram'
     | '/_authenticated/videos'
     | '/api/public/instagram/callback'
@@ -310,6 +318,7 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedScheduleRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/studio': { id: '/_authenticated/studio'; path: '/studio'; fullPath: '/studio'; preLoaderRoute: typeof AuthenticatedStudioRouteImport; parentRoute: typeof AuthenticatedRouteRoute }
     '/_authenticated/settings': {
       id: '/_authenticated/settings'
       path: '/settings'
@@ -361,6 +370,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedPublicationsRoute: typeof AuthenticatedPublicationsRoute
   AuthenticatedScheduleRoute: typeof AuthenticatedScheduleRoute
   AuthenticatedSettingsRoute: typeof AuthenticatedSettingsRoute
+  AuthenticatedStudioRoute: typeof AuthenticatedStudioRoute
   AuthenticatedTelegramRoute: typeof AuthenticatedTelegramRoute
   AuthenticatedVideosRoute: typeof AuthenticatedVideosRoute
 }
@@ -371,6 +381,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedPublicationsRoute: AuthenticatedPublicationsRoute,
   AuthenticatedScheduleRoute: AuthenticatedScheduleRoute,
   AuthenticatedSettingsRoute: AuthenticatedSettingsRoute,
+  AuthenticatedStudioRoute: AuthenticatedStudioRoute,
   AuthenticatedTelegramRoute: AuthenticatedTelegramRoute,
   AuthenticatedVideosRoute: AuthenticatedVideosRoute,
 }

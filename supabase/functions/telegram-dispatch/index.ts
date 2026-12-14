@@ -11,7 +11,7 @@ Deno.serve(async(req)=>{
   if(!token||!url||!key) return json({error:"Telegram integration is not configured."},503);
   const db=createClient(url,key,{auth:{persistSession:false}});
   try{
-    const {data:jobs,error}=await db.from("telegram_publications").select("id,user_id,destination_id,content,media_url,media_type").eq("status","queued").lte("scheduled_at",new Date().toISOString()).order("scheduled_at").limit(20);
+    const {data:jobs,error}=await db.from("telegram_publications").select("id,user_id,destination_id,content,media_url,media_type,scheduled_at,recurrence,recurrence_until").eq("status","queued").lte("scheduled_at",new Date().toISOString()).order("scheduled_at").limit(20);
     if(error) throw error;
     let sent=0,failed=0;
     for(const job of jobs??[]){
@@ -37,6 +37,16 @@ Deno.serve(async(req)=>{
         const messageId=String(result.result?.message_id??"");
         const {error:updateError}=await db.from("telegram_publications").update({status:"published",provider_message_id:messageId,published_at:new Date().toISOString(),error:null}).eq("id",job.id);
         if(updateError) throw updateError;
+        if(job.recurrence && job.recurrence!=="none"){
+          const next=new Date(job.scheduled_at);
+          if(job.recurrence==="daily") next.setDate(next.getDate()+1);
+          if(job.recurrence==="weekly") next.setDate(next.getDate()+7);
+          if(job.recurrence==="monthly") next.setMonth(next.getMonth()+1);
+          if(!job.recurrence_until || next <= new Date(job.recurrence_until)){
+            const {error:repeatError}=await db.from("telegram_publications").insert({user_id:job.user_id,destination_id:job.destination_id,content:job.content,media_url:job.media_url,media_type:job.media_type,scheduled_at:next.toISOString(),status:"queued",recurrence:job.recurrence,recurrence_until:job.recurrence_until});
+            if(repeatError) console.error("telegram recurrence:",repeatError);
+          }
+        }
         sent++;
       }catch(error){
         await db.from("telegram_publications").update({status:"failed",error:(error instanceof Error?error.message:"Falha no envio.").slice(0,500)}).eq("id",job.id);
