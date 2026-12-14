@@ -85,7 +85,7 @@ declare v_entitlement jsonb; v_month date := date_trunc('month', now())::date; v
 begin
   v_entitlement := public.get_ai_influencer_entitlement(p_user_id);
   if (v_entitlement->>'is_admin')::boolean then return jsonb_build_object('allowed',true,'video_seconds_used',0,'video_seconds_limit',-1); end if;
-  v_limit := (v_entitlement->>'videos_limit')::integer;
+  v_limit := (v_entitlement->>'video_seconds_limit')::integer;
   perform pg_advisory_xact_lock(hashtext(p_user_id::text || v_month::text));
   insert into public.ai_influencer_monthly_usage(user_id,usage_month,seconds_used)
   values(p_user_id,v_month,v_seconds)
@@ -128,5 +128,5 @@ revoke all on function public.get_ai_influencer_entitlement(uuid) from public, a
 revoke all on function public.reserve_ai_influencer_video(uuid,integer) from public, authenticated;
 revoke all on function public.release_ai_influencer_video(uuid,uuid,integer) from public, authenticated;
 grant execute on function public.get_ai_influencer_entitlement(uuid) to service_role;
-grant execute on function public.reserve_ai_influencer_video(uuid) to service_role;
-grant execute on function public.release_ai_influencer_video(uuid,uuid) to service_role;
+grant execute on function public.reserve_ai_influencer_video(uuid,integer) to service_role;
+grant execute on function public.release_ai_influencer_video(uuid,uuid,integer) to service_role;
