@@ -148,9 +148,9 @@ Deno.serve(async (request) => {
       }
       try {
         const prompt = "Create a vertical commercial UGC video featuring the exact same adult fictional influencer shown in the reference image. The influencer presents " + productName + " naturally to camera, with realistic gestures, expressive face and product-focused storytelling. Product details: " + productDescription + ". The influencer speaks Brazilian Portuguese and says exactly: " + script + ". Keep the person visually consistent. No subtitles, no logos, no extra text. Aspect ratio " + aspectRatio + ".";
-        const generated = await providerJson("https://api.higgsfield.ai/bytedance/seedance-2.0/image-to-video", {
+        const generated = await providerJson("https://api.higgsfield.ai/bytedance/seedance-2.0/reference-to-video", {
           method: "POST", headers: { ...apiHeaders, "Idempotency-Key": video.id },
-          body: JSON.stringify({ image_url: signed.signedUrl, prompt, duration, resolution: "720p", generate_audio: true }),
+          body: JSON.stringify({ image_urls: [signed.signedUrl], prompt, duration, resolution: "720p", aspect_ratio: aspectRatio, generate_audio: true }),
         });
         const requestId = String(generated.request_id ?? "");
         const statusUrl = safeStatusUrl(generated.status_url);
