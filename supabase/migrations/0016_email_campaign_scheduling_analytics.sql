@@ -4,6 +4,8 @@ alter table public.email_campaigns
   add column if not exists clicked_count integer not null default 0 check (clicked_count >= 0),
   add column if not exists bounced_count integer not null default 0 check (bounced_count >= 0);
 
+alter table public.email_campaigns add constraint email_campaigns_id_user_unique unique (id, user_id);
+
 create table if not exists public.email_campaign_recipients (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users(id) on delete cascade,
