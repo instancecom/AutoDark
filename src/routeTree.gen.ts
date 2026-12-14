@@ -32,6 +32,7 @@ import { Route as AuthenticatedTelegramRouteImport } from './routes/_authenticat
 import { Route as AuthenticatedWhatsappRouteImport } from './routes/_authenticated/whatsapp'
 import { Route as AuthenticatedYoutubeRouteImport } from './routes/_authenticated/youtube'
 import { Route as AuthenticatedChatbotsRouteImport } from './routes/_authenticated/chatbots'
+import { Route as AuthenticatedAutomationsRouteImport } from './routes/_authenticated/automations'
 import { Route as AuthenticatedVideosRouteImport } from './routes/_authenticated/videos'
 import { Route as ApiPublicInstagramCallbackRouteImport } from './routes/api/public/instagram/callback'
 import { Route as ApiPublicInstagramStartRouteImport } from './routes/api/public/instagram/start'
@@ -91,6 +92,7 @@ const AuthenticatedStudioRoute = AuthenticatedStudioRouteImport.update({ id: '/s
 const AuthenticatedWhatsappRoute = AuthenticatedWhatsappRouteImport.update({ id: '/whatsapp', path: '/whatsapp', getParentRoute: () => AuthenticatedRouteRoute } as any)
 const AuthenticatedYoutubeRoute = AuthenticatedYoutubeRouteImport.update({ id: '/youtube', path: '/youtube', getParentRoute: () => AuthenticatedRouteRoute } as any)
 const AuthenticatedChatbotsRoute = AuthenticatedChatbotsRouteImport.update({ id: '/chatbots', path: '/chatbots', getParentRoute: () => AuthenticatedRouteRoute } as any)
+const AuthenticatedAutomationsRoute = AuthenticatedAutomationsRouteImport.update({ id: '/automations', path: '/automations', getParentRoute: () => AuthenticatedRouteRoute } as any)
 const AuthenticatedTelegramRoute = AuthenticatedTelegramRouteImport.update({
   id: '/telegram',
   path: '/telegram',
@@ -147,6 +149,7 @@ export interface FileRoutesByFullPath {
   '/whatsapp': typeof AuthenticatedWhatsappRoute
   '/youtube': typeof AuthenticatedYoutubeRoute
   '/chatbots': typeof AuthenticatedChatbotsRoute
+  '/automations': typeof AuthenticatedAutomationsRoute
   '/whatsapp': typeof AuthenticatedWhatsappRoute
   '/videos': typeof AuthenticatedVideosRoute
   '/api/public/instagram/callback': typeof ApiPublicInstagramCallbackRoute
@@ -173,6 +176,7 @@ export interface FileRoutesByTo {
   '/settings': typeof AuthenticatedSettingsRoute
   '/studio': typeof AuthenticatedStudioRoute
   '/telegram': typeof AuthenticatedTelegramRoute
+  '/automations': typeof AuthenticatedAutomationsRoute
   '/videos': typeof AuthenticatedVideosRoute
   '/api/public/instagram/callback': typeof ApiPublicInstagramCallbackRoute
   '/api/public/instagram/start': typeof ApiPublicInstagramStartRoute
@@ -203,6 +207,7 @@ export interface FileRoutesById {
   '/_authenticated/telegram': typeof AuthenticatedTelegramRoute
   '/_authenticated/whatsapp': typeof AuthenticatedWhatsappRoute
   '/_authenticated/chatbots': typeof AuthenticatedChatbotsRoute
+  '/_authenticated/automations': typeof AuthenticatedAutomationsRoute
   '/_authenticated/videos': typeof AuthenticatedVideosRoute
   '/api/public/instagram/callback': typeof ApiPublicInstagramCallbackRoute
   '/api/public/instagram/start': typeof ApiPublicInstagramStartRoute
@@ -259,6 +264,7 @@ export interface FileRouteTypes {
     | '/studio'
     | '/telegram'
     | '/chatbots'
+    | '/automations'
     | '/videos'
     | '/api/public/instagram/callback'
     | '/api/public/instagram/start'
@@ -288,6 +294,7 @@ export interface FileRouteTypes {
     | '/_authenticated/telegram'
     | '/_authenticated/whatsapp'
     | '/_authenticated/chatbots'
+    | '/_authenticated/automations'
     | '/_authenticated/videos'
     | '/api/public/instagram/callback'
     | '/api/public/instagram/start'
@@ -391,6 +398,7 @@ declare module '@tanstack/react-router' {
     '/_authenticated/whatsapp': { id: '/_authenticated/whatsapp'; path: '/whatsapp'; fullPath: '/whatsapp'; preLoaderRoute: typeof AuthenticatedWhatsappRouteImport; parentRoute: typeof AuthenticatedRouteRoute }
     '/_authenticated/youtube': { id: '/_authenticated/youtube'; path: '/youtube'; fullPath: '/youtube'; preLoaderRoute: typeof AuthenticatedYoutubeRouteImport; parentRoute: typeof AuthenticatedRouteRoute }
     '/_authenticated/chatbots': { id: '/_authenticated/chatbots'; path: '/chatbots'; fullPath: '/chatbots'; preLoaderRoute: typeof AuthenticatedChatbotsRouteImport; parentRoute: typeof AuthenticatedRouteRoute }
+    '/_authenticated/automations': { id: '/_authenticated/automations'; path: '/automations'; fullPath: '/automations'; preLoaderRoute: typeof AuthenticatedAutomationsRouteImport; parentRoute: typeof AuthenticatedRouteRoute }
     '/_authenticated/telegram': {
       id: '/_authenticated/telegram'
       path: '/telegram'
@@ -444,6 +452,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedWhatsappRoute: typeof AuthenticatedWhatsappRoute
   AuthenticatedYoutubeRoute: typeof AuthenticatedYoutubeRoute
   AuthenticatedChatbotsRoute: typeof AuthenticatedChatbotsRoute
+  AuthenticatedAutomationsRoute: typeof AuthenticatedAutomationsRoute
   AuthenticatedVideosRoute: typeof AuthenticatedVideosRoute
 }
 
@@ -461,6 +470,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedWhatsappRoute: AuthenticatedWhatsappRoute,
   AuthenticatedYoutubeRoute: AuthenticatedYoutubeRoute,
   AuthenticatedChatbotsRoute,
+  AuthenticatedAutomationsRoute,
   AuthenticatedVideosRoute: AuthenticatedVideosRoute,
 }
 
