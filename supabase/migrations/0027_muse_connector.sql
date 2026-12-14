@@ -124,5 +124,5 @@ $$;
 
 drop trigger if exists capture_muse_publication_event on public.publications;
 create trigger capture_muse_publication_event
-after insert or update of status on public.publications
+after insert or update on public.publications
 for each row execute function public.capture_muse_publication_event();
