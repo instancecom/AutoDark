@@ -8,13 +8,13 @@ export const Route = createFileRoute("/")({
   head: () => ({
     links: [{ rel: "canonical", href: "https://autodarkia.lovable.app/" }],
     ...pageHead(
-      "Plataforma de Gestão de Conteúdo para Instagram, Telegram e E-mail",
-      "Gerencie conteúdos, contas do Instagram, grupos do Telegram e campanhas de e-mail em uma plataforma. Organize vídeos, crie modelos, planeje publicações e acompanhe sua operação com a AutoDark.",
+      "AutoDark | Gestão de Redes Sociais e Conteúdo",
+      "Organize vídeos, agende publicações no Instagram, gerencie Telegram e crie campanhas de e-mail. Para contas dark, criadores, páginas de nicho e marcas.",
     ),
     meta: [
       ...pageHead(
-        "Plataforma de Gestão de Conteúdo para Instagram, Telegram e E-mail",
-        "Gerencie conteúdos, contas do Instagram, grupos do Telegram e campanhas de e-mail em uma plataforma. Organize vídeos, crie modelos, planeje publicações e acompanhe sua operação com a AutoDark.",
+        "AutoDark | Gestão de Redes Sociais e Conteúdo",
+        "Organize vídeos, agende publicações no Instagram, gerencie Telegram e crie campanhas de e-mail. Para contas dark, criadores, páginas de nicho e marcas.",
       ).meta,
       { property: "og:site_name", content: "AutoDark" },
       { property: "og:locale", content: "pt_BR" },
