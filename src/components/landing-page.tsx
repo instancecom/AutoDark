@@ -104,7 +104,7 @@ export function LandingPage() {
         <nav className="marketing-nav" aria-label="Navegação principal">
           <a href="#recursos">Recursos</a>
           <a href="#como-funciona">Como funciona</a>
-          <a href="#provas-reais">Provas reais</a>
+          <a href="#canais">Canais e ferramentas</a>
           <a href="#assinatura">Planos</a>
           <a href="#duvidas">Dúvidas</a>
         </nav>
@@ -122,11 +122,11 @@ export function LandingPage() {
         <section className="marketing-hero">
           <div className="marketing-hero-copy" data-reveal="left">
             <h1>
-              Cresça com conteúdo.
-              <span> Organize tudo em um só lugar.</span>
+              Gestão de conteúdo e canais.
+              <span> Tudo conectado à sua rotina.</span>
             </h1>
             <p className="marketing-lead">
-              Organize sua biblioteca, planeje sua programação e prepare seus conteúdos para diferentes canais, em uma só plataforma.
+              A AutoDark é uma plataforma de gestão de conteúdo para criadores, páginas de nicho, contas dark e marcas. Organize vídeos, gerencie Instagram e Telegram, planeje publicações e crie campanhas de e-mail em um só lugar.
             </p>
             <div className="marketing-hero-actions">
               <Link to="/auth" className="marketing-button">
