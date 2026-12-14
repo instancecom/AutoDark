@@ -61,7 +61,8 @@ grant select, insert, update, delete on public.whatsapp_activation_settings to a
 
 alter table public.whatsapp_contacts enable row level security;
 alter table public.whatsapp_campaigns enable row level security;
-alter table public.whatsapp_templates enable row level security;\nalter table public.whatsapp_activation_settings enable row level security;
+alter table public.whatsapp_templates enable row level security;
+alter table public.whatsapp_activation_settings enable row level security;
 
 drop policy if exists "Users manage own WhatsApp contacts" on public.whatsapp_contacts;
 create policy "Users manage own WhatsApp contacts" on public.whatsapp_contacts for all to authenticated using (auth.uid() = user_id) with check (auth.uid() = user_id);
@@ -72,7 +73,8 @@ create policy "Users manage own WhatsApp templates" on public.whatsapp_templates
 
 grant select, insert, update, delete on public.whatsapp_contacts to authenticated;
 grant select, insert, update, delete on public.whatsapp_campaigns to authenticated;
-grant select, insert, update, delete on public.whatsapp_templates to authenticated;\ngrant select, insert, update, delete on public.whatsapp_activation_settings to authenticated;
+grant select, insert, update, delete on public.whatsapp_templates to authenticated;
+grant select, insert, update, delete on public.whatsapp_activation_settings to authenticated;
 
 -- Delivery counters and Meta approval metadata can only be changed by trusted server code.
 create or replace function public.guard_whatsapp_campaign_fields()
