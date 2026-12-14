@@ -82,6 +82,7 @@ export const sendEmailCampaign = createServerFn({ method: "POST" })
     let accepted = 0;
     try {
       const isScheduled = Boolean(campaign.scheduled_at && new Date(campaign.scheduled_at).getTime() > Date.now());
+      if (isScheduled && recipients.length > 100) throw new Error("Agendamentos permitem até 100 destinatários por campanha. Divida a lista em campanhas menores.");
       const chunkSize = isScheduled ? 1 : 100;
       for (let offset = 0; offset < recipients.length; offset += chunkSize) {
         const batch = recipients.slice(offset, offset + chunkSize).map((contact: { id: string; email: string; first_name?: string }) => {
