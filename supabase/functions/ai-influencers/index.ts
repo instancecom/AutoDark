@@ -140,7 +140,7 @@ Deno.serve(async (request) => {
       if (!reservation?.allowed) return json({ error: `Você atingiu o limite de ${reservation.video_seconds_limit} segundos de vídeo deste mês. Seu limite renova no próximo mês.`, usage: reservation }, 403);
       const { data: video, error: videoInsertError } = await admin.from("ai_influencer_videos").insert({
         user_id: userId, influencer_id: influencerId, product_name: productName,
-        product_description: productDescription, script, aspect_ratio, duration_seconds: duration, status: "processing",
+        product_description: productDescription, script, aspect_ratio, duration_seconds: duration, quota_seconds: duration, status: "processing",
       }).select("id").single();
       if (videoInsertError) {
         await admin.rpc("release_ai_influencer_video", { p_user_id: userId, p_seconds: duration });
