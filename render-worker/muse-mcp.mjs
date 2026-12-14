@@ -190,7 +190,6 @@ async function callTool(user, name, args = {}) {
     if (typeof args.link_id !== "string") throw new Error("A valid link_id is required.");
     const rows = await db(`short_links?id=eq.${encodeURIComponent(args.link_id)}&user_id=eq.${user.user_id}&select=id,code,title,clicks_count,last_clicked_at,is_active&limit=1`);
     if (!rows[0]) throw new Error("Short link not found in this account.");
-    await audit(user, args.active ? "short_link_resumed" : "short_link_paused", rows[0].id, args.active ? "Um link curto foi reativado pelo Meta Muse." : "Um link curto foi pausado pelo Meta Muse.", { code: rows[0].code });
     return rows[0];
   }
 
@@ -217,6 +216,13 @@ async function callTool(user, name, args = {}) {
       body: { is_active: args.active, updated_at: new Date().toISOString() },
     });
     if (!rows[0]) throw new Error("Short link not found in this account.");
+    await audit(
+      user,
+      args.active ? "short_link_resumed" : "short_link_paused",
+      rows[0].id,
+      args.active ? "Um link curto foi reativado pelo Meta Muse." : "Um link curto foi pausado pelo Meta Muse.",
+      { code: rows[0].code, active: args.active },
+    );
     return rows[0];
   }
 
