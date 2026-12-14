@@ -26,6 +26,8 @@ create table if not exists public.ai_influencer_videos (
   script text not null,
   aspect_ratio text not null default '9:16' check (aspect_ratio in ('9:16','1:1','16:9')),
   duration_seconds integer not null default 5 check (duration_seconds in (5,10,15)),
+  quota_month date not null default date_trunc('month',now())::date,
+  quota_released boolean not null default false,
   status text not null default 'queued' check (status in ('queued','processing','completed','failed')),
   provider_video_id text,
   provider_status_url text,
@@ -98,20 +100,32 @@ begin
 end;
 $$;
 
-create or replace function public.release_ai_influencer_video(p_user_id uuid)
+create or replace function public.release_ai_influencer_video(p_user_id uuid, p_video_id uuid default null)
 returns void
-language sql
+language plpgsql
 security definer
 set search_path = ''
-as $$
-  update public.ai_influencer_monthly_usage
-  set videos_used=greatest(0,videos_used-1),updated_at=now()
-  where user_id=p_user_id and usage_month=date_trunc('month',now())::date;
-$$;
+as $
+declare v_month date := date_trunc('month',now())::date; v_released boolean := true;
+begin
+  if p_video_id is not null then
+    update public.ai_influencer_videos
+      set quota_released=true,updated_at=now()
+      where id=p_video_id and user_id=p_user_id and quota_released=false
+      returning quota_month into v_month;
+    v_released := found;
+  end if;
+  if v_released then
+    update public.ai_influencer_monthly_usage
+      set videos_used=greatest(0,videos_used-1),updated_at=now()
+      where user_id=p_user_id and usage_month=v_month;
+  end if;
+end;
+$;
 
 revoke all on function public.get_ai_influencer_entitlement(uuid) from public, authenticated;
 revoke all on function public.reserve_ai_influencer_video(uuid) from public, authenticated;
-revoke all on function public.release_ai_influencer_video(uuid) from public, authenticated;
+revoke all on function public.release_ai_influencer_video(uuid,uuid) from public, authenticated;
 grant execute on function public.get_ai_influencer_entitlement(uuid) to service_role;
 grant execute on function public.reserve_ai_influencer_video(uuid) to service_role;
 grant execute on function public.release_ai_influencer_video(uuid) to service_role;
