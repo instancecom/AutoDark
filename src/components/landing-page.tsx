@@ -465,6 +465,14 @@ export function LandingPage() {
                 <p>O Instagram possui conexão e publicação de Reels para contas compatíveis. O módulo de gestão do Telegram está disponível para organizar destinos e mensagens, enquanto o envio automático depende da configuração da integração. O módulo de campanhas de e-mail permite gerenciar contatos e campanhas. YouTube Shorts e TikTok estão no planejamento e ainda não são integrações ativas.</p>
               </details>
               <details>
+                <summary>Posso criar campanhas de e-mail na AutoDark?<span>+</span></summary>
+                <p>Sim. Você pode gerenciar seus próprios contatos e listas, importar contatos com consentimento, criar campanhas, visualizar a prévia do e-mail e programar envios. Os resultados de entrega e engajamento ficam associados às campanhas.</p>
+              </details>
+              <details>
+                <summary>Posso administrar mais de um grupo ou canal no Telegram?<span>+</span></summary>
+                <p>Sim. O painel permite organizar diferentes destinos, como grupos e canais com finalidades distintas. O envio automático depende da configuração do bot e da integração.</p>
+              </details>
+              <details>
                 <summary>Como conecto minha conta do Instagram?<span>+</span></summary>
                 <p>A conexão é feita pela autorização oficial da Meta, dentro das configurações da AutoDark. Você revisa e concede as permissões solicitadas por esse fluxo.</p>
               </details>
