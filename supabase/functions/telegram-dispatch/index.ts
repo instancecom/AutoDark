@@ -1,5 +1,21 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 const json=(body:unknown,status=200)=>new Response(JSON.stringify(body),{status,headers:{"content-type":"application/json","cache-control":"no-store"}});
+
+function nextOccurrence(value:string, recurrence:string):Date {
+  const next=new Date(value);
+  if(recurrence==="daily") next.setUTCDate(next.getUTCDate()+1);
+  if(recurrence==="weekly") next.setUTCDate(next.getUTCDate()+7);
+  if(recurrence==="monthly"){
+    const day=next.getUTCDate();
+    const targetMonth=next.getUTCMonth()+1;
+    const year=next.getUTCFullYear()+Math.floor(targetMonth/12);
+    const month=targetMonth%12;
+    const lastDay=new Date(Date.UTC(year,month+1,0)).getUTCDate();
+    next.setUTCDate(1);
+    next.setUTCFullYear(year,month,Math.min(day,lastDay));
+  }
+  return next;
+}
 Deno.serve(async(req)=>{
   if(req.method!=="POST") return json({error:"Method not allowed"},405);
   const secret=Deno.env.get("TELEGRAM_DISPATCH_SECRET")??"";
