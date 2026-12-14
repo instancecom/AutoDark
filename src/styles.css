@@ -2176,3 +2176,30 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .mobile-menu-profile { grid-column: 1 / -1; display: flex; align-items: center; gap: 9px; padding: 0 2px 8px; color: var(--foreground); font-size: 12px; }
   .mobile-menu-profile .avatar { display: grid; }
 }
+
+
+/* Network navigation: each platform opens its own feature panel */
+.network-nav-group { gap: 4px; }
+.network-nav-trigger {
+  width: 100%; min-height: 44px; display: flex; align-items: center; gap: 11px;
+  padding: 0 12px; border: 1px solid transparent; border-radius: 8px;
+  background: transparent; color: var(--muted-foreground); text-align: left;
+  font-size: 13px; font-weight: 650; cursor: pointer; transition: background .18s, color .18s;
+}
+.network-nav-trigger span { flex: 1; }
+.network-nav-trigger:hover, .network-nav-trigger.active {
+  color: var(--foreground); background: color-mix(in oklch, var(--primary) 10%, transparent);
+}
+.network-nav-trigger.active { border-color: color-mix(in oklch, var(--primary) 28%, var(--border)); }
+.network-nav-trigger > svg:last-child { transition: transform .18s; }
+.network-nav-trigger > svg:last-child.rotated { transform: rotate(180deg); }
+.network-nav-panel { display: flex; flex-direction: column; gap: 4px; padding: 3px 0 7px 13px; margin-left: 12px; border-left: 1px solid var(--border); }
+.network-nav-panel .stream-link { min-height: 38px; height: auto; padding: 0 10px; border: 0; border-radius: 7px; font-size: 12px; }
+.network-nav-panel .stream-link.active { background: color-mix(in oklch, var(--primary) 12%, transparent); color: var(--foreground); }
+@media (max-width: 900px) {
+  .network-mobile-group { gap: 4px; }
+  .mobile-navigation .network-nav-trigger { min-height: 44px; border: 1px solid var(--border); background: color-mix(in oklch, var(--background) 35%, transparent); font-size: 13px; }
+  .mobile-navigation .network-nav-trigger.active { border-color: color-mix(in oklch, var(--primary) 45%, var(--border)); }
+  .mobile-navigation .network-nav-panel { margin-left: 13px; padding: 4px 0 6px 12px; }
+  .mobile-navigation .network-nav-panel .nav-item { min-height: 39px; border: 0; font-size: 12px; }
+}
