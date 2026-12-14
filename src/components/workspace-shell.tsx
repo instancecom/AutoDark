@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Link, useLocation, useNavigate, useRouter } from '@tanstack/react-router';
 import { useQueryClient } from '@tanstack/react-query';
-import { LayoutDashboard, Clapperboard, Scan, CalendarDays, Send, Settings, Zap, Menu, PanelsTopLeft, LogOut, ArrowUpRight, Instagram, Youtube, Music2, Clock, Plus, ArrowRight, Film, X, ChevronLeft, ChevronRight, Keyboard, ChevronDown, CheckCircle2, AlertTriangle, CalendarClock, MessageCircle } from 'lucide-react';
+import { LayoutDashboard, Clapperboard, Scan, CalendarDays, Send, Settings, Zap, Menu, PanelsTopLeft, LogOut, ArrowUpRight, Instagram, Youtube, Music2, Clock, Plus, ArrowRight, Film, X, ChevronLeft, ChevronRight, Keyboard, ChevronDown, CheckCircle2, AlertTriangle, CalendarClock, MessageCircle, Sun, Moon } from 'lucide-react';
 import { useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { supabase } from '@/integrations/supabase/client';
@@ -43,6 +43,17 @@ const navigation = navigationGroups.flatMap((group) => group.items);
 export function Brand() { return <img className="brand-logo" src="/autodark-logo.png" alt="AutoDark — Crie. Agende. Publique. Automaticamente." />; }
 export function WorkspaceShell({ children, data }: { children: ReactNode; data?: WorkspaceData }) {
   const [open,setOpen] = useState(false);
+  const [theme,setTheme] = useState<'dark' | 'light'>('dark');
+  const toggleTheme = () => setTheme(current => current === 'dark' ? 'light' : 'dark');
+  useEffect(() => {
+    if (window.localStorage.getItem('autodark-theme') === 'light') setTheme('light');
+  }, []);
+  useEffect(() => {
+    document.documentElement.classList.toggle('light', theme === 'light');
+    document.documentElement.classList.toggle('dark', theme === 'dark');
+    document.documentElement.style.colorScheme = theme;
+    window.localStorage.setItem('autodark-theme', theme);
+  }, [theme]);
   const [expandedGroups,setExpandedGroups] = useState<string[]>([]);
   const [shortcutsOpen,setShortcutsOpen] = useState(false);
   const path = useLocation().pathname;
@@ -91,7 +102,7 @@ export function WorkspaceShell({ children, data }: { children: ReactNode; data?:
         })}
       </nav>
       <div className="header-actions flex items-center gap-2">
-        {data ? <><Button variant="ghost" size="icon" title="Atalhos de teclado (Ctrl+/)" aria-label="Atalhos de teclado" onClick={() => setShortcutsOpen(true)}><Keyboard /></Button><Button variant="ghost" size="icon" title="Atualizar dados" aria-label="Atualizar dados" onClick={() => { void qc.invalidateQueries({ queryKey: ["workspace"] }); void router.invalidate(); }}><Clock /></Button><Button variant="ghost" size="icon" title="Sair da conta" aria-label="Sair da conta" onClick={logout}><LogOut /></Button><span className="avatar" title={name}>{name.slice(0,2).toUpperCase()}</span></> : <Button size="sm" asChild><Link to="/auth">Entrar <ArrowUpRight /></Link></Button>}
+        {data ? <><Button variant="ghost" size="icon" title={theme === 'dark' ? 'Ativar modo claro' : 'Ativar modo escuro'} aria-label={theme === 'dark' ? 'Ativar modo claro' : 'Ativar modo escuro'} onClick={toggleTheme}>{theme === 'dark' ? <Sun /> : <Moon />}</Button><Button variant="ghost" size="icon" title="Atalhos de teclado (Ctrl+/)" aria-label="Atalhos de teclado" onClick={() => setShortcutsOpen(true)}><Keyboard /></Button><Button variant="ghost" size="icon" title="Atualizar dados" aria-label="Atualizar dados" onClick={() => { void qc.invalidateQueries({ queryKey: ["workspace"] }); void router.invalidate(); }}><Clock /></Button><Button variant="ghost" size="icon" title="Sair da conta" aria-label="Sair da conta" onClick={logout}><LogOut /></Button><span className="avatar" title={name}>{name.slice(0,2).toUpperCase()}</span></> : <Button size="sm" asChild><Link to="/auth">Entrar <ArrowUpRight /></Link></Button>}
       </div>
       <Button className="mobile-menu" variant="ghost" size="icon" aria-label={open ? 'Fechar menu' : 'Abrir menu'} onClick={() => setOpen(!open)}>{open ? <X/> : <Menu/>}</Button>
     </header>
@@ -112,7 +123,7 @@ export function WorkspaceShell({ children, data }: { children: ReactNode; data?:
           </div>}
         </div>;
       })}
-      {data && <div className="mobile-menu-tools"><div className="mobile-menu-profile"><span className="avatar">{name.slice(0,2).toUpperCase()}</span><strong>{name}</strong></div><Button variant="outline" size="sm" onClick={() => { setShortcutsOpen(true); setOpen(false); }}><Keyboard size={16}/> Atalhos</Button><Button variant="outline" size="sm" onClick={() => { void qc.invalidateQueries({ queryKey: ["workspace"] }); void router.invalidate(); setOpen(false); }}><Clock size={16}/> Atualizar</Button><Button variant="outline" size="sm" onClick={logout}><LogOut size={16}/> Sair</Button></div>}
+      {data && <div className="mobile-menu-tools"><div className="mobile-menu-profile"><span className="avatar">{name.slice(0,2).toUpperCase()}</span><strong>{name}</strong></div><Button variant="outline" size="sm" onClick={toggleTheme}>{theme === 'dark' ? <Sun size={16}/> : <Moon size={16}/>} {theme === 'dark' ? 'Modo claro' : 'Modo escuro'}</Button><Button variant="outline" size="sm" onClick={() => { setShortcutsOpen(true); setOpen(false); }}><Keyboard size={16}/> Atalhos</Button><Button variant="outline" size="sm" onClick={() => { void qc.invalidateQueries({ queryKey: ["workspace"] }); void router.invalidate(); setOpen(false); }}><Clock size={16}/> Atualizar</Button><Button variant="outline" size="sm" onClick={logout}><LogOut size={16}/> Sair</Button></div>}
       {!data && <Button asChild className="w-full"><Link to="/auth">Entrar <ArrowUpRight/></Link></Button>}
     </nav>}
     <main className="content">{children}</main>
