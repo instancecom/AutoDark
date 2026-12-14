@@ -34,6 +34,11 @@ const navigationGroups = [
   },
   {
     section: 'Redes',
+    label: 'WhatsApp',
+    items: [{ to: '/whatsapp', label: 'Central do WhatsApp', icon: MessageCircle }],
+  },
+  {
+    section: 'Redes',
     label: 'E-mail',
     items: [{ to: '/email-campaigns', label: 'Campanhas', icon: Mail }],
   },
@@ -120,7 +125,7 @@ export function WorkspaceShell({ children, data }: { children: ReactNode; data?:
       }
       if (event.altKey && /^[1-9]$/.test(event.key)) {
         event.preventDefault();
-        const destinations = ['/dashboard', '/frames', '/videos', '/publications', '/telegram', '/schedule', '/studio', '/settings'] as const;
+        const destinations = ['/dashboard', '/frames', '/videos', '/publications', '/telegram', '/schedule', '/studio', '/settings', '/whatsapp'] as const;
         const destination = destinations[Number(event.key) - 1];
         if (destination) void navigate({ to: destination });
       }
@@ -134,14 +139,14 @@ export function WorkspaceShell({ children, data }: { children: ReactNode; data?:
       {data?.accounts.some((account) => account.platform === 'instagram') && <label className="channel-switcher" aria-label="Canal ativo"><Instagram size={16}/><select value={data.channelId ?? ''} onChange={(event) => { const value = event.target.value; window.location.assign(value === '__add' ? '/settings' : `${path}?channel=${encodeURIComponent(value)}`); }}><option value="" disabled>Selecione um canal</option>{data.accounts.filter((account) => account.platform === 'instagram').map((account) => <option key={account.id} value={account.id}>@{account.username ?? account.provider_account_id}{account.status !== 'connected' ? ' · desconectada' : ''}</option>)}<option value="__add">+ Adicionar conta</option></select></label>}
       <nav className="stream-nav" aria-label="Navegação principal">
         {navigationGroups.map((group, index) => {
-          const isNetwork = group.label === 'Instagram' || group.label === 'Telegram' || group.label === 'E-mail';
+          const isNetwork = group.label === 'Instagram' || group.label === 'Telegram' || group.label === 'WhatsApp' || group.label === 'E-mail';
           const isActive = group.items.some(item => path === item.to);
           const expanded = expandedGroups.includes(group.label) || isActive;
           return <div className="nav-section" key={group.label}>
             {navigationGroups[index - 1]?.section !== group.section && <span className="stream-nav-label">{group.section}</span>}
             {!isNetwork ? <div className="stream-nav-group">{group.items.map(item => <Link key={item.to} to={data ? item.to : '/auth'} search={{ channel: data?.channelId ?? undefined }} className={`stream-link ${path === item.to ? 'active' : ''}`}><item.icon size={17} strokeWidth={1.8}/><span>{item.label}</span></Link>)}</div> : <div className={`stream-nav-group network-nav-group ${isActive ? 'has-active' : ''}`}>
               <button type="button" className={`network-nav-trigger ${isActive ? 'active' : ''}`} aria-expanded={expanded} onClick={() => setExpandedGroups(current => expanded ? current.filter(label => label !== group.label) : [...current, group.label])}>
-                {group.label === 'Instagram' ? <Instagram size={18}/> : group.label === 'Telegram' ? <MessageCircle size={18}/> : <Mail size={18}/>}<span>{group.label}</span><ChevronDown size={15} className={expanded ? 'rotated' : ''}/>
+                {group.label === 'Instagram' ? <Instagram size={18}/> : group.label === 'Telegram' || group.label === 'WhatsApp' ? <MessageCircle size={18}/> : <Mail size={18}/>}<span>{group.label}</span><ChevronDown size={15} className={expanded ? 'rotated' : ''}/>
               </button>
               {expanded && <div className="network-nav-panel">{group.items.map(item => <Link key={item.to} to={data ? item.to : '/auth'} search={{ channel: data?.channelId ?? undefined }} className={`stream-link ${path === item.to ? 'active' : ''}`}><item.icon size={16} strokeWidth={1.8}/><span>{item.label}</span></Link>)}</div>}
             </div>}
@@ -155,18 +160,18 @@ export function WorkspaceShell({ children, data }: { children: ReactNode; data?:
     </header>
     {searchOpen && <div className="shortcut-backdrop" role="presentation" onClick={() => setSearchOpen(false)}><section className="shortcut-dialog w-full max-w-2xl" role="dialog" aria-modal="true" aria-label="Busca global" onClick={event=>event.stopPropagation()}><div className="flex items-center gap-2"><Search size={18}/><input autoFocus className="min-w-0 flex-1 bg-transparent outline-none" value={searchTerm} onChange={event=>setSearchTerm(event.target.value)} placeholder="Buscar vídeos, grupos, contatos e campanhas…"/><Button variant="ghost" size="icon" aria-label="Fechar busca" onClick={()=>setSearchOpen(false)}><X/></Button></div><div className="mt-4 divide-y">{searchTerm.trim().length<2?<p className="py-5 text-sm text-muted-foreground">Digite pelo menos 2 caracteres.</p>:searchResults.length===0?<p className="py-5 text-sm text-muted-foreground">Nenhum resultado encontrado.</p>:searchResults.map((item,index)=><button type="button" key={index} className="w-full py-3 text-left hover:bg-muted/50 rounded-md px-2" onClick={()=>{setSearchOpen(false);void navigate({to:item.to as any});}}><strong className="block text-sm">{item.label}</strong><span className="text-xs text-muted-foreground">{item.detail}</span></button>)}</div></section></div>}
     {notificationsOpen && <div className="fixed right-4 top-20 z-50 w-[min(92vw,390px)] rounded-xl border bg-card p-4 shadow-xl"><div className="flex items-center justify-between"><h2 className="font-semibold">Notificações</h2><Button variant="ghost" size="icon" aria-label="Fechar notificações" onClick={()=>setNotificationsOpen(false)}><X size={16}/></Button></div>{notifications.length===0?<p className="py-6 text-sm text-muted-foreground">Tudo em ordem. Não há alertas recentes.</p>:<div className="mt-2 divide-y">{notifications.map(item=><button type="button" key={item.id} className="w-full py-3 text-left" onClick={()=>{setNotificationsOpen(false);void navigate({to:item.to as any});}}><strong className="block text-sm">{item.title}</strong><span className="block text-xs text-muted-foreground">{item.detail}</span><span className="text-[11px] text-muted-foreground">{new Date(item.date).toLocaleString("pt-BR")}</span></button>)}</div>}</div>}
-    {shortcutsOpen && <div className="shortcut-backdrop" role="presentation" onClick={() => setShortcutsOpen(false)}><section className="shortcut-dialog" role="dialog" aria-modal="true" aria-labelledby="shortcut-title" onClick={(event) => event.stopPropagation()}><div className="section-title"><h2 id="shortcut-title">Atalhos de teclado</h2><Button variant="ghost" size="icon" aria-label="Fechar atalhos" onClick={() => setShortcutsOpen(false)}><X /></Button></div><p className="subtitle">Use Alt + número para navegar rapidamente.</p>{[['Alt + 1','Visão geral'],['Alt + 2','Modelos visuais'],['Alt + 3','Vídeos'],['Alt + 4','Publicações do Instagram'],['Alt + 5','Grupos e publicações do Telegram'],['Alt + 6','Calendário geral'],['Alt + 7','Estúdio de conteúdo'],['Alt + 8','Configurações'],['Ctrl + /','Abrir esta ajuda']].map(([key,label]) => <div className="shortcut-row" key={key}><span>{label}</span><kbd>{key}</kbd></div>)}</section></div>}
+    {shortcutsOpen && <div className="shortcut-backdrop" role="presentation" onClick={() => setShortcutsOpen(false)}><section className="shortcut-dialog" role="dialog" aria-modal="true" aria-labelledby="shortcut-title" onClick={(event) => event.stopPropagation()}><div className="section-title"><h2 id="shortcut-title">Atalhos de teclado</h2><Button variant="ghost" size="icon" aria-label="Fechar atalhos" onClick={() => setShortcutsOpen(false)}><X /></Button></div><p className="subtitle">Use Alt + número para navegar rapidamente.</p>{[['Alt + 1','Visão geral'],['Alt + 2','Modelos visuais'],['Alt + 3','Vídeos'],['Alt + 4','Publicações do Instagram'],['Alt + 5','Grupos e publicações do Telegram'],['Alt + 6','Calendário geral'],['Alt + 7','Estúdio de conteúdo'],['Alt + 8','Configurações'],['Alt + 9','WhatsApp'],['Ctrl + /','Abrir esta ajuda']].map(([key,label]) => <div className="shortcut-row" key={key}><span>{label}</span><kbd>{key}</kbd></div>)}</section></div>}
     {open && <nav className="mobile-navigation" aria-label="Menu mobile">
       {data?.accounts.some((account) => account.platform === 'instagram') && <div className="mobile-menu-account"><span className="stream-nav-label">Conta do Instagram</span><label className="channel-switcher" aria-label="Canal ativo"><Instagram size={16}/><select value={data.channelId ?? ''} onChange={(event) => { const value = event.target.value; window.location.assign(value === '__add' ? '/settings' : `${path}?channel=${encodeURIComponent(value)}`); }}><option value="" disabled>Selecione um canal</option>{data.accounts.filter((account) => account.platform === 'instagram').map((account) => <option key={account.id} value={account.id}>@{account.username ?? account.provider_account_id}{account.status !== 'connected' ? ' · desconectada' : ''}</option>)}<option value="__add">+ Adicionar conta</option></select></label></div>}
       {navigationGroups.map((group, index) => {
-        const isNetwork = group.label === 'Instagram' || group.label === 'Telegram';
+        const isNetwork = group.label === 'Instagram' || group.label === 'Telegram' || group.label === 'WhatsApp' || group.label === 'E-mail';
         const isActive = group.items.some(item => path === item.to);
         const expanded = expandedGroups.includes(group.label) || isActive;
         return <div className="mobile-nav-section" key={group.label}>
           {navigationGroups[index - 1]?.section !== group.section && <span className="stream-nav-label">{group.section}</span>}
           {!isNetwork ? <div className="mobile-nav-group">{group.items.map(item => <Link key={item.to} to={data ? item.to : '/auth'} search={{ channel: data?.channelId ?? undefined }} onClick={() => setOpen(false)} className={`nav-item ${path === item.to ? 'active' : ''}`}><item.icon size={18}/>{item.label}</Link>)}</div> : <div className="mobile-nav-group network-mobile-group">
             <button type="button" className={`network-nav-trigger ${isActive ? 'active' : ''}`} aria-expanded={expanded} onClick={() => setExpandedGroups(current => expanded ? current.filter(label => label !== group.label) : [...current, group.label])}>
-              {group.label === 'Instagram' ? <Instagram size={18}/> : <MessageCircle size={18}/>}<span>{group.label}</span><ChevronDown size={15} className={expanded ? 'rotated' : ''}/>
+              {group.label === 'Instagram' ? <Instagram size={18}/> : group.label === 'E-mail' ? <Mail size={18}/> : <MessageCircle size={18}/>}<span>{group.label}</span><ChevronDown size={15} className={expanded ? 'rotated' : ''}/>
             </button>
             {expanded && <div className="network-nav-panel">{group.items.map(item => <Link key={item.to} to={data ? item.to : '/auth'} search={{ channel: data?.channelId ?? undefined }} onClick={() => setOpen(false)} className={`nav-item ${path === item.to ? 'active' : ''}`}><item.icon size={17}/>{item.label}</Link>)}</div>}
           </div>}
