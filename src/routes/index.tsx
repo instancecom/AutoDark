@@ -6,6 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/")({
   head: () => ({
+    links: [{ rel: "canonical", href: "https://autodarkia.lovable.app/" }],
     ...pageHead(
       "Plataforma de Gestão de Conteúdo para Instagram, Telegram e E-mail",
       "Gerencie conteúdos, contas do Instagram, grupos do Telegram e campanhas de e-mail em uma plataforma. Organize vídeos, crie modelos, planeje publicações e acompanhe sua operação com a AutoDark.",
