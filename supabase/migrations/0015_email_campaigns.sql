@@ -52,7 +52,7 @@ create table if not exists public.email_campaigns (
   delivered_count integer not null default 0 check (delivered_count >= 0),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
-  foreign key (list_id, user_id) references public.email_lists(id, user_id) on delete set null
+  foreign key (list_id, user_id) references public.email_lists(id, user_id) on delete restrict
 );
 create index if not exists email_campaigns_user_idx on public.email_campaigns(user_id, updated_at desc);
 
