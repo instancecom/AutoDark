@@ -176,14 +176,13 @@ export function Dashboard({ data }: { data?: WorkspaceData }) {
   const telegramQueued = networkOverview.telegramPublications.filter(item => item.status === 'queued' || item.status === 'processing').length;
   const telegramPublished = networkOverview.telegramPublications.filter(item => item.status === 'published').length;
   const telegramFailed = networkOverview.telegramPublications.filter(item => item.status === 'failed').length;
-  const telegramDisconnected = networkOverview.telegramDestinations.filter(item => item.status !== 'connected').length;
   const instagramPublishedAll = networkOverview.instagramPublications.filter(item => item.status === 'published').length;
   const instagramPendingAll = networkOverview.instagramPublications.filter(item => ['queued', 'scheduled', 'pending', 'processing'].includes(item.status)).length;
   const instagramFailedAll = networkOverview.instagramPublications.filter(item => item.status === 'failed').length;
   const totalConnectedAccounts = connectedInstagramAccounts + networkOverview.telegramDestinations.filter(item => item.status === 'connected').length;
   const totalPending = instagramPendingAll + telegramQueued;
   const totalPublished = instagramPublishedAll + telegramPublished;
-  const totalAttention = instagramFailedAll + telegramFailed + telegramDisconnected + (instagramAccounts.length - connectedInstagramAccounts);
+  const totalAttention = instagramFailedAll + telegramFailed + (instagramAccounts.length - connectedInstagramAccounts);
   const firstName = data?.profile?.name?.split(' ')[0];
   return <WorkspaceShell {...(data ? {data} : {})}>
     <section className="ops-welcome">
@@ -234,7 +233,7 @@ export function Dashboard({ data }: { data?: WorkspaceData }) {
           <span className="ops-action-icon"><MessageCircle size={20}/></span><strong>Telegram</strong>
           <p>{networkOverview.telegramDestinations.length} grupo(s) ou canal(is) cadastrado(s). Operação em modo manual.</p>
           <span className="ops-action-link">{telegramQueued} aguardando ação · {telegramPublished} publicado(s) <ArrowRight size={15}/></span>
-          {telegramFailed + telegramDisconnected > 0 && <small className="text-amber-600">{telegramFailed} falha(s) · {telegramDisconnected} destino(s) sem conexão</small>}
+          {telegramFailed > 0 && <small className="text-amber-600">{telegramFailed} publicação(ões) com falha</small>}
         </Link>
         <article className="ops-action-card opacity-70">
           <span className="ops-action-icon"><Music2 size={20}/></span><strong>TikTok</strong>
