@@ -3,7 +3,7 @@ create table if not exists public.support_chatbots (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users(id) on delete cascade,
   name text not null check (char_length(trim(name)) between 2 and 100),
-  public_key text not null unique default encode(gen_random_bytes(24), 'hex'),
+  public_key text not null unique default replace(gen_random_uuid()::text, '-', ''),
   welcome_message text not null default 'Olá! Como posso ajudar?',
   primary_color text not null default '#6d5dfc' check (primary_color ~ '^#[0-9A-Fa-f]{6}$'),
   position text not null default 'right' check (position in ('right','left')),
