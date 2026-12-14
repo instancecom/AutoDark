@@ -12,12 +12,19 @@ const env = (name: string) => Deno.env.get(name) ?? "";
 function clients() {
   const url = env("SUPABASE_URL");
   const service = env("SUPABASE_SERVICE_ROLE_KEY") || env("SUPABASE_SECRET_KEY");
-  const anon = env("SUPABASE_ANON_KEY");
-  if (!url || !service || !anon) throw new Error("Configuração indisponível.");
-  return {
-    admin: createClient(url, service, { auth: { persistSession: false, autoRefreshToken: false } }),
-    anon: createClient(url, anon, { auth: { persistSession: false, autoRefreshToken: false } }),
-  };
+  if (!url || !service) throw new Error("Configuração indisponível.");
+  const admin = createClient(url, service, {
+    auth: { persistSession: false, autoRefreshToken: false },
+    global: {
+      fetch: (input, init) => {
+        const headers = new Headers(input instanceof Request ? input.headers : undefined);
+        if (init?.headers) new Headers(init.headers).forEach((value, key) => headers.set(key, value));
+        if (service.startsWith("sb_secret_") && headers.get("Authorization") === `Bearer ${service}`) headers.delete("Authorization");
+        return fetch(input, { ...init, headers });
+      },
+    },
+  });
+  return { admin };
 }
 async function providerJson(url: string, init: RequestInit) {
   const response = await fetch(url, init);
@@ -35,8 +42,8 @@ Deno.serve(async (request) => {
     const authorization = request.headers.get("authorization") ?? "";
     const token = authorization.replace(/^Bearer\s+/i, "");
     if (!token) return json({ error: "Sessão inválida." }, 401);
-    const { admin, anon } = clients();
-    const { data: authData, error: authError } = await anon.auth.getUser(token);
+    const { admin } = clients();
+    const { data: authData, error: authError } = await admin.auth.getUser(token);
     if (authError || !authData.user) return json({ error: "Sessão expirada. Entre novamente." }, 401);
     const userId = authData.user.id;
     const body = await request.json();
