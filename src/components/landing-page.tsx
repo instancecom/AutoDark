@@ -122,6 +122,17 @@ export function LandingPage() {
       </header>
 
       <main>
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify([
+          { "@context": "https://schema.org", "@type": "Organization", "name": "AutoDark", "url": "https://autodarkia.lovable.app/", "logo": "https://autodarkia.lovable.app/autodark-logo.png", "email": "instance.com@gmail.com" },
+          { "@context": "https://schema.org", "@type": "SoftwareApplication", "name": "AutoDark", "applicationCategory": "BusinessApplication", "operatingSystem": "Web", "url": "https://autodarkia.lovable.app/", "description": "Plataforma de gestão de conteúdo para contas dark, criadores, páginas de nicho e marcas. Organize vídeos, gerencie canais, planeje publicações e crie campanhas de e-mail.", "offers": [{ "@type": "Offer", "name": "Freemium", "price": "0", "priceCurrency": "BRL" }, { "@type": "Offer", "name": "Completo", "price": "29.90", "priceCurrency": "BRL" }] },
+          { "@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
+            { "@type": "Question", "name": "O que é a AutoDark?", "acceptedAnswer": { "@type": "Answer", "text": "A AutoDark é uma plataforma de gestão de conteúdo e canais que reúne biblioteca de vídeos, modelos visuais, calendário editorial, gestão de destinos do Telegram e campanhas de e-mail." } },
+            { "@type": "Question", "name": "A AutoDark funciona apenas para contas dark?", "acceptedAnswer": { "@type": "Answer", "text": "Não. A plataforma atende contas dark, páginas de nicho, criadores, perfis pessoais, negócios e marcas." } },
+            { "@type": "Question", "name": "Quais canais estão disponíveis na AutoDark?", "acceptedAnswer": { "@type": "Answer", "text": "O Instagram oferece conexão e publicação de Reels para contas compatíveis. O módulo Telegram permite organizar destinos e mensagens, com envio automático dependente da configuração. O módulo de e-mail permite criar e agendar campanhas. YouTube Shorts e TikTok estão no planejamento." } },
+            { "@type": "Question", "name": "A AutoDark permite criar campanhas de e-mail?", "acceptedAnswer": { "@type": "Answer", "text": "Sim. O módulo permite gerenciar contatos próprios, listas, criar campanhas, visualizar mensagens e programar envios." } },
+            { "@type": "Question", "name": "Quanto custa a AutoDark?", "acceptedAnswer": { "@type": "Answer", "text": "A AutoDark oferece um plano Freemium gratuito e um plano Completo por R$ 29,90 por mês." } }
+          ] }
+        ]) }} />
         <section className="marketing-hero">
           <div className="marketing-hero-copy" data-reveal="left">
             <h1>
