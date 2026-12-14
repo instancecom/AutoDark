@@ -47,7 +47,7 @@ export const Route = createFileRoute("/api/public/resend/webhook")({
         const eventType = payload.type ?? "";
         const emailId = payload.data?.email_id ?? payload.data?.id ?? "";
         const eventId = request.headers.get("svix-id") ?? "";
-        if (!eventId || !emailId || !["email.delivered", "email.opened", "email.clicked", "email.bounced", "email.complained"].includes(eventType)) {
+        if (!eventId || !emailId || !["email.sent", "email.delivered", "email.opened", "email.clicked", "email.bounced", "email.complained"].includes(eventType)) {
           return Response.json({ ok: true, ignored: true });
         }
         try {
@@ -60,7 +60,7 @@ export const Route = createFileRoute("/api/public/resend/webhook")({
           if (eventError) throw eventError;
 
           const statusByEvent: Record<string, string> = {
-            "email.delivered": "delivered", "email.opened": "opened",
+            "email.sent": "accepted", "email.delivered": "delivered", "email.opened": "opened",
             "email.clicked": "clicked", "email.bounced": "bounced", "email.complained": "complained",
           };
           const status = statusByEvent[eventType]!;
