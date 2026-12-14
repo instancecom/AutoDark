@@ -102,6 +102,12 @@ const tools = [
     annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
   },
   {
+    name: "autodark_list_notifications",
+    description: "Read recent publication status notifications from the authenticated user's AutoDark account. Returns status changes recorded by AutoDark; it does not send messages or publish content.",
+    inputSchema: { type: "object", properties: { limit: { type: "integer", minimum: 1, maximum: 50, default: 20 } }, additionalProperties: false },
+    annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
+  },
+  {
     name: "autodark_create_short_link",
     description: "Create a short link in the authenticated user's AutoDark account. This changes account data; confirm the destination URL and title with the user before calling.",
     inputSchema: { type: "object", properties: { destination_url: { type: "string", format: "uri", maxLength: 2048 }, title: { type: "string", maxLength: 120 } }, required: ["destination_url"], additionalProperties: false },
@@ -145,6 +151,11 @@ async function callTool(user, name, args = {}) {
   if (name === "autodark_list_short_links") {
     const limit = Math.max(1, Math.min(50, Number(args.limit || 20)));
     return await db(`short_links?user_id=eq.${user.user_id}&select=id,code,title,destination_url,is_active,clicks_count,created_at,last_clicked_at&order=created_at.desc&limit=${limit}`);
+  }
+
+  if (name === "autodark_list_notifications") {
+    const limit = Math.max(1, Math.min(50, Number(args.limit || 20)));
+    return await db(`muse_connector_events?user_id=eq.${user.user_id}&select=id,source_type,source_id,event_type,message,payload,created_at&order=created_at.desc&limit=${limit}`);
   }
 
   if (name === "autodark_get_link_performance") {
