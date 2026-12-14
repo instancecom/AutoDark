@@ -47,7 +47,8 @@ export function EmailCampaignsPage({data}:{data:WorkspaceData}) {
   const [campaignSubject,setCampaignSubject]=useState("");
   const [campaignPreview,setCampaignPreview]=useState("");
   const [campaignBody,setCampaignBody]=useState("");
-  const [campaignList,setCampaignList]=useState("");\n  const [campaignScheduledAt,setCampaignScheduledAt]=useState("");
+  const [campaignList,setCampaignList]=useState("");
+  const [campaignScheduledAt,setCampaignScheduledAt]=useState("");
   const [editingCampaignId,setEditingCampaignId]=useState<string|null>(null);
   const [saving,setSaving]=useState(false);
   const fileRef=useRef<HTMLInputElement>(null);
