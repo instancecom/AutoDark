@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ChangeEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type ChangeEvent } from "react";
 import { useRouter } from "@tanstack/react-router";
 import { Upload, Trash2, Scan, Clapperboard, Check, Search, Sparkles } from "lucide-react";
 import { toast } from "sonner";
@@ -28,23 +28,23 @@ export function MediaLibrary({ data, kind }: { data: WorkspaceData; kind: "video
   const frames = kind === "frames";
   const profilePlan = data.profile as (NonNullable<typeof data.profile> & { plan?: string; subscription_status?: string }) | null;
   const hasCompletePlan = profilePlan?.plan === "complete" && ["active", "trialing"].includes(profilePlan.subscription_status ?? "");
-  const allItems = frames ? data.frames : data.videos;
-  const loadTrash = async () => {
-    let query = supabase.from(kind).select("id,name,deleted_at").eq("user_id",data.userId).not("deleted_at","is",null);
+  const allItems = (frames ? data.frames : data.videos).filter((item:any) => !item.deleted_at);
+  const loadTrash = useCallback(async () => {
+    let query = supabase.from(kind as any).select("id,name,deleted_at").eq("user_id",data.userId).not("deleted_at","is",null);
     query = data.channelId ? query.eq("channel_id",data.channelId) : query.is("channel_id",null);
     const {data:rows,error} = await query.order("deleted_at",{ascending:false}).limit(100);
     if(error) toast.error("Não foi possível carregar a lixeira.");
     else setTrashItems((rows??[]) as Array<{id:string;name:string;deleted_at:string}>);
-  };
-  useEffect(()=>{void loadTrash();},[data.userId,data.channelId,kind]);
+  },[kind,data.userId,data.channelId]);
+  useEffect(()=>{void loadTrash();},[loadTrash]);
   const sortItems = <T extends { name: string; created_at: string }>(list: T[]) =>
     [...list].sort((a, b) => sortBy === "oldest"
       ? a.created_at.localeCompare(b.created_at)
       : sortBy === "name" ? a.name.localeCompare(b.name, "pt-BR")
       : b.created_at.localeCompare(a.created_at));
   const items = frames
-    ? sortItems(data.frames.filter((v) => v.name.toLowerCase().includes(search.toLowerCase())))
-    : sortItems(data.videos
+    ? sortItems(allItems.filter((v) => v.name.toLowerCase().includes(search.toLowerCase())))
+    : sortItems(allItems
         .filter((v) => v.name.toLowerCase().includes(search.toLowerCase()))
         .filter((v) => filterStatus === "all" ||
           (filterStatus === "queued" && ["imported", "customizing", "review", "approved"].includes(v.status)) ||
