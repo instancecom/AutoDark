@@ -156,6 +156,7 @@ export interface FileRoutesByFullPath {
   '/automations': typeof AuthenticatedAutomationsRoute
   '/links': typeof AuthenticatedLinksRoute
   '/r/$code': typeof ShortLinkRedirectRoute
+  '/r/$code': typeof ShortLinkRedirectRoute
   '/whatsapp': typeof AuthenticatedWhatsappRoute
   '/videos': typeof AuthenticatedVideosRoute
   '/api/public/instagram/callback': typeof ApiPublicInstagramCallbackRoute
@@ -226,6 +227,8 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/links'
+    | '/r/$code'
     | '/auth'
     | '/reset-password'
     | '/privacy'
@@ -282,6 +285,7 @@ export interface FileRouteTypes {
     | '/api/public/resend/webhook'
   id:
     | '__root__'
+    | '/r/$code'
     | '/'
     | '/_authenticated'
     | '/auth'
@@ -328,6 +332,7 @@ export interface RootRouteChildren {
   ApiPublicInstagramStartRoute: typeof ApiPublicInstagramStartRoute
   ApiPublicJobsPublishRoute: typeof ApiPublicJobsPublishRoute
   ApiPublicResendWebhookRoute: typeof ApiPublicResendWebhookRoute
+  ShortLinkRedirectRoute: typeof ShortLinkRedirectRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -365,6 +370,7 @@ declare module '@tanstack/react-router' {
     '/data-deletion': { id: '/data-deletion'; path: '/data-deletion'; fullPath: '/data-deletion'; preLoaderRoute: typeof DataDeletionRouteImport; parentRoute: typeof rootRouteImport }
     '/api/public/meta/data-deletion': { id: '/api/public/meta/data-deletion'; path: '/api/public/meta/data-deletion'; fullPath: '/api/public/meta/data-deletion'; preLoaderRoute: typeof ApiPublicMetaDataDeletionRouteImport; parentRoute: typeof rootRouteImport }
     '/api/public/meta/deauthorize': { id: '/api/public/meta/deauthorize'; path: '/api/public/meta/deauthorize'; fullPath: '/api/public/meta/deauthorize'; preLoaderRoute: typeof ApiPublicMetaDeauthorizeRouteImport; parentRoute: typeof rootRouteImport }
+    '/r/$code': { id: '/r/$code'; path: '/r/$code'; fullPath: '/r/$code'; preLoaderRoute: typeof ShortLinkRedirectRouteImport; parentRoute: typeof rootRouteImport }
   '/email-unsubscribe': { id: '/email-unsubscribe'; path: '/email-unsubscribe'; fullPath: '/email-unsubscribe'; preLoaderRoute: typeof EmailUnsubscribeRouteImport; parentRoute: typeof rootRouteImport }
     '/_authenticated/reports': { id: '/_authenticated/reports'; path: '/reports'; fullPath: '/reports'; preLoaderRoute: typeof AuthenticatedReportsRouteImport; parentRoute: typeof AuthenticatedRouteRoute }
     '/_authenticated/organization': { id: '/_authenticated/organization'; path: '/organization'; fullPath: '/organization'; preLoaderRoute: typeof AuthenticatedOrganizationRouteImport; parentRoute: typeof AuthenticatedRouteRoute }
