@@ -54,6 +54,7 @@ export function EmailCampaignsPage({data}:{data:WorkspaceData}) {
   const [editingCampaignId,setEditingCampaignId]=useState<string|null>(null);
   const [saving,setSaving]=useState(false);
   const fileRef=useRef<HTMLInputElement>(null);
+  const openedQueryCampaign=useRef(false);
   const sendCampaignFn=useServerFn(sendEmailCampaign);
 
   const load=useCallback(async()=>{
@@ -135,6 +136,7 @@ export function EmailCampaignsPage({data}:{data:WorkspaceData}) {
     setSaving(false);
   }
   function editCampaign(campaign:Campaign){setEditingCampaignId(campaign.id);setCampaignName(campaign.name);setCampaignSubject(campaign.subject);setCampaignPreview(campaign.preview_text);setCampaignBody(campaign.body_text);setCampaignList(campaign.list_id??"");setCampaignScheduledAt(campaign.scheduled_at ? new Date(campaign.scheduled_at).toISOString().slice(0,16) : "");setTab("campaigns");window.scrollTo({top:0,behavior:"smooth"});}
+  useEffect(()=>{if(loading||openedQueryCampaign.current)return;const campaignId=new URLSearchParams(window.location.search).get("campaign");if(!campaignId)return;const campaign=campaigns.find(item=>item.id===campaignId);if(campaign){openedQueryCampaign.current=true;editCampaign(campaign);}},[loading,campaigns]);
   const scheduledDate = campaignScheduledAt ? new Date(campaignScheduledAt) : undefined;
   const selectedScheduleDay = scheduledDate && !Number.isNaN(scheduledDate.getTime()) ? new Date(scheduledDate.getFullYear(),scheduledDate.getMonth(),scheduledDate.getDate()) : undefined;
   function chooseScheduleDay(date?:Date){if(!date){setCampaignScheduledAt("");return;}const time=campaignScheduledAt ? campaignScheduledAt.slice(11,16) : "10:00";const localDate=[date.getFullYear(),String(date.getMonth()+1).padStart(2,"0"),String(date.getDate()).padStart(2,"0")].join("-");setCampaignScheduledAt(`${localDate}T${time}`);}
