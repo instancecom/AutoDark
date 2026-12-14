@@ -51,7 +51,7 @@ Deno.serve(async (request) => {
       const heygenKey = env("HEYGEN_API_KEY");
       if (!falKey || !heygenKey) return json({ error: "A geração ainda não está configurada. Adicione as chaves necessárias nas configurações do projeto." }, 503);
 
-      const imageResult = await providerJson("https://fal.run/fal-ai/flux/dev", {
+      const imageResult = await providerJson("https://fal.run/fal-ai/flux-2", {
         method: "POST",
         headers: { authorization: "Key " + falKey, "content-type": "application/json" },
         body: JSON.stringify({
@@ -190,10 +190,10 @@ Deno.serve(async (request) => {
       const { data: influencer, error: influencerError } = await admin.from("ai_influencers")
         .select("id,heygen_group_id").eq("id", influencerId).eq("user_id", userId).single();
       if (influencerError || !influencer?.heygen_group_id) return json({ error: "Personagem não encontrado." }, 404);
-      const statusResult = await providerJson("https://api.heygen.com/v3/avatar-groups/" + encodeURIComponent(influencer.heygen_group_id), {
+      const statusResult = await providerJson("https://api.heygen.com/v3/avatars/" + encodeURIComponent(influencer.heygen_group_id), {
         method: "GET", headers: { "x-api-key": heygenKey, accept: "application/json" },
       });
-      const status = String(statusResult.data?.avatar_group?.status ?? statusResult.data?.status ?? "").toLowerCase();
+      const status = String(statusResult.data?.status ?? "").toLowerCase();
       const avatarStatus = status === "completed" ? "ready" : ["failed", "error"].includes(status) ? "failed" : "training";
       const { data: updated, error: updateError } = await admin.from("ai_influencers").update({ avatar_status: avatarStatus, updated_at: new Date().toISOString() })
         .eq("id", influencerId).eq("user_id", userId).select("id,avatar_status").single();
