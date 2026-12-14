@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "@tanstack/react-router";
-import { Plus, X, Pause, Play, Clock, ChevronLeft, ChevronRight } from "lucide-react";
+import { Plus, X, Pause, Play, Clock, ChevronLeft, ChevronRight, Mail } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { useServerFn } from "@tanstack/react-start";
@@ -24,16 +24,19 @@ export function SchedulePage({ data }: { data: WorkspaceData }) {
   const [view, setView] = useState<"calendar" | "list">("calendar");
   const [telegramPublications, setTelegramPublications] = useState<Array<{ id: string; scheduled_at: string; status: string; destination_id: string }>>([]);
   const [telegramDestinations, setTelegramDestinations] = useState<Array<{ id: string; title: string }>>([]);
+  const [emailCampaigns, setEmailCampaigns] = useState<Array<{id:string;name:string;subject:string;status:string;scheduled_at:string|null;recipient_count:number}>>([]);
   useEffect(() => {
     let active = true;
     void Promise.all([
       supabase.from("telegram_publications" as any).select("id,scheduled_at,status,destination_id").order("scheduled_at").limit(200),
       supabase.from("telegram_destinations" as any).select("id,title"),
-    ]).then(([publications, destinations]) => {
+      supabase.from("email_campaigns" as any).select("id,name,subject,status,scheduled_at,recipient_count").not("scheduled_at","is",null).order("scheduled_at").limit(200),
+    ]).then(([publications, destinations, campaigns]) => {
       if (!active) return;
       if (publications.error) toast.error("Não foi possível carregar os agendamentos do Telegram.");
       else setTelegramPublications((publications.data ?? []) as typeof telegramPublications);
       if (!destinations.error) setTelegramDestinations((destinations.data ?? []) as typeof telegramDestinations);
+      if (!campaigns.error) setEmailCampaigns((campaigns.data ?? []) as typeof emailCampaigns);
     });
     return () => { active = false; };
   }, []);
@@ -78,6 +81,7 @@ export function SchedulePage({ data }: { data: WorkspaceData }) {
   const unifiedPublications = [
     ...data.publications.map((publication) => ({ id: publication.id, scheduled_at: publication.scheduled_at, status: publication.status, platform: "instagram", destination: "Instagram" })),
     ...telegramPublications.map((publication) => ({ id: publication.id, scheduled_at: publication.scheduled_at, status: publication.status === "queued" ? "waiting" : publication.status, platform: "telegram", destination: telegramDestinations.find((item) => item.id === publication.destination_id)?.title ?? "Destino Telegram" })),
+    ...emailCampaigns.filter((campaign) => campaign.scheduled_at && ["scheduled","draft","ready"].includes(campaign.status)).map((campaign) => ({ id: campaign.id, scheduled_at: campaign.scheduled_at!, status: campaign.status === "scheduled" ? "waiting" : campaign.status, platform: "email", destination: campaign.name, subject: campaign.subject, recipient_count: campaign.recipient_count })),
   ];
   const scheduledByDate = new Map<string, typeof unifiedPublications>();
   for (const publication of unifiedPublications) {
@@ -88,11 +92,11 @@ export function SchedulePage({ data }: { data: WorkspaceData }) {
   return (
     <WorkspaceShell data={data}>
       <div className="page-heading">
-        <div><h1>Agendamento<span className="text-primary">.</span></h1><p className="subtitle">Calendário centralizado das suas publicações no Instagram e Telegram.</p>{!hasCompletePlan && <p className="text-xs text-muted-foreground mt-2">No Free, os horários servem para planejamento. A publicação automática é liberada no plano Completo.</p>}</div>
+        <div><h1>Agendamento<span className="text-primary">.</span></h1><p className="subtitle">Calendário centralizado do Instagram, Telegram e campanhas de e-mail.</p>{!hasCompletePlan && <p className="text-xs text-muted-foreground mt-2">No Free, os horários servem para planejamento. A publicação automática é liberada no plano Completo.</p>}</div>
         <Button variant="outline" onClick={pause} disabled={!activeAccount || activeAccount.status !== "connected"}>{activeAccount?.paused ? <Play /> : <Pause />}{activeAccount?.paused ? "Retomar Instagram" : "Pausar Instagram"}</Button>
       </div>
       <div className="flex flex-wrap gap-3 items-center justify-between border-y border-border py-5 mb-5">
-        <div className="flex gap-3 items-center"><Clock size={18} className="text-primary" /><div><div className="text-xs font-semibold">{timezone}</div><p className="subtitle">{data.slots.length} horários recorrentes do Instagram · {unifiedPublications.length} publicações agendadas nas redes</p></div></div>
+        <div className="flex gap-3 items-center"><Clock size={18} className="text-primary" /><div><div className="text-xs font-semibold">{timezone}</div><p className="subtitle">{data.slots.length} horários recorrentes do Instagram · {unifiedPublications.length} itens programados nas suas redes</p></div></div>
         <div className="flex gap-2 items-center">
           <div className="view-toggle"><button type="button" className={view === "calendar" ? "active" : ""} onClick={() => setView("calendar")}>Calendário</button><button type="button" className={view === "list" ? "active" : ""} onClick={() => setView("list")}>Lista</button></div>
           <Button size="sm" onClick={() => setDay(1)} disabled={!activeAccount || activeAccount.status !== "connected"}><Plus /> Novo horário</Button>
@@ -113,7 +117,7 @@ export function SchedulePage({ data }: { data: WorkspaceData }) {
               <header><span>{shortWeekdays[weekday]}</span><strong>{date.getDate()}</strong></header>
               <div className="schedule-day-content">
                 {slots.map((slot) => <div className="calendar-slot" key={slot.id}><Clock size={12}/><span>{slot.time.slice(0,5)}</span><button type="button" aria-label={`Remover horário ${slot.time}`} onClick={() => remove(slot.id)}><X size={12}/></button></div>)}
-                {publications.map((publication) => <div className={`calendar-publication status-${publication.status}`} key={publication.id}><span>{new Date(publication.scheduled_at).toLocaleTimeString("pt-BR", { timeZone: timezone, hour: "2-digit", minute: "2-digit" })}</span><strong>{publication.platform === "instagram" ? "Instagram" : `Telegram · ${publication.destination}`}</strong><small>{publicationLabels[publication.status] ?? publication.status}</small></div>)}
+                {publications.map((publication) => <div className={`calendar-publication status-${publication.status}`} key={publication.id}><span>{new Date(publication.scheduled_at).toLocaleTimeString("pt-BR", { timeZone: timezone, hour: "2-digit", minute: "2-digit" })}</span><strong>{publication.platform === "instagram" ? "Instagram" : publication.platform === "telegram" ? `Telegram · ${publication.destination}` : `E-mail · ${publication.destination}`}</strong><small>{publication.platform === "email" ? `${publication.status === "waiting" ? "Agendada" : "Rascunho"} · ${(publication as any).recipient_count ?? 0} destinatários` : publicationLabels[publication.status] ?? publication.status}</small>{publication.platform === "email" && <button type="button" className="mt-1 text-xs underline text-primary" onClick={() => { window.location.href = `/email-campaigns?campaign=${publication.id}`; }}>Abrir campanha</button>}</div>)}
                 {!slots.length && !publications.length && <span className="schedule-day-empty">Livre</span>}
               </div>
               <button type="button" className="schedule-add" onClick={() => setDay(weekday)}><Plus size={13}/> Adicionar</button>
@@ -126,11 +130,11 @@ export function SchedulePage({ data }: { data: WorkspaceData }) {
             const weekday = date.getDay();
             const slots = data.slots.filter((slot) => slot.day === weekday).sort((a, b) => a.time.localeCompare(b.time));
             const publications = scheduledByDate.get(dateKey(date, timezone)) ?? [];
-            return <div className="slot-row" key={date.toISOString()}><h3>{weekdays[weekday]} <span>{date.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" })}</span></h3><div className="flex flex-wrap gap-2 flex-1">{slots.map((slot) => <span key={slot.id} className="time-pill">{slot.time.slice(0,5)} · Instagram<Button variant="ghost" size="icon" title={`Remover ${slot.time}`} onClick={() => remove(slot.id)}><X /></Button></span>)}{publications.map((publication) => <span key={publication.id} className="time-pill">{new Date(publication.scheduled_at).toLocaleTimeString("pt-BR", { timeZone: timezone, hour: "2-digit", minute: "2-digit" })} · {publication.platform === "instagram" ? "Instagram" : `Telegram · ${publication.destination}`}</span>)}{!slots.length && !publications.length && <span className="text-xs text-muted-foreground py-2">Sem agendamentos</span>}</div><Button variant="ghost" size="sm" onClick={() => setDay(weekday)}><Plus /> Horário IG</Button></div>;
+            return <div className="slot-row" key={date.toISOString()}><h3>{weekdays[weekday]} <span>{date.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" })}</span></h3><div className="flex flex-wrap gap-2 flex-1">{slots.map((slot) => <span key={slot.id} className="time-pill">{slot.time.slice(0,5)} · Instagram<Button variant="ghost" size="icon" title={`Remover ${slot.time}`} onClick={() => remove(slot.id)}><X /></Button></span>)}{publications.map((publication) => <span key={publication.id} className="time-pill">{new Date(publication.scheduled_at).toLocaleTimeString("pt-BR", { timeZone: timezone, hour: "2-digit", minute: "2-digit" })} · {publication.platform === "instagram" ? "Instagram" : publication.platform === "telegram" ? `Telegram · ${publication.destination}` : `E-mail · ${publication.destination}`}</span>)}{!slots.length && !publications.length && <span className="text-xs text-muted-foreground py-2">Sem agendamentos</span>}</div><Button variant="ghost" size="sm" onClick={() => setDay(weekday)}><Plus /> Horário IG</Button></div>;
           })}
         </div>
       )}
-      <p className="subtitle mt-6">Instagram: grade recorrente e publicações automáticas conforme seu plano. Telegram: mensagens agendadas são enviadas pelo bot quando a integração e o agendador estiverem ativos.</p>
+      <p className="subtitle mt-6">Campanhas de e-mail agendadas também aparecem nesta agenda. Selecione “Abrir campanha” para revisar ou editar os detalhes. Instagram: grade recorrente e publicações automáticas conforme seu plano. Telegram: mensagens agendadas são enviadas pelo bot quando a integração e o agendador estiverem ativos.</p>
       {day !== null && <div className="fixed inset-0 bg-foreground/40 z-50 flex items-center justify-center p-5" role="dialog" aria-modal="true" aria-label="Adicionar horário"><form className="form-dialog bg-card border border-border rounded-lg p-6 w-full max-w-sm" onSubmit={(e) => { e.preventDefault(); add(); }}><span className="eyebrow">PROGRAMAÇÃO SEMANAL</span><h2 className="text-lg font-bold mt-2 mb-2">Adicionar horário</h2><p className="subtitle mb-5">{weekdays[day]} · Este horário se repetirá toda semana.</p><label className="field">Horário de publicação<input type="time" required value={time} onChange={(e) => setTime(e.target.value)} /></label><div className="flex justify-end gap-2"><Button type="button" variant="ghost" onClick={() => setDay(null)}>Cancelar</Button><Button type="submit" disabled={busy}>Salvar horário</Button></div></form></div>}
     </WorkspaceShell>
   );
