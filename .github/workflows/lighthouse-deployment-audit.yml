@@ -12,6 +12,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Set up Chrome
+        id: setup-chrome
         uses: browser-actions/setup-chrome@v1
 
       - name: Set up Node
@@ -22,9 +23,10 @@ jobs:
       - name: Run Lighthouse against deployed URL
         env:
           TARGET_URL: ${{ github.event.deployment_status.target_url }}
+          CHROME_PATH: ${{ steps.setup-chrome.outputs.chrome-path }}
         run: |
           npx --yes lighthouse@12 "$TARGET_URL" \
-            --chrome-path="$(which google-chrome)" \
+            --chrome-path="$CHROME_PATH" \
             --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage" \
             --only-categories=performance \
             --output=json \
