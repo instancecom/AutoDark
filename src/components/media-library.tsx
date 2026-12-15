@@ -276,7 +276,7 @@ export function MediaLibrary({ data, kind }: { data: WorkspaceData; kind: "video
               {frames ? (
                 <img src={item.url} alt={item.name} loading="lazy" decoding="async" />
               ) : item.media_type === "image" ? (
-                <img src={item.url} alt={item.name} />
+                <img src={item.url} alt={item.name} loading="lazy" decoding="async" />
               ) : (
                 <video src={item.url} controls preload="none" />
               )}
