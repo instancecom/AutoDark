@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/integrations/supabase/client";
 import { WorkspaceShell } from "@/components/workspace-shell";
-import { CreditCostHint } from "@/components/credits-page";
+import { CreditCostHint } from "@/components/credit-widgets";
 import type { WorkspaceData } from "@/lib/workspace";
 
 type Influencer = { id:string; name:string; description:string; visual_prompt:string; image_path:string|null; avatar_status:"training"|"ready"|"failed"; created_at:string };
