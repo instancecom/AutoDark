@@ -76,7 +76,7 @@ drop policy if exists "Users read own API usage reservations" on public.api_usag
 create policy "Users read own API usage reservations" on public.api_usage_reservations
   for select to authenticated using (auth.uid() = user_id or public.is_autodark_admin());
 
-grant select on public.api_usage_limits, public.api_cost_settings to authenticated;
+grant select, insert, update, delete on public.api_usage_limits, public.api_cost_settings to authenticated;
 grant select on public.api_usage_records, public.api_usage_reservations to authenticated;
 grant all on public.api_usage_limits, public.api_cost_settings, public.api_usage_records, public.api_usage_reservations to service_role;
 
