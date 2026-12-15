@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Link, useLocation, useNavigate, useRouter } from '@tanstack/react-router';
 import { useQueryClient } from '@tanstack/react-query';
 import { LayoutDashboard, Clapperboard, Scan, CalendarDays, Send, Settings, BarChart3, Search, Bell, Zap, Menu, PanelsTopLeft, LogOut, ArrowUpRight, Instagram, Youtube, Music2, Clock, Plus, ArrowRight, Film, X, ChevronLeft, ChevronRight, Keyboard, ChevronDown, CheckCircle2, AlertTriangle, CalendarClock, MessageCircle, Sun, Moon, Mail, Bot, Workflow, Link2, Sparkles } from 'lucide-react';
@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { supabase } from '@/integrations/supabase/client';
 import type { WorkspaceData } from '@/lib/workspace';
 import { needsRendering, projectQueue, queuedVideos, videoStatus } from '@/lib/queue';
-import { Area, AreaChart, Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+const DashboardCharts = lazy(() => import('./dashboard-charts'));
 const navigationGroups = [
   {
     section: 'Principal',
@@ -81,14 +81,21 @@ export function WorkspaceShell({ children, data }: { children: ReactNode; data?:
   const [shortcutsOpen,setShortcutsOpen] = useState(false);
   const [searchOpen,setSearchOpen] = useState(false);
   const [searchTerm,setSearchTerm] = useState('');
+  const [debouncedSearchTerm,setDebouncedSearchTerm] = useState('');
   const [searchResults,setSearchResults] = useState<Array<{label:string;detail:string;to:string}>>([]);
   const [notificationsOpen,setNotificationsOpen] = useState(false);
   const [notifications,setNotifications] = useState<Array<{id:string;title:string;detail:string;date:string;to:string}>>([]);
+  const [notificationsLoaded,setNotificationsLoaded] = useState(false);
+  const [notificationsLoading,setNotificationsLoading] = useState(false);
   const path = useLocation().pathname;
   const navigate = useNavigate(); const qc = useQueryClient(); const router = useRouter();
   useEffect(() => {
-    if (!data?.userId || !searchOpen || searchTerm.trim().length < 2) { setSearchResults([]); return; }
-    let active = true; const term = searchTerm.trim();
+    const timeout = window.setTimeout(() => setDebouncedSearchTerm(searchTerm), 250);
+    return () => window.clearTimeout(timeout);
+  }, [searchTerm]);
+  useEffect(() => {
+    if (!data?.userId || !searchOpen || debouncedSearchTerm.trim().length < 2) { setSearchResults([]); return; }
+    let active = true; const term = debouncedSearchTerm.trim();
     void Promise.all([
       supabase.from("videos" as any).select("id,name").eq("user_id",data.userId).ilike("name","%"+term+"%").limit(5),
       supabase.from("telegram_destinations" as any).select("id,title").eq("user_id",data.userId).ilike("title","%"+term+"%").limit(5),
@@ -101,20 +108,30 @@ export function WorkspaceShell({ children, data }: { children: ReactNode; data?:
       ...(campaigns.data??[]).map((v:any)=>({label:v.name,detail:v.subject,to:"/email-campaigns"})),
     ]); });
     return () => { active = false; };
-  }, [data?.userId,searchOpen,searchTerm]);
-  useEffect(() => {
-    if (!data?.userId) return; let active = true;
-    void Promise.all([
-      supabase.from("publications" as any).select("id,status,scheduled_at,created_at").eq("user_id",data.userId).in("status",["failed","waiting","processing"]).order("scheduled_at",{ascending:true}).limit(10),
-      supabase.from("telegram_publications" as any).select("id,status,scheduled_at,error").eq("user_id",data.userId).in("status",["failed","queued","processing"]).order("scheduled_at",{ascending:true}).limit(10),
-      supabase.from("email_campaigns" as any).select("id,name,status,updated_at").eq("user_id",data.userId).in("status",["failed","sending","sent"]).order("updated_at",{ascending:false}).limit(10),
-    ]).then(([ig,tg,email]) => { if (!active) return; setNotifications([
-      ...(ig.data??[]).map((v:any)=>({id:"ig-"+v.id,title:v.status==="failed"?"Publicação do Instagram com falha":v.status==="processing"?"Publicação do Instagram em andamento":"Publicação do Instagram agendada",detail:v.status==="failed"?"Verifique o conteúdo e tente novamente.":v.status==="processing"?"O conteúdo está sendo processado.":"Previsão: "+new Date(v.scheduled_at).toLocaleString("pt-BR"),date:v.scheduled_at??v.created_at,to:"/publications"})),
-      ...(tg.data??[]).map((v:any)=>({id:"tg-"+v.id,title:v.status==="failed"?"Mensagem do Telegram com falha":v.status==="processing"?"Mensagem do Telegram em envio":"Mensagem do Telegram agendada",detail:v.status==="failed"?(v.error||"Verifique o destino e tente novamente."):v.status==="processing"?"O envio está em andamento.":"Previsão: "+new Date(v.scheduled_at).toLocaleString("pt-BR"),date:v.scheduled_at,to:"/telegram"})),
-      ...(email.data??[]).map((v:any)=>({id:"email-"+v.id,title:v.status==="failed"?"Campanha de e-mail com falha":v.status==="sending"?"Campanha de e-mail em andamento":"Campanha de e-mail enviada",detail:v.name,date:v.updated_at,to:"/email-campaigns"})),
-    ].sort((a,b)=>new Date(b.date).getTime()-new Date(a.date).getTime()).slice(0,20)); });
-    return () => { active = false; };
-  }, [data?.userId]);
+  }, [data?.userId,searchOpen,debouncedSearchTerm]);
+
+  async function toggleNotifications() {
+    const nextOpen = !notificationsOpen;
+    setNotificationsOpen(nextOpen);
+    setSearchOpen(false);
+    if (!nextOpen || notificationsLoaded || notificationsLoading || !data?.userId) return;
+    setNotificationsLoading(true);
+    try {
+      const [ig, tg, email] = await Promise.all([
+        supabase.from("publications" as any).select("id,status,scheduled_at,created_at").eq("user_id",data.userId).in("status",["failed","waiting","processing"]).order("scheduled_at",{ascending:true}).limit(10),
+        supabase.from("telegram_publications" as any).select("id,status,scheduled_at,error").eq("user_id",data.userId).in("status",["failed","queued","processing"]).order("scheduled_at",{ascending:true}).limit(10),
+        supabase.from("email_campaigns" as any).select("id,name,status,updated_at").eq("user_id",data.userId).in("status",["failed","sending","sent"]).order("updated_at",{ascending:false}).limit(10),
+      ]);
+      setNotifications([
+        ...(ig.data??[]).map((v:any)=>({id:"ig-"+v.id,title:v.status==="failed"?"Publicação do Instagram com falha":v.status==="processing"?"Publicação do Instagram em andamento":"Publicação do Instagram agendada",detail:v.status==="failed"?"Verifique o conteúdo e tente novamente.":v.status==="processing"?"O conteúdo está sendo processado.":"Previsão: "+new Date(v.scheduled_at).toLocaleString("pt-BR"),date:v.scheduled_at??v.created_at,to:"/publications"})),
+        ...(tg.data??[]).map((v:any)=>({id:"tg-"+v.id,title:v.status==="failed"?"Mensagem do Telegram com falha":v.status==="processing"?"Mensagem do Telegram em envio":"Mensagem do Telegram agendada",detail:v.status==="failed"?(v.error||"Verifique o destino e tente novamente."):v.status==="processing"?"O envio está em andamento.":"Previsão: "+new Date(v.scheduled_at).toLocaleString("pt-BR"),date:v.scheduled_at,to:"/telegram"})),
+        ...(email.data??[]).map((v:any)=>({id:"email-"+v.id,title:v.status==="failed"?"Campanha de e-mail com falha":v.status==="sending"?"Campanha de e-mail em andamento":"Campanha de e-mail enviada",detail:v.name,date:v.updated_at,to:"/email-campaigns"})),
+      ].sort((a,b)=>new Date(b.date).getTime()-new Date(a.date).getTime()).slice(0,20));
+      setNotificationsLoaded(true);
+    } finally {
+      setNotificationsLoading(false);
+    }
+  }
   async function logout() { await qc.cancelQueries(); qc.clear(); await supabase.auth.signOut(); await navigate({ to: '/auth', replace: true }); }
   const name = data?.profile?.name || 'Meu espaço';
   useEffect(() => {
@@ -158,12 +175,12 @@ export function WorkspaceShell({ children, data }: { children: ReactNode; data?:
         })}
       </nav>
       <div className="header-actions flex items-center gap-2">
-        {data ? <><Button variant="ghost" size="icon" title="Busca global" aria-label="Busca global" onClick={() => { setSearchOpen(true); setNotificationsOpen(false); }}><Search /></Button><Button variant="ghost" size="icon" title="Notificações" aria-label="Notificações" onClick={() => { setNotificationsOpen(v => !v); setSearchOpen(false); }} className="relative"><Bell />{notifications.length>0&&<span className="absolute right-1 top-1 h-2 w-2 rounded-full bg-destructive"/>}</Button><Button variant="ghost" size="icon" title={theme === 'dark' ? 'Ativar modo claro' : 'Ativar modo escuro'} aria-label={theme === 'dark' ? 'Ativar modo claro' : 'Ativar modo escuro'} onClick={toggleTheme}>{theme === 'dark' ? <Sun /> : <Moon />}</Button><Button variant="ghost" size="icon" title="Atalhos de teclado (Ctrl+/)" aria-label="Atalhos de teclado" onClick={() => setShortcutsOpen(true)}><Keyboard /></Button><Button variant="ghost" size="icon" title="Atualizar dados" aria-label="Atualizar dados" onClick={() => { void qc.invalidateQueries({ queryKey: ["workspace"] }); void router.invalidate(); }}><Clock /></Button><Button variant="ghost" size="icon" title="Sair da conta" aria-label="Sair da conta" onClick={logout}><LogOut /></Button><span className="avatar" title={name}>{name.slice(0,2).toUpperCase()}</span></> : <Button size="sm" asChild><Link to="/auth">Entrar <ArrowUpRight /></Link></Button>}
+        {data ? <><Button variant="ghost" size="icon" title="Busca global" aria-label="Busca global" onClick={() => { setSearchOpen(true); setNotificationsOpen(false); }}><Search /></Button><Button variant="ghost" size="icon" title="Notificações" aria-label="Notificações" onClick={() => { void toggleNotifications(); }} className="relative"><Bell />{notifications.length>0&&<span className="absolute right-1 top-1 h-2 w-2 rounded-full bg-destructive"/>}</Button><Button variant="ghost" size="icon" title={theme === 'dark' ? 'Ativar modo claro' : 'Ativar modo escuro'} aria-label={theme === 'dark' ? 'Ativar modo claro' : 'Ativar modo escuro'} onClick={toggleTheme}>{theme === 'dark' ? <Sun /> : <Moon />}</Button><Button variant="ghost" size="icon" title="Atalhos de teclado (Ctrl+/)" aria-label="Atalhos de teclado" onClick={() => setShortcutsOpen(true)}><Keyboard /></Button><Button variant="ghost" size="icon" title="Atualizar dados" aria-label="Atualizar dados" onClick={() => { void qc.invalidateQueries({ queryKey: ["workspace"] }); void router.invalidate(); }}><Clock /></Button><Button variant="ghost" size="icon" title="Sair da conta" aria-label="Sair da conta" onClick={logout}><LogOut /></Button><span className="avatar" title={name}>{name.slice(0,2).toUpperCase()}</span></> : <Button size="sm" asChild><Link to="/auth">Entrar <ArrowUpRight /></Link></Button>}
       </div>
       <Button className="mobile-menu" variant="ghost" size="icon" aria-label={open ? 'Fechar menu' : 'Abrir menu'} onClick={() => setOpen(!open)}>{open ? <X/> : <Menu/>}</Button>
     </header>
     {searchOpen && <div className="shortcut-backdrop" role="presentation" onClick={() => setSearchOpen(false)}><section className="shortcut-dialog w-full max-w-2xl" role="dialog" aria-modal="true" aria-label="Busca global" onClick={event=>event.stopPropagation()}><div className="flex items-center gap-2"><Search size={18}/><input autoFocus className="min-w-0 flex-1 bg-transparent outline-none" value={searchTerm} onChange={event=>setSearchTerm(event.target.value)} placeholder="Buscar vídeos, grupos, contatos e campanhas…"/><Button variant="ghost" size="icon" aria-label="Fechar busca" onClick={()=>setSearchOpen(false)}><X/></Button></div><div className="mt-4 divide-y">{searchTerm.trim().length<2?<p className="py-5 text-sm text-muted-foreground">Digite pelo menos 2 caracteres.</p>:searchResults.length===0?<p className="py-5 text-sm text-muted-foreground">Nenhum resultado encontrado.</p>:searchResults.map((item,index)=><button type="button" key={index} className="w-full py-3 text-left hover:bg-muted/50 rounded-md px-2" onClick={()=>{setSearchOpen(false);void navigate({to:item.to as any});}}><strong className="block text-sm">{item.label}</strong><span className="text-xs text-muted-foreground">{item.detail}</span></button>)}</div></section></div>}
-    {notificationsOpen && <div className="fixed right-4 top-20 z-50 w-[min(92vw,390px)] rounded-xl border bg-card p-4 shadow-xl"><div className="flex items-center justify-between"><h2 className="font-semibold">Notificações</h2><Button variant="ghost" size="icon" aria-label="Fechar notificações" onClick={()=>setNotificationsOpen(false)}><X size={16}/></Button></div>{notifications.length===0?<p className="py-6 text-sm text-muted-foreground">Tudo em ordem. Não há alertas recentes.</p>:<div className="mt-2 divide-y">{notifications.map(item=><button type="button" key={item.id} className="w-full py-3 text-left" onClick={()=>{setNotificationsOpen(false);void navigate({to:item.to as any});}}><strong className="block text-sm">{item.title}</strong><span className="block text-xs text-muted-foreground">{item.detail}</span><span className="text-[11px] text-muted-foreground">{new Date(item.date).toLocaleString("pt-BR")}</span></button>)}</div>}</div>}
+    {notificationsOpen && <div className="fixed right-4 top-20 z-50 w-[min(92vw,390px)] rounded-xl border bg-card p-4 shadow-xl"><div className="flex items-center justify-between"><h2 className="font-semibold">Notificações</h2><Button variant="ghost" size="icon" aria-label="Fechar notificações" onClick={()=>setNotificationsOpen(false)}><X size={16}/></Button></div>{notificationsLoading?<p className="py-6 text-sm text-muted-foreground">Carregando alertas…</p>:notifications.length===0?<p className="py-6 text-sm text-muted-foreground">Tudo em ordem. Não há alertas recentes.</p>:<div className="mt-2 divide-y">{notifications.map(item=><button type="button" key={item.id} className="w-full py-3 text-left" onClick={()=>{setNotificationsOpen(false);void navigate({to:item.to as any});}}><strong className="block text-sm">{item.title}</strong><span className="block text-xs text-muted-foreground">{item.detail}</span><span className="text-[11px] text-muted-foreground">{new Date(item.date).toLocaleString("pt-BR")}</span></button>)}</div>}</div>}
     {shortcutsOpen && <div className="shortcut-backdrop" role="presentation" onClick={() => setShortcutsOpen(false)}><section className="shortcut-dialog" role="dialog" aria-modal="true" aria-labelledby="shortcut-title" onClick={(event) => event.stopPropagation()}><div className="section-title"><h2 id="shortcut-title">Atalhos de teclado</h2><Button variant="ghost" size="icon" aria-label="Fechar atalhos" onClick={() => setShortcutsOpen(false)}><X /></Button></div><p className="subtitle">Use Alt + número para navegar rapidamente.</p>{[['Alt + 1','Visão geral'],['Alt + 2','Modelos visuais'],['Alt + 3','Vídeos'],['Alt + 4','Publicações do Instagram'],['Alt + 5','Grupos e publicações do Telegram'],['Alt + 6','Calendário geral'],['Alt + 7','Estúdio de conteúdo'],['Alt + 8','Configurações'],['Alt + 9','WhatsApp'],['Ctrl + /','Abrir esta ajuda']].map(([key,label]) => <div className="shortcut-row" key={key}><span>{label}</span><kbd>{key}</kbd></div>)}</section></div>}
     {open && <nav className="mobile-navigation" aria-label="Menu mobile">
       {data?.accounts.some((account) => account.platform === 'instagram') && <div className="mobile-menu-account"><span className="stream-nav-label">Conta do Instagram</span><label className="channel-switcher" aria-label="Canal ativo"><Instagram size={16}/><select value={data.channelId ?? ''} onChange={(event) => { const value = event.target.value; window.location.assign(value === '__add' ? '/settings' : `${path}?channel=${encodeURIComponent(value)}`); }}><option value="" disabled>Selecione um canal</option>{data.accounts.filter((account) => account.platform === 'instagram').map((account) => <option key={account.id} value={account.id}>@{account.username ?? account.provider_account_id}{account.status !== 'connected' ? ' · desconectada' : ''}</option>)}<option value="__add">+ Adicionar conta</option></select></label></div>}
@@ -408,39 +425,18 @@ export function Dashboard({ data }: { data?: WorkspaceData }) {
       </div>
       <div className="analytics-summary"><strong>{networkOverview.loaded ? analytics.total : '—'}</strong><span>registros no período selecionado</span></div>
       <div className="analytics-chart-card">
-        {networkOverview.loaded ? <ResponsiveContainer width="100%" height={270}>
-          <AreaChart data={analytics.days} margin={{ top: 12, right: 12, left: -18, bottom: 0 }}>
-            <defs>
-              <linearGradient id="instagramFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#d85b91" stopOpacity={0.28}/><stop offset="95%" stopColor="#d85b91" stopOpacity={0.02}/></linearGradient>
-              <linearGradient id="telegramFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#279bd6" stopOpacity={0.24}/><stop offset="95%" stopColor="#279bd6" stopOpacity={0.02}/></linearGradient>
-            </defs>
-            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="hsl(var(--border))"/>
-            <XAxis dataKey="label" tickLine={false} axisLine={false} minTickGap={22} tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 10 }}/>
-            <YAxis allowDecimals={false} tickLine={false} axisLine={false} width={34} tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 10 }}/>
-            <Tooltip contentStyle={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: 10, fontSize: 12 }}/>
-            <Legend/>
-            <Area type="monotone" dataKey="instagram" name="Instagram" stroke="#d85b91" strokeWidth={2} fill="url(#instagramFill)" activeDot={{ r: 4 }}/>
-            <Area type="monotone" dataKey="telegram" name="Telegram" stroke="#279bd6" strokeWidth={2} fill="url(#telegramFill)" activeDot={{ r: 4 }}/>
-          </AreaChart>
-        </ResponsiveContainer> : <div className="analytics-empty">Carregando dados do período…</div>}
+        <Suspense fallback={<div className="analytics-empty">Preparando gráficos…</div>}>
+          <DashboardCharts data={analytics} loaded={networkOverview.loaded} />
+        </Suspense>
       </div>
     </section>
 
     <section className="ops-section">
       <div className="ops-section-heading"><div><span className="eyebrow">COMPARATIVO</span><h2>Situação por rede</h2><p>Compare publicações concluídas, pendentes e com falha no mesmo período.</p></div></div>
       <div className="analytics-chart-card analytics-bar-card">
-        {networkOverview.loaded ? <ResponsiveContainer width="100%" height={250}>
-          <BarChart data={analytics.networks} margin={{ top: 12, right: 12, left: -18, bottom: 0 }}>
-            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="hsl(var(--border))"/>
-            <XAxis dataKey="network" tickLine={false} axisLine={false} tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 11 }}/>
-            <YAxis allowDecimals={false} tickLine={false} axisLine={false} width={34} tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 10 }}/>
-            <Tooltip contentStyle={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: 10, fontSize: 12 }}/>
-            <Legend/>
-            <Bar dataKey="published" name="Concluídas / enviadas" fill="hsl(var(--success))" radius={[5,5,0,0]}/>
-            <Bar dataKey="pending" name="Pendentes / fila" fill="hsl(var(--primary))" radius={[5,5,0,0]}/>
-            <Bar dataKey="failed" name="Com falha" fill="hsl(var(--destructive))" radius={[5,5,0,0]}/>
-          </BarChart>
-        </ResponsiveContainer> : <div className="analytics-empty">Carregando comparativo…</div>}
+        <Suspense fallback={<div className="analytics-empty">Preparando comparativo…</div>}>
+          <DashboardCharts data={analytics} loaded={networkOverview.loaded} variant="bar" />
+        </Suspense>
       </div>
       <p className="network-status-note">O Telegram permanece como gerenciamento manual: os registros na fila não são enviados automaticamente pelo AutoDark.</p>
     </section>

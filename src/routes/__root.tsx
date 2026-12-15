@@ -89,6 +89,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "twitter:card", content: "summary_large_image" },
     ],
     links: [
+      { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
+      { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossOrigin: 'anonymous' },
       {
         rel: "stylesheet",
         href: appCss,
@@ -124,7 +126,7 @@ function RootComponent() {
     const { data } = supabase.auth.onAuthStateChange((event) => {
       if (!['SIGNED_IN', 'SIGNED_OUT', 'USER_UPDATED'].includes(event)) return;
       router.invalidate();
-      if (event !== 'SIGNED_OUT') queryClient.invalidateQueries();
+      if (event !== 'SIGNED_OUT') void queryClient.invalidateQueries({ queryKey: ['workspace'] });
     });
     return () => data.subscription.unsubscribe();
   }, [router, queryClient]);

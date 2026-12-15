@@ -7,7 +7,7 @@ export const getWorkspace = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .inputValidator(z.object({
     channelId: z.string().uuid().optional(),
-    includeMedia: z.boolean().optional(),
+    includeMedia: z.enum(["videos", "frames", "both"]).optional(),
   }).optional())
   .handler(async ({ context, data }) => {
     const db = context.supabase;
@@ -38,35 +38,36 @@ export const getWorkspace = createServerFn({ method: "GET" })
     let videoRows: any[] = [];
     let frameRows: any[] = [];
 
-    if (data?.includeMedia) {
-      const [videos, frames] = await Promise.all([
-        (db.from("videos" as any).select("*").eq("user_id", context.userId) as any)
-          [channelId ? "eq" : "is"]("channel_id", channelId).order("created_at", { ascending: false }).limit(200),
-        (db.from("frames" as any).select("*").eq("user_id", context.userId) as any)
-          [channelId ? "eq" : "is"]("channel_id", channelId).order("created_at", { ascending: false }).limit(200),
-      ]);
-      if (videos.error || frames.error)
-        throw new Error("Não foi possível carregar seus arquivos. Tente novamente.");
+    const includeVideos = data?.includeMedia === "videos" || data?.includeMedia === "both";
+    const includeFrames = data?.includeMedia === "frames" || data?.includeMedia === "both";
+    const signMany = async (paths: string[]) => {
+      if (!paths.length) return new Map<string, string>();
+      const { data: signed, error } = await db.storage.from("autodark-media").createSignedUrls(paths, 3600);
+      if (error) throw new Error("Não foi possível abrir os arquivos.");
+      return new Map((signed ?? []).map((item) => [item.path, item.signedUrl]));
+    };
+    const withSignedUrl = (item: any, urls: Map<string, string>) => {
+      const url = urls.get(item.path);
+      if (!url) throw new Error("Não foi possível abrir um dos arquivos.");
+      return { ...item, url };
+    };
 
-      const rawVideos = videos.data ?? [];
-      const rawFrames = frames.data ?? [];
-      const signMany = async (paths: string[]) => {
-        if (!paths.length) return new Map<string, string>();
-        const { data: signed, error } = await db.storage.from("autodark-media").createSignedUrls(paths, 3600);
-        if (error) throw new Error("Não foi possível abrir os arquivos.");
-        return new Map((signed ?? []).map((item) => [item.path, item.signedUrl]));
-      };
-      const [videoUrls, frameUrls] = await Promise.all([
-        signMany(rawVideos.map((video: any) => video.path)),
-        signMany(rawFrames.map((frame: any) => frame.path)),
-      ]);
-      const withSignedUrl = (item: any, urls: Map<string, string>) => {
-        const url = urls.get(item.path);
-        if (!url) throw new Error("Não foi possível abrir um dos arquivos.");
-        return { ...item, url };
-      };
-      videoRows = rawVideos.map((video: any) => withSignedUrl(video, videoUrls));
-      frameRows = rawFrames.map((frame: any) => withSignedUrl(frame, frameUrls));
+    if (includeVideos) {
+      const { data: videos, error } = await (db.from("videos" as any).select("*").eq("user_id", context.userId) as any)
+        [channelId ? "eq" : "is"]("channel_id", channelId).order("created_at", { ascending: false }).limit(200);
+      if (error) throw new Error("Não foi possível carregar seus vídeos. Tente novamente.");
+      const rows = videos ?? [];
+      const urls = await signMany(rows.map((video: any) => video.path));
+      videoRows = rows.map((video: any) => withSignedUrl(video, urls));
+    }
+
+    if (includeFrames) {
+      const { data: frames, error } = await (db.from("frames" as any).select("*").eq("user_id", context.userId) as any)
+        [channelId ? "eq" : "is"]("channel_id", channelId).order("created_at", { ascending: false }).limit(200);
+      if (error) throw new Error("Não foi possível carregar suas molduras. Tente novamente.");
+      const rows = frames ?? [];
+      const urls = await signMany(rows.map((frame: any) => frame.path));
+      frameRows = rows.map((frame: any) => withSignedUrl(frame, urls));
     }
 
     const userEmail = typeof context.claims.email === "string" ? context.claims.email.toLowerCase() : "";
@@ -89,16 +90,16 @@ export type WorkspaceData = Awaited<ReturnType<typeof getWorkspace>>;
 
 // Reuse the workspace query between sections. Media is an explicit opt-in so
 // ordinary navigation never downloads hundreds of rows or signs unused files.
-export async function loadWorkspace(queryClient: QueryClient, channelId?: string, includeMedia = false) {
+export async function loadWorkspace(queryClient: QueryClient, channelId?: string, includeMedia: "videos" | "frames" | "both" | "none" = "none") {
   const workspace = await queryClient.ensureQueryData({
-    queryKey: ["workspace", channelId ?? "current", includeMedia ? "with-media" : "light"],
-    queryFn: () => getWorkspace({ data: { channelId, includeMedia } }),
+    queryKey: ["workspace", channelId ?? "current", includeMedia],
+    queryFn: () => getWorkspace({ data: { channelId, includeMedia: includeMedia === "none" ? undefined : includeMedia } }),
     staleTime: 30_000,
   });
 
   if (!channelId && workspace.channelId) {
     queryClient.setQueryData(
-      ["workspace", workspace.channelId, includeMedia ? "with-media" : "light"],
+      ["workspace", workspace.channelId, includeMedia],
       workspace,
     );
   }
