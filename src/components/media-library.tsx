@@ -274,11 +274,11 @@ export function MediaLibrary({ data, kind }: { data: WorkspaceData; kind: "video
           {items.map((item) => (
             <article className="media-card" key={item.id}>
               {frames ? (
-                <img src={item.url} alt={item.name} />
+                <img src={item.url} alt={item.name} loading="lazy" decoding="async" />
               ) : item.media_type === "image" ? (
                 <img src={item.url} alt={item.name} />
               ) : (
-                <video src={item.url} controls preload="metadata" />
+                <video src={item.url} controls preload="none" />
               )}
               <div className="media-info">
                 <div className="flex items-start gap-2">
