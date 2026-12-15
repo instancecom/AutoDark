@@ -4,6 +4,7 @@ import { ArrowRight, LockKeyhole } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { Brand } from "./workspace-shell";
+import { sendWelcomeEmailIfNeeded } from "@/lib/transactional-email.functions";
 
 const GOOGLE_CONSENT_KEY = "autodark_google_terms_consent";
 
@@ -43,6 +44,7 @@ export function AuthForm() {
         setBusy(false);
         return;
       }
+      void sendWelcomeEmailIfNeeded().catch((error) => console.error("welcome_email_dispatch_failed", error));
       await navigate({ to: "/dashboard" });
     }
 
@@ -91,7 +93,8 @@ export function AuthForm() {
           },
         });
         if (error) throw error;
-        setMessage("Confira seu e-mail para confirmar o cadastro.");
+        if (data.session) void sendWelcomeEmailIfNeeded().catch((dispatchError) => console.error("welcome_email_dispatch_failed", dispatchError));
+        setMessage(data.session ? "Conta criada com sucesso. Enviamos uma mensagem de boas-vindas." : "Confira seu e-mail para confirmar o cadastro.");
       } else if (mode === "forgot") {
         const { error } = await supabase.auth.resetPasswordForEmail(email, {
           redirectTo: `${window.location.origin}/reset-password`,
@@ -104,6 +107,7 @@ export function AuthForm() {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
         if (error)
           throw new Error("E-mail ou senha inválidos. Verifique também a confirmação do e-mail.");
+        void sendWelcomeEmailIfNeeded().catch((dispatchError) => console.error("welcome_email_dispatch_failed", dispatchError));
         await navigate({ to: "/dashboard" });
       }
     } catch (err) {
