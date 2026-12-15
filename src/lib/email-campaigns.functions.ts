@@ -125,9 +125,9 @@ export const sendEmailCampaign = createServerFn({ method: "POST" })
           user_id: context.userId, campaign_id: campaign.id, contact_id: contact.id,
           provider_email_id: providerIds[index]!.id!, status: "accepted",
         }));
+        accepted += batch.length;
         const { error: recipientSaveError } = await supabaseAdmin.from("email_campaign_recipients" as any).upsert(recipientRows, { onConflict: "provider_email_id" });
         if (recipientSaveError) throw new Error("Os e-mails foram aceitos, mas não foi possível registrar o rastreamento. Não reenvie esta campanha.");
-        accepted += batch.length;
         await supabaseAdmin.from("email_campaigns" as any).update({ accepted_count: accepted }).eq("id", campaign.id).eq("user_id", context.userId);
       }
       const { error: finishError } = await supabaseAdmin.from("email_campaigns" as any).update({
