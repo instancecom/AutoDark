@@ -1,6 +1,6 @@
-# Controle central de consumo de APIs
+# Carteira de créditos de IA e controle de consumo
 
-A migration `0028_central_api_usage_control.sql` cria cotas mensais, reservas, histórico de consumo e configuração de custos/orçamentos.
+As migrations `0028_central_api_usage_control.sql` e `0029_ai_credit_wallet.sql` criam a medição de consumo, a carteira única de créditos, reservas, extrato e controles administrativos.
 
 ## Recursos monitorados
 
@@ -30,12 +30,22 @@ E-mails transacionais enviados pela própria AutoDark não entram nas cotas dos 
 
 Os valores são iniciais e editáveis no painel administrativo. Os limites de vídeos preservam a regra existente de 5/15 segundos.
 
+## Carteira e experiência do usuário
+
+- Saldo mensal inicial: 1.000 créditos no Free e 10.000 no Complete; ambos editáveis pelo administrador.
+- Custos internos iniciais: vídeo 20 créditos/segundo; personagem 100 créditos/operação; roteiro e variação 1 crédito/1.000 tokens; chatbot 0,2 crédito/1.000 tokens; campanha de e-mail 0,1 crédito/destinatário.
+- O usuário consulta saldo e extrato em Dashboard → Créditos de IA e vê o saldo no cabeçalho durante a navegação.
+- As telas de geração exibem o custo estimado antes da execução. Os custos internos não revelam valores pagos aos provedores.
+- A reserva desconta créditos antes da chamada externa; a liquidação ajusta pelo uso real e falhas confirmadas estornam a reserva.
+- Upgrade/downgrade de plano sincroniza a carteira com a nova franquia do mês.
+
 ## Painel administrativo
 
 Na área **Organização → Meu plano**, a conta administradora vê:
 - consumo e custo estimado do mês;
 - consumo por provedor e recurso;
-- limites mensais por plano, com edição;
+- limites mensais por plano e créditos por unidade de recurso, com edição;
+- franquia mensal de créditos do Free e Complete, com edição;
 - custo unitário e orçamento mensal por recurso, com edição;
 - atividade recente por usuário.
 
@@ -52,4 +62,4 @@ O custo deve ser informado em reais por 1.000 tokens para Groq e por unidade (se
 
 ## Implantação
 
-Aplicar a migration `0028_central_api_usage_control.sql` no banco Lovable Cloud/Supabase antes de publicar a versão do aplicativo. Não exige novas chaves de API. A implantação da migration e das Edge Functions não é realizada por este commit; precisa ser aplicada no ambiente conectado.
+Aplicar as migrations `0028_central_api_usage_control.sql` e `0029_ai_credit_wallet.sql`, nesta ordem, no banco Lovable Cloud/Supabase antes de publicar a versão do aplicativo. Não exige novas chaves de API. A implantação da migration e das Edge Functions não é realizada por este commit; precisa ser aplicada no ambiente conectado.
