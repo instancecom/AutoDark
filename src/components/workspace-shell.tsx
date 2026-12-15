@@ -104,8 +104,9 @@ export function WorkspaceShell({ children, data }: { children: ReactNode; data?:
     void loadCredits();
     const refresh = () => { void loadCredits(); };
     window.addEventListener("focus",refresh);
+    window.addEventListener("autodark:credits-updated",refresh);
     const timer = window.setInterval(refresh,30000);
-    return () => { active = false; window.removeEventListener("focus",refresh); window.clearInterval(timer); };
+    return () => { active = false; window.removeEventListener("focus",refresh); window.removeEventListener("autodark:credits-updated",refresh); window.clearInterval(timer); };
   },[data?.userId]);
   const [notifications,setNotifications] = useState<Array<{id:string;title:string;detail:string;date:string;to:string}>>([]);
   const path = useLocation().pathname;
