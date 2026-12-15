@@ -135,7 +135,7 @@ export function OrganizationPage({ data }: { data: WorkspaceData }) {
     let cancelled = false;
     setApiOverviewLoading(true);
     setApiOverviewError("");
-    void supabase.rpc("admin_api_usage_overview" as any).then(({ data: overview, error }) => {
+    void supabase.rpc("admin_api_usage_overview" as any).then(async ({ data: overview, error }) => {
       if (cancelled) return;
       if (error) setApiOverviewError("Não foi possível carregar o consumo das APIs.");
       else {
