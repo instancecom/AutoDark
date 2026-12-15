@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Link, useLocation, useNavigate, useRouter } from '@tanstack/react-router';
 import { useQueryClient } from '@tanstack/react-query';
-import { LayoutDashboard, Clapperboard, Scan, CalendarDays, Send, Settings, BarChart3, Search, Bell, Zap, Menu, PanelsTopLeft, LogOut, ArrowUpRight, Instagram, Youtube, Music2, Clock, Plus, ArrowRight, Film, X, ChevronLeft, ChevronRight, Keyboard, ChevronDown, CheckCircle2, AlertTriangle, CalendarClock, MessageCircle, Sun, Moon, Mail, Bot, Workflow, Link2, Sparkles } from 'lucide-react';
+import { LayoutDashboard, Clapperboard, Scan, CalendarDays, Send, Settings, BarChart3, Search, Bell, Zap, Menu, PanelsTopLeft, LogOut, ArrowUpRight, Instagram, Youtube, Music2, Clock, Plus, ArrowRight, Film, X, ChevronLeft, ChevronRight, Keyboard, ChevronDown, CheckCircle2, AlertTriangle, CalendarClock, MessageCircle, Sun, Moon, Mail, Bot, Workflow, Link2, Sparkles, Coins } from 'lucide-react';
 import { useRef } from 'react';
+import { CreditsSummary } from '@/components/credits-page';
 import { Button } from '@/components/ui/button';
 import { supabase } from '@/integrations/supabase/client';
 import type { WorkspaceData } from '@/lib/workspace';
@@ -19,6 +20,7 @@ const navigationGroups = [
       { to: '/schedule', label: 'Calendário geral', icon: CalendarDays },
       { to: '/studio', label: 'Estúdio de conteúdo', icon: Film },
       { to: '/ai-influencers', label: 'Influenciadores IA', icon: Sparkles },
+      { to: '/credits', label: 'Créditos de IA', icon: Coins },
     ],
   },
   {
@@ -335,6 +337,8 @@ export function Dashboard({ data }: { data?: WorkspaceData }) {
         <Button asChild variant="outline" size="lg"><Link to={data ? '/schedule' : '/auth'} search={{ channel: data?.channelId ?? undefined }}><CalendarDays/> Ver agenda</Link></Button>
       </div>
     </section>
+
+    {data?.userId && <div className="page"><CreditsSummary userId={data.userId}/></div>}
 
     <section className="ops-metrics" aria-label="Indicadores gerais">
       <article className="ops-metric">
