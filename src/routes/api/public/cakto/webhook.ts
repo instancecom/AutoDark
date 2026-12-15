@@ -38,21 +38,16 @@ function subscriptionId(data: CaktoData) {
 
 
 async function sendSubscriptionNotice(db: any, userId: string, kind: import("@/emails/transactional-email").TransactionalEmailKind, eventKey: string) {
-  try {
-    const { data: authResult, error } = await db.auth.admin.getUserById(userId);
-    if (error || !authResult?.user?.email) return;
-    const user = authResult.user;
-    await sendTransactionalEmail({
-      to: user.email,
-      name: String(user.user_metadata?.name ?? user.user_metadata?.full_name ?? ""),
-      kind,
-      idempotencyKey: `autodark-${eventKey}`,
-    });
-  } catch (error) {
-    console.error("transactional_email_dispatch_failed", {
-      kind, message: error instanceof Error ? error.message : "unknown",
-    });
-  }
+  const { data: authResult, error } = await db.auth.admin.getUserById(userId);
+  if (error) throw new Error("Não foi possível localizar o destinatário do e-mail transacional.");
+  if (!authResult?.user?.email) throw new Error("O usuário não possui e-mail cadastrado para receber a notificação.");
+  const user = authResult.user;
+  await sendTransactionalEmail({
+    to: user.email,
+    name: String(user.user_metadata?.name ?? user.user_metadata?.full_name ?? ""),
+    kind,
+    idempotencyKey: `autodark-${eventKey}`,
+  });
 }
 
 async function processEvent(db: any, event: string, data: CaktoData, expectedProductId: string) {
@@ -71,7 +66,7 @@ async function processEvent(db: any, event: string, data: CaktoData, expectedPro
   if (callback && /^[0-9a-f-]{36}$/i.test(callback)) {
     const { data: session } = await db.from("cakto_checkout_sessions")
       .select("id, user_id, status, expires_at").eq("id", callback).maybeSingle();
-    if (session && session.status === "pending" && new Date(session.expires_at).getTime() > Date.now()) {
+    if (session && (session.status === "completed" || (session.status === "pending" && new Date(session.expires_at).getTime() > Date.now()))) {
       userId = session.user_id;
     }
   }
@@ -108,11 +103,11 @@ async function processEvent(db: any, event: string, data: CaktoData, expectedPro
       }).eq("id", callback);
       if (sessionError) throw new Error("Não foi possível concluir a sessão de checkout.");
     }
+    await sendSubscriptionNotice(db, userId, "subscription_activated", eventKey);
     const { error: saveEventError } = await db.from("cakto_webhook_events").insert({
       event_key: eventKey, event_name: event, order_id: orderId,
     });
     if (saveEventError && saveEventError.code !== "23505") throw new Error("Não foi possível registrar o evento processado.");
-    await sendSubscriptionNotice(db, userId, "subscription_activated", eventKey);
     return;
   }
 
@@ -150,11 +145,6 @@ async function processEvent(db: any, event: string, data: CaktoData, expectedPro
     }).eq("id", userId);
     if (profileError) throw new Error("Não foi possível atualizar o acesso do usuário.");
   }
-  const { error: saveEventError } = await db.from("cakto_webhook_events").insert({
-    event_key: eventKey, event_name: event, order_id: orderId,
-  });
-  if (saveEventError && saveEventError.code !== "23505") throw new Error("Não foi possível registrar o evento processado.");
-
   const emailKind: Record<string, import("@/emails/transactional-email").TransactionalEmailKind> = {
     subscription_renewed: "subscription_renewed",
     subscription_resumed: "subscription_resumed",
@@ -164,8 +154,14 @@ async function processEvent(db: any, event: string, data: CaktoData, expectedPro
     subscription_late: "payment_late",
     subscription_renewal_refused: "payment_failed",
     refund: "refund",
+    chargeback: "chargeback",
   };
   if (emailKind[event]) await sendSubscriptionNotice(db, userId, emailKind[event]!, eventKey);
+
+  const { error: saveEventError } = await db.from("cakto_webhook_events").insert({
+    event_key: eventKey, event_name: event, order_id: orderId,
+  });
+  if (saveEventError && saveEventError.code !== "23505") throw new Error("Não foi possível registrar o evento processado.");
 }
 
 export const Route = createFileRoute("/api/public/cakto/webhook")({
