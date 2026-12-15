@@ -155,8 +155,9 @@ begin
     select balance into v_balance from public.api_credit_wallets where user_id=v_res.user_id and usage_month=v_res.usage_month;
   end if;
   update public.api_usage_records set consumed_credits=v_actual_credits where reservation_id=p_reservation_id;
-  insert into public.api_credit_ledger(user_id,usage_month,reservation_id,entry_type,amount,balance_after,description)
-    values(v_res.user_id,v_res.usage_month,p_reservation_id,'consumed',-v_actual_credits,v_balance,v_res.feature);
+  update public.api_credit_ledger
+    set entry_type='consumed',amount=-v_actual_credits,balance_after=v_balance,description=v_res.feature
+    where reservation_id=p_reservation_id and entry_type='reserved';
   return v_result || jsonb_build_object('credits_consumed',v_actual_credits,'credits_refunded',v_refund,'credits_balance',v_balance);
 end; $$;
 
@@ -173,8 +174,9 @@ begin
   if v_released and v_res.reserved_credits > 0 then
     update public.api_credit_wallets set balance=balance+v_res.reserved_credits,updated_at=now()
       where user_id=v_res.user_id and usage_month=v_res.usage_month returning balance into v_balance;
-    insert into public.api_credit_ledger(user_id,usage_month,reservation_id,entry_type,amount,balance_after,description)
-      values(v_res.user_id,v_res.usage_month,p_reservation_id,'refund',v_res.reserved_credits,v_balance,'Estorno de operação não concluída');
+    update public.api_credit_ledger
+      set entry_type='refund',amount=v_res.reserved_credits,balance_after=v_balance,description='Operação não concluída · estorno'
+      where reservation_id=p_reservation_id and entry_type='reserved';
   end if;
   return v_released;
 end; $$;
