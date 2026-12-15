@@ -74,7 +74,7 @@ export function AIInfluencersPage({data}:{data:WorkspaceData}) {
     if(name.trim().length<2||visualPrompt.trim().length<20){toast.error("Informe o nome e descreva melhor a aparência.");return;}
     setSaving(true);
     try{
-      const result=await invoke({action:"create_character",name,description,visual_prompt:visualPrompt});
+      const result=await invoke({action:"create_character",name,description,visual_prompt:visualPrompt});window.dispatchEvent(new Event("autodark:credits-updated"));
       toast.success("Personagem enviado para criação. Isso pode levar alguns minutos.");
       setName("");setDescription("");setVisualPrompt("");setShowCreate(false);setSelected(result.character.id);
       await load();
@@ -88,14 +88,14 @@ export function AIInfluencersPage({data}:{data:WorkspaceData}) {
   async function generateScript(){
     if(productName.trim().length<2||productDescription.trim().length<10){toast.error("Informe o produto e suas características.");return;}
     setScriptLoading(true);
-    try{const result=await invoke({action:"generate_script",product_name:productName,product_description:productDescription,tone});setScript(result.script);toast.success("Roteiro criado. Revise antes de gerar o vídeo.");}
+    try{const result=await invoke({action:"generate_script",product_name:productName,product_description:productDescription,tone});window.dispatchEvent(new Event("autodark:credits-updated"));setScript(result.script);toast.success("Roteiro criado. Revise antes de gerar o vídeo.");}
     catch(e){toast.error(e instanceof Error?e.message:"Não foi possível criar o roteiro.");}
     finally{setScriptLoading(false);}
   }
   async function createVideo(){
     if(!active||!script.trim())return;
     setSaving(true);
-    try{await invoke({action:"create_video",influencer_id:active.id,product_name:productName,product_description:productDescription,script,aspect_ratio:aspectRatio,duration_seconds:Number(duration)});toast.success("Vídeo enviado para geração.");setTab("library");await load();}
+    try{await invoke({action:"create_video",influencer_id:active.id,product_name:productName,product_description:productDescription,script,aspect_ratio:aspectRatio,duration_seconds:Number(duration)});window.dispatchEvent(new Event("autodark:credits-updated"));toast.success("Vídeo enviado para geração.");setTab("library");await load();}
     catch(e){toast.error(e instanceof Error?e.message:"Não foi possível iniciar o vídeo.");}
     finally{setSaving(false);}
   }
