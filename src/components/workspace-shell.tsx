@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate, useRouter } from '@tanstack/react-route
 import { useQueryClient } from '@tanstack/react-query';
 import { LayoutDashboard, Clapperboard, Scan, CalendarDays, Send, Settings, BarChart3, Search, Bell, Zap, Menu, PanelsTopLeft, LogOut, ArrowUpRight, Instagram, Youtube, Music2, Clock, Plus, ArrowRight, Film, X, ChevronLeft, ChevronRight, Keyboard, ChevronDown, CheckCircle2, AlertTriangle, CalendarClock, MessageCircle, Sun, Moon, Mail, Bot, Workflow, Link2, Sparkles, Coins } from 'lucide-react';
 import { useRef } from 'react';
-import { CreditsSummary } from '@/components/credits-page';
+import { CreditsSummary } from '@/components/credit-widgets';
 import { Button } from '@/components/ui/button';
 import { supabase } from '@/integrations/supabase/client';
 import type { WorkspaceData } from '@/lib/workspace';
