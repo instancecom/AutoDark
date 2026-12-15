@@ -101,7 +101,7 @@ export type WorkspaceData = Awaited<ReturnType<typeof getWorkspace>>;
 
 // Reuse the workspace query between sections. Media is an explicit opt-in so
 // ordinary navigation never downloads hundreds of rows or signs unused files.
-export async function loadWorkspace(queryClient: QueryClient, channelId?: string, includeMedia: "videos" | "frames" | "both" | "none" = "none") {
+export async function loadWorkspace(queryClient: QueryClient, channelId?: string, includeMedia: "videos" | "frames" | "publication-metadata" | "both" | "none" = "none") {
   const workspace = await queryClient.ensureQueryData({
     queryKey: ["workspace", channelId ?? "current", includeMedia],
     queryFn: () => getWorkspace({ data: { channelId, includeMedia: includeMedia === "none" ? undefined : includeMedia } }),
