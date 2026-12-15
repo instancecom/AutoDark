@@ -80,7 +80,12 @@ Deno.serve(async (request) => {
       if (entitlement.characters_limit !== -1 && entitlement.characters_used >= entitlement.characters_limit) {
         return json({ error: `Seu plano permite até ${entitlement.characters_limit} personagem(ns). Faça upgrade para criar mais.` }, 403);
       }
-      const requestResult = await providerJson("https://api.higgsfield.ai/higgsfield/ai-influencer", {
+      const characterUsage = await admin.rpc("reserve_api_usage", { p_user_id: userId, p_provider: "higgsfield", p_feature: "character_generation", p_quantity: 1, p_unit: "requests", p_idempotency_key: "higgsfield-character:" + crypto.randomUUID() });
+      if (characterUsage.error) throw new Error("Não foi possível validar o limite de geração de personagens.");
+      if (!characterUsage.data?.allowed) return json({ error: "Você atingiu o limite mensal de gerações de personagens." }, 403);
+      let requestResult: any;
+      try {
+        requestResult = await providerJson("https://api.higgsfield.ai/higgsfield/ai-influencer", {
         method: "POST", headers: apiHeaders,
         body: JSON.stringify({
           tier: "normal",
@@ -106,7 +111,7 @@ Deno.serve(async (request) => {
       const productDescription = String(body.product_description ?? "").trim().slice(0, 1800);
       const tone = String(body.tone ?? "natural e persuasivo").slice(0, 100);
       if (productName.length < 2 || productDescription.length < 10) return json({ error: "Informe o nome e os detalhes do produto." }, 400);
-      const result = await providerJson("https://api.groq.com/openai/v1/chat/completions", {
+      const scriptMaxTokens = 450;\n      const scriptUsage = await admin.rpc("reserve_api_usage", { p_user_id: userId, p_provider: "groq", p_feature: "script_generation", p_quantity: scriptMaxTokens, p_unit: "tokens", p_idempotency_key: "groq-script:" + crypto.randomUUID() });\n      if (scriptUsage.error) throw new Error("Não foi possível validar seu limite de IA.");\n      if (!scriptUsage.data?.allowed) return json({ error: "Você atingiu seu limite mensal de roteiros com IA." }, 403);\n      let result: any;\n      try {\n        result = await providerJson("https://api.groq.com/openai/v1/chat/completions", {
         method: "POST", headers: { authorization: "Bearer " + groqKey, "content-type": "application/json" },
         body: JSON.stringify({
           model: "llama-3.3-70b-versatile", temperature: 0.7, max_tokens: 450,
@@ -138,7 +143,7 @@ Deno.serve(async (request) => {
       const { data: reservation, error: quotaError } = await admin.rpc("reserve_ai_influencer_video", { p_user_id: userId, p_seconds: duration });
       if (quotaError) throw new Error("Não foi possível reservar uma geração.");
       if (!reservation?.allowed) return json({ error: `Você atingiu o limite de ${reservation.video_seconds_limit} segundos de vídeo deste mês. Seu limite renova no próximo mês.`, usage: reservation }, 403);
-      const { data: video, error: videoInsertError } = await admin.from("ai_influencer_videos").insert({
+      const centralReservation = await admin.rpc("reserve_api_usage", { p_user_id: userId, p_provider: "higgsfield", p_feature: "video_generation", p_quantity: duration, p_unit: "seconds", p_idempotency_key: "higgsfield-video:" + crypto.randomUUID() });\n      if (centralReservation.error) {\n        await admin.rpc("release_ai_influencer_video", { p_user_id: userId, p_seconds: duration });\n        throw new Error("Não foi possível validar o limite central de vídeo.");\n      }\n      if (!centralReservation.data?.allowed) {\n        await admin.rpc("release_ai_influencer_video", { p_user_id: userId, p_seconds: duration });\n        return json({ error: "Você atingiu seu limite mensal de consumo de vídeos IA." }, 403);\n      }\n      const { data: video, error: videoInsertError } = await admin.from("ai_influencer_videos").insert({
         user_id: userId, influencer_id: influencerId, product_name: productName,
         product_description: productDescription, script, aspect_ratio, duration_seconds: duration, quota_seconds: duration, status: "processing",
       }).select("id").single();
@@ -191,7 +196,7 @@ Deno.serve(async (request) => {
     if (action === "refresh_video") {
       const videoId = String(body.video_id ?? "");
       const { data: video, error } = await admin.from("ai_influencer_videos")
-        .select("id,provider_video_id,provider_status_url,status").eq("id", videoId).eq("user_id", userId).single();
+        .select("id,provider_video_id,provider_status_url,status,usage_reservation_id,quota_seconds").eq("id", videoId).eq("user_id", userId).single();
       if (error || !video?.provider_status_url) return json({ error: "Vídeo não encontrado." }, 404);
       const statusResult = await providerJson(safeStatusUrl(video.provider_status_url), { method: "GET", headers: { authorization: apiHeaders.authorization, accept: "application/json" } });
       const status = String(statusResult.status ?? "").toLowerCase();
