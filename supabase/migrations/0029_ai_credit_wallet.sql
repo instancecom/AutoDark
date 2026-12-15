@@ -103,7 +103,7 @@ begin
   update public.api_credit_wallets
     set balance=greatest(0,balance+(coalesce(v_allowance,0)-allowance)),
         allowance=coalesce(v_allowance,0),plan=v_plan,updated_at=now()
-    where user_id=p_user_id and usage_month=v_month and plan<>v_plan;
+    where user_id=p_user_id and usage_month=v_month and (plan<>v_plan or allowance<>coalesce(v_allowance,0));
   select * into v_wallet from public.api_credit_wallets where user_id=p_user_id and usage_month=v_month for update;
   select credit_cost_per_unit into v_cost from public.api_usage_limits
     where provider=p_provider and feature=p_feature and plan=v_plan;
@@ -207,7 +207,7 @@ begin
   update public.api_credit_wallets
     set balance=greatest(0,balance+(coalesce(v_allowance,0)-allowance)),
         allowance=coalesce(v_allowance,0),plan=v_plan,updated_at=now()
-    where user_id=v_user and usage_month=v_month and plan<>v_plan;
+    where user_id=v_user and usage_month=v_month and (plan<>v_plan or allowance<>coalesce(v_allowance,0));
   select * into v_wallet from public.api_credit_wallets where user_id=v_user and usage_month=v_month;
   return jsonb_build_object(
     'plan',v_wallet.plan,'allowance',v_wallet.allowance,'balance',v_wallet.balance,
