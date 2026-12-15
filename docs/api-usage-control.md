@@ -39,7 +39,7 @@ Na área **Organização → Meu plano**, a conta administradora vê:
 - custo unitário e orçamento mensal por recurso, com edição;
 - atividade recente por usuário.
 
-O custo unitário deve ser informado em reais por unidade (token, segundo, solicitação ou destinatário). O orçamento mensal igual a zero significa que o teto global daquele recurso está desativado. Configure os custos reais dos provedores antes de confiar no cálculo financeiro ou no bloqueio global de orçamento.
+O custo deve ser informado em reais por 1.000 tokens para Groq e por unidade (segundo, solicitação ou destinatário) para os demais serviços. O orçamento mensal igual a zero significa que o teto global daquele recurso está desativado. O painel exibe alertas visuais em 70%, 85% e 100%. Configure os custos reais dos provedores antes de confiar no cálculo financeiro ou no bloqueio global de orçamento.
 
 ## Segurança e contabilização
 
