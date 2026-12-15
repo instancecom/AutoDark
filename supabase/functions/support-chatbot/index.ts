@@ -66,9 +66,11 @@ Deno.serve(async (req) => {
     if(!groqKey) return json({error:"O atendimento está temporariamente indisponível."},503);
     const context=(knowledge??[]).map((item:any)=>"## "+item.title+"\n"+item.content).join("\n\n").slice(0,24000);
     const chatbotMaxTokens = 600;
+    const historyCharacters = (history ?? []).reduce((total: number, item: any) => total + String(item.content ?? "").length, 0);
+    const reservedTokens = chatbotMaxTokens + Math.ceil((context.length + historyCharacters + 1500) / 3.5);
     const usageReservation = await db.rpc("reserve_api_usage", {
       p_user_id: bot.user_id, p_provider: "groq", p_feature: "chatbot_messages",
-      p_quantity: chatbotMaxTokens, p_unit: "tokens", p_idempotency_key: "groq-chatbot:" + crypto.randomUUID(),
+      p_quantity: reservedTokens, p_unit: "tokens", p_idempotency_key: "groq-chatbot:" + crypto.randomUUID(),
     });
     if (usageReservation.error) throw new Error("Não foi possível validar o limite mensal do chatbot.");
     if (!usageReservation.data?.allowed) return json({ error: "O limite mensal de mensagens com IA deste chatbot foi atingido." }, 429);
