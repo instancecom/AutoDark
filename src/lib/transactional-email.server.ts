@@ -16,7 +16,7 @@ export async function sendTransactionalEmail(input: SendTransactionalEmailInput)
   const appUrlValue = process.env["EMAIL_APP_URL"];
   if (!apiKey || !from || !appUrlValue) {
     console.warn("transactional_email_not_configured", { kind: input.kind });
-    return { ok: false as const, reason: "not_configured" };
+    throw new Error("E-mail transacional não configurado: verifique RESEND_API_KEY, EMAIL_FROM e EMAIL_APP_URL.");
   }
 
   let appUrl: URL;
@@ -25,7 +25,7 @@ export async function sendTransactionalEmail(input: SendTransactionalEmailInput)
     if (appUrl.protocol !== "https:") throw new Error("HTTPS required");
   } catch {
     console.error("transactional_email_invalid_app_url");
-    return { ok: false as const, reason: "invalid_app_url" };
+    throw new Error("EMAIL_APP_URL inválida: informe uma URL HTTPS.");
   }
 
   const subjectByKind: Record<TransactionalEmailKind, string> = {
