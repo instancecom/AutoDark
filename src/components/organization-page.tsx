@@ -46,7 +46,12 @@ export function OrganizationPage({ data }: { data: WorkspaceData }) {
   const [draftPlatform, setDraftPlatform] = useState("both");
   const [draftDue, setDraftDue] = useState("");
   const [savingDraft, setSavingDraft] = useState(false);
-  const [calendarWeek, setCalendarWeek] = useState(0);\n  const [apiOverview, setApiOverview] = useState<any>(null);\n  const [apiOverviewLoading, setApiOverviewLoading] = useState(false);\n  const [apiOverviewError, setApiOverviewError] = useState("");\n  const [apiLimitDrafts, setApiLimitDrafts] = useState<Record<string, string>>({});\n  const [apiCostDrafts, setApiCostDrafts] = useState<Record<string, { unitCost: string; budget: string }>>({});
+  const [calendarWeek, setCalendarWeek] = useState(0);
+  const [apiOverview, setApiOverview] = useState<any>(null);
+  const [apiOverviewLoading, setApiOverviewLoading] = useState(false);
+  const [apiOverviewError, setApiOverviewError] = useState("");
+  const [apiLimitDrafts, setApiLimitDrafts] = useState<Record<string, string>>({});
+  const [apiCostDrafts, setApiCostDrafts] = useState<Record<string, { unitCost: string; budget: string }>>({});
 
   async function loadExtras() {
     setLoadingExtra(true);
@@ -120,7 +125,49 @@ export function OrganizationPage({ data }: { data: WorkspaceData }) {
 
   const profile = data.profile as (NonNullable<typeof data.profile> & { plan?: string; subscription_status?: string }) | null;
   const paid = profile?.plan === "complete" && ["active", "trialing"].includes(profile.subscription_status ?? "");
-  const admin = Boolean(data.isAdmin);\n\n  useEffect(() => {\n    if (!admin || tab !== "usage") return;\n    let cancelled = false;\n    setApiOverviewLoading(true);\n    setApiOverviewError("");\n    void supabase.rpc("admin_api_usage_overview" as any).then(({ data: overview, error }) => {\n      if (cancelled) return;\n      if (error) setApiOverviewError("Não foi possível carregar o consumo das APIs.");\n      else setApiOverview(overview);\n      setApiOverviewLoading(false);\n    });\n    return () => { cancelled = true; };\n  }, [admin, tab]);\n\n  async function saveApiLimit(item: any) {\n    const key = [item.provider, item.feature, item.plan].join(":");\n    const value = Number(apiLimitDrafts[key] ?? item.monthly_limit);\n    if (!Number.isFinite(value) || value < 0) { toast.error("Informe um limite válido."); return; }\n    const { error } = await supabase.from("api_usage_limits" as any).update({ monthly_limit: value, updated_at: new Date().toISOString() }).eq("provider", item.provider).eq("feature", item.feature).eq("plan", item.plan);\n    if (error) { toast.error("Não foi possível salvar o limite."); return; }\n    toast.success("Limite atualizado.");\n    const { data: overview } = await supabase.rpc("admin_api_usage_overview" as any);\n    if (overview) setApiOverview(overview);\n  }\n\n  async function saveApiCost(item: any) {\n    const key = [item.provider, item.feature].join(":");\n    const draft = apiCostDrafts[key] ?? { unitCost: String(item.unit_cost_brl), budget: String(item.monthly_budget_brl) };\n    const unitCost = Number(draft.unitCost);\n    const budget = Number(draft.budget);\n    if (!Number.isFinite(unitCost) || unitCost < 0 || !Number.isFinite(budget) || budget < 0) { toast.error("Informe valores válidos."); return; }\n    const { error } = await supabase.from("api_cost_settings" as any).update({ unit_cost_brl: unitCost, monthly_budget_brl: budget, updated_at: new Date().toISOString() }).eq("provider", item.provider).eq("feature", item.feature);\n    if (error) { toast.error("Não foi possível salvar os custos."); return; }\n    toast.success("Custos e orçamento atualizados.");\n    const { data: overview } = await supabase.rpc("admin_api_usage_overview" as any);\n    if (overview) setApiOverview(overview);\n  }
+  const admin = Boolean(data.isAdmin);
+
+  useEffect(() => {
+    if (!admin || tab !== "usage") return;
+    let cancelled = false;
+    setApiOverviewLoading(true);
+    setApiOverviewError("");
+    void supabase.rpc("admin_api_usage_overview" as any).then(({ data: overview, error }) => {
+      if (cancelled) return;
+      if (error) setApiOverviewError("Não foi possível carregar o consumo das APIs.");
+      else setApiOverview(overview);
+      setApiOverviewLoading(false);
+    });
+    return () => { cancelled = true; };
+  }, [admin, tab]);
+
+  async function saveApiLimit(item: any) {
+    const key = [item.provider, item.feature, item.plan].join(":");
+    const value = Number(apiLimitDrafts[key] ?? item.monthly_limit);
+    if (!Number.isFinite(value) || value < 0) { toast.error("Informe um limite válido."); return; }
+    const { error } = await supabase.from("api_usage_limits" as any)
+      .update({ monthly_limit: value, updated_at: new Date().toISOString() })
+      .eq("provider", item.provider).eq("feature", item.feature).eq("plan", item.plan);
+    if (error) { toast.error("Não foi possível salvar o limite."); return; }
+    toast.success("Limite atualizado.");
+    const { data: overview } = await supabase.rpc("admin_api_usage_overview" as any);
+    if (overview) setApiOverview(overview);
+  }
+
+  async function saveApiCost(item: any) {
+    const key = [item.provider, item.feature].join(":");
+    const draft = apiCostDrafts[key] ?? { unitCost: String(item.unit_cost_brl), budget: String(item.monthly_budget_brl) };
+    const unitCost = Number(draft.unitCost);
+    const budget = Number(draft.budget);
+    if (!Number.isFinite(unitCost) || unitCost < 0 || !Number.isFinite(budget) || budget < 0) { toast.error("Informe valores válidos."); return; }
+    const { error } = await supabase.from("api_cost_settings" as any)
+      .update({ unit_cost_brl: unitCost, monthly_budget_brl: budget, updated_at: new Date().toISOString() })
+      .eq("provider", item.provider).eq("feature", item.feature);
+    if (error) { toast.error("Não foi possível salvar os custos."); return; }
+    toast.success("Custos e orçamento atualizados.");
+    const { data: overview } = await supabase.rpc("admin_api_usage_overview" as any);
+    if (overview) setApiOverview(overview);
+  }
   const limits = { videos: paid || admin ? 500 : 20, frames: paid || admin ? Infinity : 1, accounts: paid || admin ? 5 : 1, destinations: paid || admin ? Infinity : 1, queue: paid || admin ? Infinity : 10 };
   const videoCount = data.videos.length;
   const frameCount = data.frames.length;
