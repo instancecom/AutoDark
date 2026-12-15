@@ -185,11 +185,11 @@ begin
   if coalesce(v_budget,0) > 0 then
     if (select coalesce(sum(estimated_cost_brl),0) from public.api_usage_records
         where provider=p_provider and feature=p_feature and usage_month=v_month)
-       + (select coalesce(sum(r.reserved_quantity * coalesce(c.unit_cost_brl,0)),0)
+       + (select coalesce(sum((r.reserved_quantity / case when r.unit='tokens' then 1000 else 1 end) * coalesce(c.unit_cost_brl,0)),0)
           from public.api_usage_reservations r left join public.api_cost_settings c
             on c.provider=r.provider and c.feature=r.feature
           where r.provider=p_provider and r.feature=p_feature and r.usage_month=v_month and r.status='reserved')
-       + (p_quantity * coalesce(v_cost,0)) > v_budget then
+       + ((p_quantity / case when p_unit='tokens' then 1000 else 1 end) * coalesce(v_cost,0)) > v_budget then
       return jsonb_build_object('allowed',false,'reason','platform_budget_reached','limit',v_limit,'used',v_used,'remaining',greatest(0,v_limit-v_used-v_reserved));
     end if;
   end if;
@@ -225,7 +225,7 @@ begin
 
   select unit_cost_brl into v_unit_cost from public.api_cost_settings
     where provider=v_reservation.provider and feature=v_reservation.feature;
-  v_cost := round(p_actual_quantity * coalesce(v_unit_cost,0),6);
+  v_cost := round((p_actual_quantity / case when v_reservation.unit='tokens' then 1000 else 1 end) * coalesce(v_unit_cost,0),6);
 
   insert into public.api_usage_records(user_id,reservation_id,provider,feature,unit,quantity,estimated_cost_brl,usage_month,idempotency_key)
     values(v_reservation.user_id,v_reservation.id,v_reservation.provider,v_reservation.feature,v_reservation.unit,p_actual_quantity,v_cost,v_reservation.usage_month,'settled:'||v_reservation.id::text)
