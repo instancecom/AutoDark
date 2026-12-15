@@ -7,7 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 import type { WorkspaceData } from "@/lib/workspace";
 
 type CreditHistory = { entry_type: string; amount: number; balance_after: number; description: string; created_at: string };
-type CreditWallet = { plan: string; allowance: number; balance: number; used: number; month: string; history: CreditHistory[] };
+type CreditWallet = { plan: string; allowance: number; balance: number; used: number; month: string; history: CreditHistory[]; costs?: Array<{provider:string;feature:string;unit:string;credit_cost_per_unit:number}> };
 
 function useCreditWallet(userId?: string) {
   const [wallet,setWallet] = useState<CreditWallet|null>(null);
@@ -25,6 +25,14 @@ function useCreditWallet(userId?: string) {
   return {wallet,loading,error,refresh:load};
 }
 
+export function CreditCostHint({feature,quantity=1}:{feature:string;quantity?:number}) {
+  const [cost,setCost] = useState<{rate:number;unit:string}|null>(null);
+  useEffect(()=>{let active=true;void supabase.rpc("get_my_api_credits" as any).then(({data,error})=>{if(!active||error||!data)return;const item=((data as CreditWallet).costs??[]).find(row=>row.feature===feature);if(item)setCost({rate:Number(item.credit_cost_per_unit),unit:item.unit});});return()=>{active=false;};},[feature]);
+  if(!cost) return null;
+  const amount=cost.rate*quantity;
+  const label=cost.unit==="tokens"?(cost.rate*1000).toLocaleString("pt-BR",{maximumFractionDigits:2})+" créditos / 1.000 tokens":cost.unit==="seconds"?cost.rate.toLocaleString("pt-BR",{maximumFractionDigits:2})+" créditos / segundo":cost.rate.toLocaleString("pt-BR",{maximumFractionDigits:2})+" créditos / operação";
+  return <span className="inline-flex items-center gap-1 text-xs text-muted-foreground"><Coins size={13}/>{cost.unit==="tokens"?label:amount.toLocaleString("pt-BR",{maximumFractionDigits:2})+" créditos"+(quantity>1?" · "+quantity+" unidades":"")}</span>;
+}
 export function CreditsSummary({userId}:{userId?:string}) {
   const {wallet,loading,error} = useCreditWallet(userId);
   const balance = Number(wallet?.balance??0);
