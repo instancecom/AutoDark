@@ -68,7 +68,13 @@ export const sendEmailCampaign = createServerFn({ method: "POST" })
       .eq("id", campaign.id).eq("user_id", context.userId).in("status", ["draft", "ready"]).select("id").maybeSingle();
     if (lockError || !locked) return { ok: false, error: "Esta campanha já foi iniciada. Atualize a página antes de tentar novamente." };
 
-    const usageReservation = await reserveApiUsage({ userId: context.userId, provider: "resend", feature: "email_marketing", quantity: recipients.length, unit: "recipients", idempotencyKey: `email-campaign:${campaign.id}` });
+    let usageReservation;
+    try {
+      usageReservation = await reserveApiUsage({ userId: context.userId, provider: "resend", feature: "email_marketing", quantity: recipients.length, unit: "recipients", idempotencyKey: `email-campaign:${campaign.id}` });
+    } catch {
+      await supabaseAdmin.from("email_campaigns" as any).update({ status: campaign.status }).eq("id", campaign.id).eq("user_id", context.userId);
+      return { ok: false, error: "Não foi possível validar o limite mensal de e-mail marketing. Nenhum envio foi iniciado." };
+    }
     if (!usageReservation.allowed) {
       await supabaseAdmin.from("email_campaigns" as any).update({ status: campaign.status }).eq("id", campaign.id).eq("user_id", context.userId);
       return { ok: false, error: apiUsageLimitMessage(usageReservation) };
