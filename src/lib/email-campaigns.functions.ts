@@ -79,6 +79,7 @@ export const sendEmailCampaign = createServerFn({ method: "POST" })
     }));
     const { error: tokenError } = await supabaseAdmin.from("email_unsubscribe_tokens" as any).insert(tokens);
     if (tokenError) {
+      await releaseApiUsage(usageReservation.reservation_id);
       await supabaseAdmin.from("email_campaigns" as any).update({ status: "failed" }).eq("id", campaign.id);
       return { ok: false, error: "Não foi possível preparar os links de descadastro. Nenhum e-mail foi enviado." };
     }
@@ -134,8 +135,11 @@ export const sendEmailCampaign = createServerFn({ method: "POST" })
         status: campaign.scheduled_at && new Date(campaign.scheduled_at).getTime() > Date.now() ? "scheduled" : "sent", sent_at: campaign.scheduled_at && new Date(campaign.scheduled_at).getTime() > Date.now() ? null : new Date().toISOString(), recipient_count: accepted,
       }).eq("id", campaign.id).eq("user_id", context.userId);
       if (finishError) throw new Error("Os e-mails foram aceitos pelo provedor, mas não foi possível atualizar o status da campanha. Não tente reenviar; atualize e confira o histórico.");
+      await settleApiUsage(usageReservation.reservation_id, accepted);
       return { ok: true, accepted, error: null };
     } catch (error) {
+      if (accepted > 0) await settleApiUsage(usageReservation.reservation_id, accepted);
+      else await releaseApiUsage(usageReservation.reservation_id);
       await supabaseAdmin.from("email_campaigns" as any).update({ status: "failed", accepted_count: accepted }).eq("id", campaign.id).eq("user_id", context.userId);
       return { ok: false, error: error instanceof Error ? error.message : "Falha ao enviar a campanha." };
     }
