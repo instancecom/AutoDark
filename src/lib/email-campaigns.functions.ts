@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { apiUsageLimitMessage, releaseApiUsage, reserveApiUsage, settleApiUsage } from "@/lib/api-usage.server";
 
 const campaignInput = z.object({ campaignId: z.string().uuid() });
 const escapeHtml = (value: string) => value.replace(/[&<>"']/g, (char) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[char] ?? char));
@@ -66,6 +67,12 @@ export const sendEmailCampaign = createServerFn({ method: "POST" })
       .update({ status: "sending", recipient_count: recipients.length, accepted_count: 0 })
       .eq("id", campaign.id).eq("user_id", context.userId).in("status", ["draft", "ready"]).select("id").maybeSingle();
     if (lockError || !locked) return { ok: false, error: "Esta campanha já foi iniciada. Atualize a página antes de tentar novamente." };
+
+    const usageReservation = await reserveApiUsage({ userId: context.userId, provider: "resend", feature: "email_marketing", quantity: recipients.length, unit: "recipients", idempotencyKey: `email-campaign:${campaign.id}` });
+    if (!usageReservation.allowed) {
+      await supabaseAdmin.from("email_campaigns" as any).update({ status: campaign.status }).eq("id", campaign.id).eq("user_id", context.userId);
+      return { ok: false, error: apiUsageLimitMessage(usageReservation) };
+    }
 
     const tokens = recipients.map((contact: { id: string }) => ({
       token: crypto.randomUUID(), user_id: context.userId, contact_id: contact.id,
