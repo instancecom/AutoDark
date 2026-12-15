@@ -276,6 +276,11 @@ begin
     'recent',(select coalesce(jsonb_agg(row_to_json(x)),'[]'::jsonb) from (
       select r.user_id,r.provider,r.feature,r.unit,r.quantity,r.estimated_cost_brl,r.created_at
       from public.api_usage_records r where r.usage_month=v_month order by r.created_at desc limit 50
+    ) x),
+    'top_users',(select coalesce(jsonb_agg(row_to_json(x)),'[]'::jsonb) from (
+      select r.user_id,sum(r.estimated_cost_brl) as estimated_cost_brl,sum(r.quantity) as total_quantity,count(*) as operations
+      from public.api_usage_records r where r.usage_month=v_month
+      group by r.user_id order by sum(r.estimated_cost_brl) desc,sum(r.quantity) desc limit 10
     ) x)
   );
 end;
