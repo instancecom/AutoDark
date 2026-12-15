@@ -84,7 +84,7 @@ export function AuthForm() {
     try {
       if (mode === "signup") {
         if (password !== form.get("confirm")) throw new Error("As senhas não coincidem.");
-        const { error } = await supabase.auth.signUp({
+        const { data, error } = await supabase.auth.signUp({
           email,
           password,
           options: {
