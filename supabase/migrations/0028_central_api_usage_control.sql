@@ -83,7 +83,7 @@ grant all on public.api_usage_limits, public.api_cost_settings, public.api_usage
 -- Initial limits are deliberately conservative and can be adjusted by the AutoDark admin.
 insert into public.api_usage_limits(provider,feature,plan,monthly_limit,unit) values
   ('higgsfield','video_generation','free',5,'seconds'),
-  ('higgsfield','video_generation','complete',15,'seconds'),
+  ('higgsfield','video_generation','complete',15,'seconds'),\n  ('higgsfield','character_generation','free',10,'requests'),\n  ('higgsfield','character_generation','complete',50,'requests'),
   ('groq','script_generation','free',10000,'tokens'),
   ('groq','script_generation','complete',100000,'tokens'),
   ('groq','caption_variations','free',0,'tokens'),
@@ -95,7 +95,7 @@ insert into public.api_usage_limits(provider,feature,plan,monthly_limit,unit) va
 on conflict(provider,feature,plan) do nothing;
 
 insert into public.api_cost_settings(provider,feature,unit_cost_brl,monthly_budget_brl) values
-  ('higgsfield','video_generation',0,0),
+  ('higgsfield','video_generation',0,0),\n  ('higgsfield','character_generation',0,0),
   ('groq','script_generation',0,0),
   ('groq','caption_variations',0,0),
   ('groq','chatbot_messages',0,0),
