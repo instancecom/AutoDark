@@ -128,9 +128,10 @@ Deno.serve(async (request) => {
       if (productName.length < 2 || productDescription.length < 10) return json({ error: "Informe o nome e os detalhes do produto." }, 400);
 
       const scriptMaxTokens = 450;
+      const scriptReservedTokens = scriptMaxTokens + Math.ceil((productName.length + productDescription.length + tone.length + 600) / 3.5);
       const scriptUsage = await admin.rpc("reserve_api_usage", {
         p_user_id: userId, p_provider: "groq", p_feature: "script_generation",
-        p_quantity: scriptMaxTokens, p_unit: "tokens", p_idempotency_key: "groq-script:" + crypto.randomUUID(),
+        p_quantity: scriptReservedTokens, p_unit: "tokens", p_idempotency_key: "groq-script:" + crypto.randomUUID(),
       });
       if (scriptUsage.error) throw new Error("Não foi possível validar seu limite de IA.");
       if (!scriptUsage.data?.allowed) return json({ error: "Você atingiu seu limite mensal de roteiros com IA." }, 403);
