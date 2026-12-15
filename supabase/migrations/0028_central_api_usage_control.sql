@@ -136,13 +136,13 @@ begin
   select lower(coalesce(u.email,'')) = 'instance.com@gmail.com'
     into v_admin from auth.users u where u.id = p_user_id;
   if coalesce(v_admin,false) then
-    return jsonb_build_object('allowed',true,'admin',true,'reservation_id',null,'limit',-1,'used',0,'remaining',-1);
-  end if;
-
-  select p.plan,p.subscription_status into v_plan,v_status
-    from public.profiles p where p.id = p_user_id;
-  if coalesce(v_plan,'free') <> 'complete' or coalesce(v_status,'free') not in ('active','trialing') then
-    v_plan := 'free';
+    v_plan := 'complete';
+  else
+    select p.plan,p.subscription_status into v_plan,v_status
+      from public.profiles p where p.id = p_user_id;
+    if coalesce(v_plan,'free') <> 'complete' or coalesce(v_status,'free') not in ('active','trialing') then
+      v_plan := 'free';
+    end if;
   end if;
 
   perform pg_advisory_xact_lock(hashtext(p_user_id::text || ':' || p_provider || ':' || p_feature || ':' || v_month::text));
@@ -187,7 +187,7 @@ begin
     end if;
   end if;
 
-  if v_used + v_reserved + p_quantity > v_limit then
+  if not coalesce(v_admin,false) and v_used + v_reserved + p_quantity > v_limit then
     return jsonb_build_object('allowed',false,'reason','monthly_limit_reached','limit',v_limit,'used',v_used,'remaining',greatest(0,v_limit-v_used-v_reserved));
   end if;
 
@@ -195,7 +195,7 @@ begin
     values(p_user_id,p_provider,p_feature,p_unit,p_quantity,v_month,p_idempotency_key)
     returning * into v_reservation;
 
-  return jsonb_build_object('allowed',true,'reservation_id',v_reservation.id,'limit',v_limit,'used',v_used,'reserved',v_reserved+p_quantity,'remaining',greatest(0,v_limit-v_used-v_reserved-p_quantity));
+  return jsonb_build_object('allowed',true,'admin',coalesce(v_admin,false),'reservation_id',v_reservation.id,'limit',case when coalesce(v_admin,false) then -1 else v_limit end,'used',v_used,'reserved',v_reserved+p_quantity,'remaining',case when coalesce(v_admin,false) then -1 else greatest(0,v_limit-v_used-v_reserved-p_quantity) end);
 end;
 $$;
 
