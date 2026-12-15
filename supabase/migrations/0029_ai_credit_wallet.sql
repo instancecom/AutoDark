@@ -187,11 +187,17 @@ declare
   v_plan text := 'free';
   v_status text := 'free';
   v_allowance integer := 0;
+  v_admin boolean := false;
   v_wallet public.api_credit_wallets%rowtype;
 begin
   if v_user is null then raise exception 'Não autenticado.'; end if;
-  select plan,subscription_status into v_plan,v_status from public.profiles where id=v_user;
-  if coalesce(v_plan,'free') <> 'complete' or coalesce(v_status,'free') not in ('active','trialing') then v_plan := 'free'; end if;
+  select lower(coalesce(email,''))='instance.com@gmail.com' into v_admin from auth.users where id=v_user;
+  if coalesce(v_admin,false) then
+    v_plan := 'complete';
+  else
+    select plan,subscription_status into v_plan,v_status from public.profiles where id=v_user;
+    if coalesce(v_plan,'free') <> 'complete' or coalesce(v_status,'free') not in ('active','trialing') then v_plan := 'free'; end if;
+  end if;
   select monthly_credits into v_allowance from public.api_credit_plan_allowances where plan=v_plan;
   insert into public.api_credit_wallets(user_id,usage_month,plan,allowance,balance)
     values(v_user,v_month,v_plan,coalesce(v_allowance,0),coalesce(v_allowance,0))
