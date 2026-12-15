@@ -6,7 +6,7 @@ import * as React from "react";
 export type TransactionalEmailKind =
   | "welcome" | "subscription_activated" | "subscription_renewed"
   | "payment_late" | "subscription_canceled" | "subscription_paused"
-  | "subscription_resumed" | "refund" | "payment_failed";
+  | "subscription_resumed" | "refund" | "payment_failed" | "chargeback";
 
 export type TransactionalEmailProps = {
   kind: TransactionalEmailKind;
@@ -25,6 +25,7 @@ const content: Record<TransactionalEmailKind, { preview: string; title: string; 
   subscription_paused: { preview: "Sua assinatura foi pausada.", title: "Assinatura pausada", message: "Sua assinatura foi pausada conforme solicitado ou informado pelo provedor.", detail: "Você pode consultar a situação atual no painel da sua conta.", cta: "Ver minha conta" },
   subscription_resumed: { preview: "Sua assinatura foi retomada.", title: "Que bom ter você de volta!", message: "Sua assinatura foi reativada e seu acesso está novamente disponível.", detail: "Continue de onde parou no seu workspace.", cta: "Acessar minha conta" },
   refund: { preview: "Seu reembolso foi registrado.", title: "Reembolso confirmado", message: "Recebemos a confirmação do reembolso da sua compra.", detail: "O prazo para o valor aparecer depende do meio de pagamento e da instituição financeira.", cta: "Acessar minha conta" },
+  chargeback: { preview: "Identificamos uma contestação de pagamento.", title: "Contestação de pagamento", message: "O provedor informou uma contestação relacionada à sua assinatura AutoDark.", detail: "Seu acesso pode ter sido alterado. Entre em contato com nosso suporte caso precise de ajuda.", cta: "Acessar minha conta" },
 };
 
 export function TransactionalEmail({ kind, name, appUrl, planName = "AutoDark Complete" }: TransactionalEmailProps) {
@@ -38,7 +39,7 @@ export function TransactionalEmail({ kind, name, appUrl, planName = "AutoDark Co
         <Container style={{ maxWidth: "560px", margin: "32px auto", padding: "0 16px" }}>
           <Section style={{ backgroundColor: "#ffffff", border: "1px solid #e8e8f0", borderRadius: "12px", padding: "28px 32px" }}>
             <Section style={{ marginBottom: "28px" }}>
-              <Img src={new URL("/autodark-logo.png", appUrl).toString()} alt="AutoDark" width="132" style={{ display: "block", height: "auto" }} />
+              <Img src={new URL("/autodark-logo.svg", appUrl).toString()} alt="AutoDark" width="132" style={{ display: "block", height: "auto" }} />
             </Section>
             <Text style={{ color: "#77758c", fontSize: "12px", letterSpacing: "1.2px", fontWeight: 700, margin: "0 0 10px" }}>AUTODARK · CONTA E ASSINATURA</Text>
             <Heading as="h1" style={{ color: "#242139", fontSize: "26px", lineHeight: "1.25", letterSpacing: "-0.6px", margin: "0 0 18px" }}>{item.title}</Heading>
