@@ -7,7 +7,7 @@ export const getWorkspace = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .inputValidator(z.object({
     channelId: z.string().uuid().optional(),
-    includeMedia: z.enum(["videos", "frames", "both"]).optional(),
+    includeMedia: z.enum(["videos", "frames", "publication-metadata", "both"]).optional(),
   }).optional())
   .handler(async ({ context, data }) => {
     const db = context.supabase;
@@ -51,6 +51,17 @@ export const getWorkspace = createServerFn({ method: "GET" })
       if (!url) throw new Error("Não foi possível abrir um dos arquivos.");
       return { ...item, url };
     };
+
+    if (data?.includeMedia === "publication-metadata") {
+      // Publications only displays the associated video name; do not fetch
+      // storage paths or generate signed URLs for this screen.
+      const { data: videos, error } = await (db.from("videos" as any)
+        .select("id, name")
+        .eq("user_id", context.userId) as any)
+        [channelId ? "eq" : "is"]("channel_id", channelId);
+      if (error) throw new Error("Não foi possível carregar os dados dos vídeos. Tente novamente.");
+      videoRows = videos ?? [];
+    }
 
     if (includeVideos) {
       const { data: videos, error } = await (db.from("videos" as any).select("*").eq("user_id", context.userId) as any)
