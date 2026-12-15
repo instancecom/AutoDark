@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { apiUsageLimitMessage, releaseApiUsage, reserveApiUsage, settleApiUsage } from "@/lib/api-usage.server";
 
 const campaignInput = z.object({ campaignId: z.string().uuid() });
 const escapeHtml = (value: string) => value.replace(/[&<>"']/g, (char) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[char] ?? char));
@@ -67,11 +68,24 @@ export const sendEmailCampaign = createServerFn({ method: "POST" })
       .eq("id", campaign.id).eq("user_id", context.userId).in("status", ["draft", "ready"]).select("id").maybeSingle();
     if (lockError || !locked) return { ok: false, error: "Esta campanha já foi iniciada. Atualize a página antes de tentar novamente." };
 
+    let usageReservation;
+    try {
+      usageReservation = await reserveApiUsage({ userId: context.userId, provider: "resend", feature: "email_marketing", quantity: recipients.length, unit: "recipients", idempotencyKey: `email-campaign:${campaign.id}` });
+    } catch {
+      await supabaseAdmin.from("email_campaigns" as any).update({ status: campaign.status }).eq("id", campaign.id).eq("user_id", context.userId);
+      return { ok: false, error: "Não foi possível validar o limite mensal de e-mail marketing. Nenhum envio foi iniciado." };
+    }
+    if (!usageReservation.allowed) {
+      await supabaseAdmin.from("email_campaigns" as any).update({ status: campaign.status }).eq("id", campaign.id).eq("user_id", context.userId);
+      return { ok: false, error: apiUsageLimitMessage(usageReservation) };
+    }
+
     const tokens = recipients.map((contact: { id: string }) => ({
       token: crypto.randomUUID(), user_id: context.userId, contact_id: contact.id,
     }));
     const { error: tokenError } = await supabaseAdmin.from("email_unsubscribe_tokens" as any).insert(tokens);
     if (tokenError) {
+      await releaseApiUsage(usageReservation.reservation_id);
       await supabaseAdmin.from("email_campaigns" as any).update({ status: "failed" }).eq("id", campaign.id);
       return { ok: false, error: "Não foi possível preparar os links de descadastro. Nenhum e-mail foi enviado." };
     }
@@ -109,10 +123,12 @@ export const sendEmailCampaign = createServerFn({ method: "POST" })
           console.error("email_campaign_provider_error", { status: response.status });
           throw new Error(response.status === 401 || response.status === 403 ? "A chave do Resend foi recusada." : "O provedor recusou o envio. Confira o domínio remetente e tente novamente.");
         }
+        // A 2xx response means the provider accepted this batch, even if tracking data is incomplete.
+        accepted += batch.length;
         const providerResult = await response.json().catch(() => ({})) as { id?: string; data?: Array<{ id?: string }> };
         const providerIds = isScheduled ? (providerResult.id ? [{ id: providerResult.id }] : []) : (providerResult.data ?? []);
         if (providerIds.length !== batch.length || providerIds.some(item => !item.id)) {
-          throw new Error("O provedor não retornou os identificadores de todos os e-mails. Confira o Resend antes de reenviar.");
+          throw new Error("O provedor aceitou a solicitação, mas não retornou todos os identificadores. Confira o Resend antes de reenviar.");
         }
         const recipientRows = recipients.slice(offset, offset + chunkSize).map((contact: { id: string }, index: number) => ({
           user_id: context.userId, campaign_id: campaign.id, contact_id: contact.id,
@@ -120,15 +136,17 @@ export const sendEmailCampaign = createServerFn({ method: "POST" })
         }));
         const { error: recipientSaveError } = await supabaseAdmin.from("email_campaign_recipients" as any).upsert(recipientRows, { onConflict: "provider_email_id" });
         if (recipientSaveError) throw new Error("Os e-mails foram aceitos, mas não foi possível registrar o rastreamento. Não reenvie esta campanha.");
-        accepted += batch.length;
         await supabaseAdmin.from("email_campaigns" as any).update({ accepted_count: accepted }).eq("id", campaign.id).eq("user_id", context.userId);
       }
       const { error: finishError } = await supabaseAdmin.from("email_campaigns" as any).update({
         status: campaign.scheduled_at && new Date(campaign.scheduled_at).getTime() > Date.now() ? "scheduled" : "sent", sent_at: campaign.scheduled_at && new Date(campaign.scheduled_at).getTime() > Date.now() ? null : new Date().toISOString(), recipient_count: accepted,
       }).eq("id", campaign.id).eq("user_id", context.userId);
       if (finishError) throw new Error("Os e-mails foram aceitos pelo provedor, mas não foi possível atualizar o status da campanha. Não tente reenviar; atualize e confira o histórico.");
+      await settleApiUsage(usageReservation.reservation_id, accepted);
       return { ok: true, accepted, error: null };
     } catch (error) {
+      if (accepted > 0) await settleApiUsage(usageReservation.reservation_id, accepted);
+      else await releaseApiUsage(usageReservation.reservation_id);
       await supabaseAdmin.from("email_campaigns" as any).update({ status: "failed", accepted_count: accepted }).eq("id", campaign.id).eq("user_id", context.userId);
       return { ok: false, error: error instanceof Error ? error.message : "Falha ao enviar a campanha." };
     }

@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Link, useLocation, useNavigate, useRouter } from '@tanstack/react-router';
 import { useQueryClient } from '@tanstack/react-query';
-import { LayoutDashboard, Clapperboard, Scan, CalendarDays, Send, Settings, BarChart3, Search, Bell, Zap, Menu, PanelsTopLeft, LogOut, ArrowUpRight, Instagram, Youtube, Music2, Clock, Plus, ArrowRight, Film, X, ChevronLeft, ChevronRight, Keyboard, ChevronDown, CheckCircle2, AlertTriangle, CalendarClock, MessageCircle, Sun, Moon, Mail, Bot, Workflow, Link2, Sparkles } from 'lucide-react';
+import { LayoutDashboard, Clapperboard, Scan, CalendarDays, Send, Settings, BarChart3, Search, Bell, Zap, Menu, PanelsTopLeft, LogOut, ArrowUpRight, Instagram, Youtube, Music2, Clock, Plus, ArrowRight, Film, X, ChevronLeft, ChevronRight, Keyboard, ChevronDown, CheckCircle2, AlertTriangle, CalendarClock, MessageCircle, Sun, Moon, Mail, Bot, Workflow, Link2, Sparkles, Coins } from 'lucide-react';
 import { useRef } from 'react';
+import { CreditsSummary } from '@/components/credit-widgets';
 import { Button } from '@/components/ui/button';
 import { supabase } from '@/integrations/supabase/client';
 import type { WorkspaceData } from '@/lib/workspace';
@@ -19,6 +20,7 @@ const navigationGroups = [
       { to: '/schedule', label: 'Calendário geral', icon: CalendarDays },
       { to: '/studio', label: 'Estúdio de conteúdo', icon: Film },
       { to: '/ai-influencers', label: 'Influenciadores IA', icon: Sparkles },
+      { to: '/credits', label: 'Créditos de IA', icon: Coins },
     ],
   },
   {
@@ -91,6 +93,21 @@ export function WorkspaceShell({ children, data }: { children: ReactNode; data?:
   const [searchTerm,setSearchTerm] = useState('');
   const [searchResults,setSearchResults] = useState<Array<{label:string;detail:string;to:string}>>([]);
   const [notificationsOpen,setNotificationsOpen] = useState(false);
+  const [creditBalance,setCreditBalance] = useState<number|null>(null);
+  useEffect(() => {
+    if (!data?.userId) { setCreditBalance(null); return; }
+    let active = true;
+    const loadCredits = async () => {
+      const {data: wallet,error} = await supabase.rpc("get_my_api_credits" as any);
+      if (active && !error && wallet) setCreditBalance(Number((wallet as any).balance ?? 0));
+    };
+    void loadCredits();
+    const refresh = () => { void loadCredits(); };
+    window.addEventListener("focus",refresh);
+    window.addEventListener("autodark:credits-updated",refresh);
+    const timer = window.setInterval(refresh,30000);
+    return () => { active = false; window.removeEventListener("focus",refresh); window.removeEventListener("autodark:credits-updated",refresh); window.clearInterval(timer); };
+  },[data?.userId]);
   const [notifications,setNotifications] = useState<Array<{id:string;title:string;detail:string;date:string;to:string}>>([]);
   const path = useLocation().pathname;
   const navigate = useNavigate(); const qc = useQueryClient(); const router = useRouter();
@@ -167,7 +184,7 @@ export function WorkspaceShell({ children, data }: { children: ReactNode; data?:
         })}
       </nav>
       <div className="header-actions flex items-center gap-2">
-        {data ? <><Button variant="ghost" size="icon" title="Busca global" aria-label="Busca global" onClick={() => { setSearchOpen(true); setNotificationsOpen(false); }}><Search /></Button><Button variant="ghost" size="icon" title="Notificações" aria-label="Notificações" onClick={() => { setNotificationsOpen(v => !v); setSearchOpen(false); }} className="relative"><Bell />{notifications.length>0&&<span className="absolute right-1 top-1 h-2 w-2 rounded-full bg-destructive"/>}</Button><Button variant="ghost" size="icon" title={theme === 'dark' ? 'Ativar modo claro' : 'Ativar modo escuro'} aria-label={theme === 'dark' ? 'Ativar modo claro' : 'Ativar modo escuro'} onClick={toggleTheme}>{theme === 'dark' ? <Sun /> : <Moon />}</Button><Button variant="ghost" size="icon" title="Atalhos de teclado (Ctrl+/)" aria-label="Atalhos de teclado" onClick={() => setShortcutsOpen(true)}><Keyboard /></Button><Button variant="ghost" size="icon" title="Atualizar dados" aria-label="Atualizar dados" onClick={() => { void qc.invalidateQueries({ queryKey: ["workspace"] }); void router.invalidate(); }}><Clock /></Button><Button variant="ghost" size="icon" title="Sair da conta" aria-label="Sair da conta" onClick={logout}><LogOut /></Button><span className="avatar" title={name}>{name.slice(0,2).toUpperCase()}</span></> : <Button size="sm" asChild><Link to="/auth">Entrar <ArrowUpRight /></Link></Button>}
+        {data ? <><Button asChild variant="outline" size="sm" className="hidden sm:inline-flex"><Link to="/credits"><Coins size={15}/><span className="tabular-nums">{creditBalance===null?"Créditos":creditBalance.toLocaleString("pt-BR",{maximumFractionDigits:0})}</span></Link></Button><Button variant="ghost" size="icon" title="Busca global" aria-label="Busca global" onClick={() => { setSearchOpen(true); setNotificationsOpen(false); }}><Search /></Button><Button variant="ghost" size="icon" title="Notificações" aria-label="Notificações" onClick={() => { setNotificationsOpen(v => !v); setSearchOpen(false); }} className="relative"><Bell />{notifications.length>0&&<span className="absolute right-1 top-1 h-2 w-2 rounded-full bg-destructive"/>}</Button><Button variant="ghost" size="icon" title={theme === 'dark' ? 'Ativar modo claro' : 'Ativar modo escuro'} aria-label={theme === 'dark' ? 'Ativar modo claro' : 'Ativar modo escuro'} onClick={toggleTheme}>{theme === 'dark' ? <Sun /> : <Moon />}</Button><Button variant="ghost" size="icon" title="Atalhos de teclado (Ctrl+/)" aria-label="Atalhos de teclado" onClick={() => setShortcutsOpen(true)}><Keyboard /></Button><Button variant="ghost" size="icon" title="Atualizar dados" aria-label="Atualizar dados" onClick={() => { void qc.invalidateQueries({ queryKey: ["workspace"] }); void router.invalidate(); }}><Clock /></Button><Button variant="ghost" size="icon" title="Sair da conta" aria-label="Sair da conta" onClick={logout}><LogOut /></Button><span className="avatar" title={name}>{name.slice(0,2).toUpperCase()}</span></> : <Button size="sm" asChild><Link to="/auth">Entrar <ArrowUpRight /></Link></Button>}
       </div>
       <Button className="mobile-menu" variant="ghost" size="icon" aria-label={open ? 'Fechar menu' : 'Abrir menu'} onClick={() => setOpen(!open)}>{open ? <X/> : <Menu/>}</Button>
     </header>
@@ -190,7 +207,7 @@ export function WorkspaceShell({ children, data }: { children: ReactNode; data?:
           </div>}
         </div>;
       })}
-      {data && <div className="mobile-menu-tools"><div className="mobile-menu-profile"><span className="avatar">{name.slice(0,2).toUpperCase()}</span><strong>{name}</strong></div><Button variant="outline" size="sm" onClick={toggleTheme}>{theme === 'dark' ? <Sun size={16}/> : <Moon size={16}/>} {theme === 'dark' ? 'Modo claro' : 'Modo escuro'}</Button><Button variant="outline" size="sm" onClick={() => { setShortcutsOpen(true); setOpen(false); }}><Keyboard size={16}/> Atalhos</Button><Button variant="outline" size="sm" onClick={() => { void qc.invalidateQueries({ queryKey: ["workspace"] }); void router.invalidate(); setOpen(false); }}><Clock size={16}/> Atualizar</Button><Button variant="outline" size="sm" onClick={logout}><LogOut size={16}/> Sair</Button></div>}
+      {data && <div className="mobile-menu-tools"><Button asChild variant="outline" size="sm"><Link to="/credits"><Coins size={16}/> {creditBalance===null?"Créditos":creditBalance.toLocaleString("pt-BR",{maximumFractionDigits:0})+" créditos disponíveis"}</Link></Button><div className="mobile-menu-profile"><span className="avatar">{name.slice(0,2).toUpperCase()}</span><strong>{name}</strong></div><Button variant="outline" size="sm" onClick={toggleTheme}>{theme === 'dark' ? <Sun size={16}/> : <Moon size={16}/>} {theme === 'dark' ? 'Modo claro' : 'Modo escuro'}</Button><Button variant="outline" size="sm" onClick={() => { setShortcutsOpen(true); setOpen(false); }}><Keyboard size={16}/> Atalhos</Button><Button variant="outline" size="sm" onClick={() => { void qc.invalidateQueries({ queryKey: ["workspace"] }); void router.invalidate(); setOpen(false); }}><Clock size={16}/> Atualizar</Button><Button variant="outline" size="sm" onClick={logout}><LogOut size={16}/> Sair</Button></div>}
       {!data && <Button asChild className="w-full"><Link to="/auth">Entrar <ArrowUpRight/></Link></Button>}
     </nav>}
     <main className="content">{children}</main>
@@ -335,6 +352,8 @@ export function Dashboard({ data }: { data?: WorkspaceData }) {
         <Button asChild variant="outline" size="lg"><Link to={data ? '/schedule' : '/auth'} search={{ channel: data?.channelId ?? undefined }}><CalendarDays/> Ver agenda</Link></Button>
       </div>
     </section>
+
+    {data?.userId && <div className="page"><CreditsSummary userId={data.userId}/></div>}
 
     <section className="ops-metrics" aria-label="Indicadores gerais">
       <article className="ops-metric">

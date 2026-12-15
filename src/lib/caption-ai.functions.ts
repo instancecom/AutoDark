@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { apiUsageLimitMessage, releaseApiUsage, reserveApiUsage, settleApiUsage } from "@/lib/api-usage.server";
 
 const inputSchema = z.object({
   caption: z.string().trim().min(1).max(4000),
@@ -27,6 +28,11 @@ export const generateCaptionVariations = createServerFn({ method: "POST" })
       .map((name, index) => `${index + 1}. ${name || `Vídeo ${index + 1}`}`)
       .join("\n");
 
+    const maxTokens = Math.min(6000, data.count * 180);
+    const reservedTokens = maxTokens + Math.ceil((data.caption.length + videoList.length + 2000) / 3.5);
+    const reservation = await reserveApiUsage({ userId: context.userId, provider: "groq", feature: "caption_variations", quantity: reservedTokens, unit: "tokens" });
+    if (!reservation.allowed) return { variations: null, error: apiUsageLimitMessage(reservation) };
+
     const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
       method: "POST",
       headers: {
@@ -36,7 +42,7 @@ export const generateCaptionVariations = createServerFn({ method: "POST" })
       body: JSON.stringify({
         model,
         temperature: 0.85,
-        max_tokens: Math.min(6000, data.count * 180),
+        max_tokens: maxTokens,
         response_format: { type: "json_object" },
         messages: [
           {
@@ -60,6 +66,7 @@ export const generateCaptionVariations = createServerFn({ method: "POST" })
     });
 
     if (!response.ok) {
+      await releaseApiUsage(reservation.reservation_id);
       if (response.status === 401 || response.status === 403) {
         return { variations: null, error: "A Groq recusou a chave configurada. Confira GROQ_API_KEY." };
       }
@@ -71,6 +78,8 @@ export const generateCaptionVariations = createServerFn({ method: "POST" })
     }
 
     const payload: unknown = await response.json();
+    const actualTokens = Number((payload as { usage?: { total_tokens?: number } })?.usage?.total_tokens ?? maxTokens);
+    await settleApiUsage(reservation.reservation_id, actualTokens);
     const responseSchema = z.object({
       choices: z.array(z.object({
         message: z.object({ content: z.string().nullable() }),
