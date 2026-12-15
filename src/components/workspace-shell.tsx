@@ -81,6 +81,7 @@ export function WorkspaceShell({ children, data }: { children: ReactNode; data?:
   const [shortcutsOpen,setShortcutsOpen] = useState(false);
   const [searchOpen,setSearchOpen] = useState(false);
   const [searchTerm,setSearchTerm] = useState('');
+  const [debouncedSearchTerm,setDebouncedSearchTerm] = useState('');
   const [searchResults,setSearchResults] = useState<Array<{label:string;detail:string;to:string}>>([]);
   const [notificationsOpen,setNotificationsOpen] = useState(false);
   const [notifications,setNotifications] = useState<Array<{id:string;title:string;detail:string;date:string;to:string}>>([]);
@@ -89,8 +90,12 @@ export function WorkspaceShell({ children, data }: { children: ReactNode; data?:
   const path = useLocation().pathname;
   const navigate = useNavigate(); const qc = useQueryClient(); const router = useRouter();
   useEffect(() => {
-    if (!data?.userId || !searchOpen || searchTerm.trim().length < 2) { setSearchResults([]); return; }
-    let active = true; const term = searchTerm.trim();
+    const timeout = window.setTimeout(() => setDebouncedSearchTerm(searchTerm), 250);
+    return () => window.clearTimeout(timeout);
+  }, [searchTerm]);
+  useEffect(() => {
+    if (!data?.userId || !searchOpen || debouncedSearchTerm.trim().length < 2) { setSearchResults([]); return; }
+    let active = true; const term = debouncedSearchTerm.trim();
     void Promise.all([
       supabase.from("videos" as any).select("id,name").eq("user_id",data.userId).ilike("name","%"+term+"%").limit(5),
       supabase.from("telegram_destinations" as any).select("id,title").eq("user_id",data.userId).ilike("title","%"+term+"%").limit(5),
@@ -103,7 +108,7 @@ export function WorkspaceShell({ children, data }: { children: ReactNode; data?:
       ...(campaigns.data??[]).map((v:any)=>({label:v.name,detail:v.subject,to:"/email-campaigns"})),
     ]); });
     return () => { active = false; };
-  }, [data?.userId,searchOpen,searchTerm]);
+  }, [data?.userId,searchOpen,debouncedSearchTerm]);
 
   async function toggleNotifications() {
     const nextOpen = !notificationsOpen;
