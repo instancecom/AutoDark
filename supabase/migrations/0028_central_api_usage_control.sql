@@ -58,6 +58,10 @@ create index if not exists api_usage_records_month_idx
 create index if not exists api_usage_records_user_month_idx
   on public.api_usage_records(user_id, usage_month);
 
+-- Link asynchronous Higgsfield video jobs to their reserved quota.
+alter table public.ai_influencer_videos
+  add column if not exists usage_reservation_id uuid references public.api_usage_reservations(id) on delete set null;
+
 alter table public.api_usage_limits enable row level security;
 alter table public.api_cost_settings enable row level security;
 alter table public.api_usage_reservations enable row level security;
@@ -83,7 +87,9 @@ grant all on public.api_usage_limits, public.api_cost_settings, public.api_usage
 -- Initial limits are deliberately conservative and can be adjusted by the AutoDark admin.
 insert into public.api_usage_limits(provider,feature,plan,monthly_limit,unit) values
   ('higgsfield','video_generation','free',5,'seconds'),
-  ('higgsfield','video_generation','complete',15,'seconds'),\n  ('higgsfield','character_generation','free',10,'requests'),\n  ('higgsfield','character_generation','complete',50,'requests'),
+  ('higgsfield','video_generation','complete',15,'seconds'),
+  ('higgsfield','character_generation','free',10,'requests'),
+  ('higgsfield','character_generation','complete',50,'requests'),
   ('groq','script_generation','free',10000,'tokens'),
   ('groq','script_generation','complete',100000,'tokens'),
   ('groq','caption_variations','free',0,'tokens'),
@@ -95,7 +101,8 @@ insert into public.api_usage_limits(provider,feature,plan,monthly_limit,unit) va
 on conflict(provider,feature,plan) do nothing;
 
 insert into public.api_cost_settings(provider,feature,unit_cost_brl,monthly_budget_brl) values
-  ('higgsfield','video_generation',0,0),\n  ('higgsfield','character_generation',0,0),
+  ('higgsfield','video_generation',0,0),
+  ('higgsfield','character_generation',0,0),
   ('groq','script_generation',0,0),
   ('groq','caption_variations',0,0),
   ('groq','chatbot_messages',0,0),
@@ -261,6 +268,10 @@ begin
     'limits',(select coalesce(jsonb_agg(row_to_json(x)),'[]'::jsonb) from (
       select l.provider,l.feature,l.plan,l.monthly_limit,l.unit,l.enabled
       from public.api_usage_limits l order by l.provider,l.feature,l.plan
+    ) x),
+    'costs',(select coalesce(jsonb_agg(row_to_json(x)),'[]'::jsonb) from (
+      select c.provider,c.feature,c.unit_cost_brl,c.monthly_budget_brl
+      from public.api_cost_settings c order by c.provider,c.feature
     ) x),
     'recent',(select coalesce(jsonb_agg(row_to_json(x)),'[]'::jsonb) from (
       select r.user_id,r.provider,r.feature,r.unit,r.quantity,r.estimated_cost_brl,r.created_at
