@@ -18,7 +18,7 @@ export async function reserveApiUsage(input: {
   unit: "tokens" | "seconds" | "recipients" | "requests";
   idempotencyKey?: string;
 }) {
-  const { data, error } = await supabaseAdmin.rpc("reserve_api_usage", {
+  const { data, error } = await supabaseAdmin.rpc("reserve_api_usage" as any, {
     p_user_id: input.userId,
     p_provider: input.provider,
     p_feature: input.feature,
@@ -32,7 +32,7 @@ export async function reserveApiUsage(input: {
 
 export async function settleApiUsage(reservationId: string | null | undefined, actualQuantity: number) {
   if (!reservationId) return;
-  const { error } = await supabaseAdmin.rpc("settle_api_usage", {
+  const { error } = await supabaseAdmin.rpc("settle_api_usage" as any, {
     p_reservation_id: reservationId,
     p_actual_quantity: Math.max(0, actualQuantity),
   });
@@ -41,7 +41,7 @@ export async function settleApiUsage(reservationId: string | null | undefined, a
 
 export async function releaseApiUsage(reservationId: string | null | undefined) {
   if (!reservationId) return;
-  const { error } = await supabaseAdmin.rpc("release_api_usage", { p_reservation_id: reservationId });
+  const { error } = await supabaseAdmin.rpc("release_api_usage" as any, { p_reservation_id: reservationId });
   if (error) console.error("api_usage_release_failed", { reservationId, error: error.message });
 }
 
