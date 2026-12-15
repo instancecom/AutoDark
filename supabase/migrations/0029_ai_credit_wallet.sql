@@ -156,7 +156,7 @@ begin
   end if;
   update public.api_usage_records set consumed_credits=v_actual_credits where reservation_id=p_reservation_id;
   update public.api_credit_ledger
-    set entry_type='consumed',amount=-v_actual_credits,balance_after=v_balance,description=v_res.feature
+    set entry_type='consumed',amount=-v_actual_credits,balance_after=v_balance,description=v_res.feature,created_at=now()
     where reservation_id=p_reservation_id and entry_type='reserved';
   return v_result || jsonb_build_object('credits_consumed',v_actual_credits,'credits_refunded',v_refund,'credits_balance',v_balance);
 end; $$;
@@ -175,7 +175,7 @@ begin
     update public.api_credit_wallets set balance=balance+v_res.reserved_credits,updated_at=now()
       where user_id=v_res.user_id and usage_month=v_res.usage_month returning balance into v_balance;
     update public.api_credit_ledger
-      set entry_type='refund',amount=v_res.reserved_credits,balance_after=v_balance,description='Operação não concluída · estorno'
+      set entry_type='refund',amount=v_res.reserved_credits,balance_after=v_balance,description='Operação não concluída · estorno',created_at=now()
       where reservation_id=p_reservation_id and entry_type='reserved';
   end if;
   return v_released;
