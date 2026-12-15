@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { sendTransactionalEmail } from "@/lib/transactional-email.server";
 
 type CaktoData = Record<string, any>;
 
@@ -33,6 +34,25 @@ async function validSignature(raw: string, timestamp: string, signature: string,
 function subscriptionId(data: CaktoData) {
   const id = data.subscription?.id ?? data.subscription_id;
   return id === undefined || id === null ? null : String(id);
+}
+
+
+async function sendSubscriptionNotice(db: any, userId: string, kind: import("@/emails/transactional-email").TransactionalEmailKind, eventKey: string) {
+  try {
+    const { data: authResult, error } = await db.auth.admin.getUserById(userId);
+    if (error || !authResult?.user?.email) return;
+    const user = authResult.user;
+    await sendTransactionalEmail({
+      to: user.email,
+      name: String(user.user_metadata?.name ?? user.user_metadata?.full_name ?? ""),
+      kind,
+      idempotencyKey: `autodark-${eventKey}`,
+    });
+  } catch (error) {
+    console.error("transactional_email_dispatch_failed", {
+      kind, message: error instanceof Error ? error.message : "unknown",
+    });
+  }
 }
 
 async function processEvent(db: any, event: string, data: CaktoData, expectedProductId: string) {
@@ -92,6 +112,7 @@ async function processEvent(db: any, event: string, data: CaktoData, expectedPro
       event_key: eventKey, event_name: event, order_id: orderId,
     });
     if (saveEventError && saveEventError.code !== "23505") throw new Error("Não foi possível registrar o evento processado.");
+    await sendSubscriptionNotice(db, userId, "subscription_activated", eventKey);
     return;
   }
 
@@ -133,6 +154,18 @@ async function processEvent(db: any, event: string, data: CaktoData, expectedPro
     event_key: eventKey, event_name: event, order_id: orderId,
   });
   if (saveEventError && saveEventError.code !== "23505") throw new Error("Não foi possível registrar o evento processado.");
+
+  const emailKind: Record<string, import("@/emails/transactional-email").TransactionalEmailKind> = {
+    subscription_renewed: "subscription_renewed",
+    subscription_resumed: "subscription_resumed",
+    subscription_late_recovered: "subscription_resumed",
+    subscription_canceled: "subscription_canceled",
+    subscription_paused: "subscription_paused",
+    subscription_late: "payment_late",
+    subscription_renewal_refused: "payment_failed",
+    refund: "refund",
+  };
+  if (emailKind[event]) await sendSubscriptionNotice(db, userId, emailKind[event]!, eventKey);
 }
 
 export const Route = createFileRoute("/api/public/cakto/webhook")({
