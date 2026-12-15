@@ -100,6 +100,10 @@ begin
   insert into public.api_credit_wallets(user_id,usage_month,plan,allowance,balance)
     values(p_user_id,v_month,v_plan,coalesce(v_allowance,0),coalesce(v_allowance,0))
     on conflict(user_id,usage_month) do nothing;
+  update public.api_credit_wallets
+    set balance=greatest(0,balance+(coalesce(v_allowance,0)-allowance)),
+        allowance=coalesce(v_allowance,0),plan=v_plan,updated_at=now()
+    where user_id=p_user_id and usage_month=v_month and plan<>v_plan;
   select * into v_wallet from public.api_credit_wallets where user_id=p_user_id and usage_month=v_month for update;
   select credit_cost_per_unit into v_cost from public.api_usage_limits
     where provider=p_provider and feature=p_feature and plan=v_plan;
@@ -192,6 +196,10 @@ begin
   insert into public.api_credit_wallets(user_id,usage_month,plan,allowance,balance)
     values(v_user,v_month,v_plan,coalesce(v_allowance,0),coalesce(v_allowance,0))
     on conflict(user_id,usage_month) do nothing;
+  update public.api_credit_wallets
+    set balance=greatest(0,balance+(coalesce(v_allowance,0)-allowance)),
+        allowance=coalesce(v_allowance,0),plan=v_plan,updated_at=now()
+    where user_id=v_user and usage_month=v_month and plan<>v_plan;
   select * into v_wallet from public.api_credit_wallets where user_id=v_user and usage_month=v_month;
   return jsonb_build_object(
     'plan',v_wallet.plan,'allowance',v_wallet.allowance,'balance',v_wallet.balance,
@@ -200,7 +208,10 @@ begin
       select entry_type,amount,balance_after,description,created_at
       from public.api_credit_ledger where user_id=v_user and usage_month=v_month
       order by created_at desc limit 50
-    ) x)
+    ) x),
+    'costs',(select coalesce(jsonb_agg(jsonb_build_object(
+      'provider',l.provider,'feature',l.feature,'unit',l.unit,'credit_cost_per_unit',l.credit_cost_per_unit
+    )),'[]'::jsonb) from public.api_usage_limits l where l.plan=v_plan and l.enabled=true)
   );
 end; $$;
 
