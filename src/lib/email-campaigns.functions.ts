@@ -123,16 +123,17 @@ export const sendEmailCampaign = createServerFn({ method: "POST" })
           console.error("email_campaign_provider_error", { status: response.status });
           throw new Error(response.status === 401 || response.status === 403 ? "A chave do Resend foi recusada." : "O provedor recusou o envio. Confira o domínio remetente e tente novamente.");
         }
+        // A 2xx response means the provider accepted this batch, even if tracking data is incomplete.
+        accepted += batch.length;
         const providerResult = await response.json().catch(() => ({})) as { id?: string; data?: Array<{ id?: string }> };
         const providerIds = isScheduled ? (providerResult.id ? [{ id: providerResult.id }] : []) : (providerResult.data ?? []);
         if (providerIds.length !== batch.length || providerIds.some(item => !item.id)) {
-          throw new Error("O provedor não retornou os identificadores de todos os e-mails. Confira o Resend antes de reenviar.");
+          throw new Error("O provedor aceitou a solicitação, mas não retornou todos os identificadores. Confira o Resend antes de reenviar.");
         }
         const recipientRows = recipients.slice(offset, offset + chunkSize).map((contact: { id: string }, index: number) => ({
           user_id: context.userId, campaign_id: campaign.id, contact_id: contact.id,
           provider_email_id: providerIds[index]!.id!, status: "accepted",
         }));
-        accepted += batch.length;
         const { error: recipientSaveError } = await supabaseAdmin.from("email_campaign_recipients" as any).upsert(recipientRows, { onConflict: "provider_email_id" });
         if (recipientSaveError) throw new Error("Os e-mails foram aceitos, mas não foi possível registrar o rastreamento. Não reenvie esta campanha.");
         await supabaseAdmin.from("email_campaigns" as any).update({ accepted_count: accepted }).eq("id", campaign.id).eq("user_id", context.userId);
