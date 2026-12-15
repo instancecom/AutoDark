@@ -18,9 +18,9 @@ alter table public.api_usage_limits
 update public.api_usage_limits set credit_cost_per_unit = case
   when feature = 'video_generation' then 20
   when feature = 'character_generation' then 100
-  when feature = 'script_generation' then 0.5
-  when feature = 'caption_variations' then 0.5
-  when feature = 'chatbot_messages' then 0.05
+  when feature = 'script_generation' then 0.001
+  when feature = 'caption_variations' then 0.001
+  when feature = 'chatbot_messages' then 0.0002
   when feature = 'email_marketing' then 0.1
   else credit_cost_per_unit end;
 
