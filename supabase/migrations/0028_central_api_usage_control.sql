@@ -270,7 +270,8 @@ begin
       from public.api_usage_limits l order by l.provider,l.feature,l.plan
     ) x),
     'costs',(select coalesce(jsonb_agg(row_to_json(x)),'[]'::jsonb) from (
-      select c.provider,c.feature,c.unit_cost_brl,c.monthly_budget_brl
+      select c.provider,c.feature,c.unit_cost_brl,c.monthly_budget_brl,
+        (select l.unit from public.api_usage_limits l where l.provider=c.provider and l.feature=c.feature limit 1) as unit
       from public.api_cost_settings c order by c.provider,c.feature
     ) x),
     'recent',(select coalesce(jsonb_agg(row_to_json(x)),'[]'::jsonb) from (
