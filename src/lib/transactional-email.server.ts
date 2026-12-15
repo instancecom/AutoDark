@@ -57,8 +57,9 @@ export async function sendTransactionalEmail(input: SendTransactionalEmailInput)
     signal: AbortSignal.timeout(15000),
   });
   if (!response.ok) {
-    console.error("transactional_email_provider_error", { status: response.status, kind: input.kind });
-    return { ok: false as const, reason: "provider_error" };
+    const providerMessage = await response.text().catch(() => "unknown");
+    console.error("transactional_email_provider_error", { status: response.status, kind: input.kind, message: providerMessage.slice(0, 500) });
+    throw new Error(`Resend recusou o envio (${response.status}).`);
   }
   return { ok: true as const };
 }
