@@ -74,7 +74,9 @@
     "vaul": "^1.1.2",
     "vite-tsconfig-paths": "^6.0.2",
     "zod": "^4.6.7",
-    "qrcode": "^1.5.4"
+    "qrcode": "^1.5.4",
+    "@react-email/components": "^0.5.7",
+    "@react-email/render": "^2.0.4"
   },
   "devDependencies": {
     "@eslint/js": "^9.32.0",
