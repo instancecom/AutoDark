@@ -7,7 +7,7 @@ export const getWorkspace = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .inputValidator(z.object({
     channelId: z.string().uuid().optional(),
-    includeMedia: z.enum(["videos", "frames", "both"]).optional(),
+    includeMedia: z.enum(["videos", "frames", "publication-metadata", "both"]).optional(),
   }).optional())
   .handler(async ({ context, data }) => {
     const db = context.supabase;
@@ -52,6 +52,17 @@ export const getWorkspace = createServerFn({ method: "GET" })
       return { ...item, url };
     };
 
+    if (data?.includeMedia === "publication-metadata") {
+      // Publications only displays the associated video name; do not fetch
+      // storage paths or generate signed URLs for this screen.
+      const { data: videos, error } = await (db.from("videos" as any)
+        .select("id, name")
+        .eq("user_id", context.userId) as any)
+        [channelId ? "eq" : "is"]("channel_id", channelId);
+      if (error) throw new Error("Não foi possível carregar os dados dos vídeos. Tente novamente.");
+      videoRows = videos ?? [];
+    }
+
     if (includeVideos) {
       const { data: videos, error } = await (db.from("videos" as any).select("*").eq("user_id", context.userId) as any)
         [channelId ? "eq" : "is"]("channel_id", channelId).order("created_at", { ascending: false }).limit(200);
@@ -90,7 +101,7 @@ export type WorkspaceData = Awaited<ReturnType<typeof getWorkspace>>;
 
 // Reuse the workspace query between sections. Media is an explicit opt-in so
 // ordinary navigation never downloads hundreds of rows or signs unused files.
-export async function loadWorkspace(queryClient: QueryClient, channelId?: string, includeMedia: "videos" | "frames" | "both" | "none" = "none") {
+export async function loadWorkspace(queryClient: QueryClient, channelId?: string, includeMedia: "videos" | "frames" | "publication-metadata" | "both" | "none" = "none") {
   const workspace = await queryClient.ensureQueryData({
     queryKey: ["workspace", channelId ?? "current", includeMedia],
     queryFn: () => getWorkspace({ data: { channelId, includeMedia: includeMedia === "none" ? undefined : includeMedia } }),

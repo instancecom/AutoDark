@@ -11,7 +11,7 @@ import { WorkspaceShell, Empty } from "@/components/workspace-shell";
 export const Route = createFileRoute("/_authenticated/publications")({
  validateSearch:(search:Record<string,unknown>)=>({channel:typeof search.channel==="string"?search.channel:undefined}),
  head:()=>pageHead("Publicações","Acompanhe o histórico e os resultados oficiais de suas publicações."),
- loader:({context,location})=>loadWorkspace(context.queryClient,new URLSearchParams(location.searchStr).get("channel")||undefined,"videos"),
+ loader:({context,location})=>loadWorkspace(context.queryClient,new URLSearchParams(location.searchStr).get("channel")||undefined,"publication-metadata"),
  staleTime:15_000,component:Publications,
 });
 function Publications(){

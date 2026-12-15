@@ -1,0 +1,70 @@
+name: Lighthouse deployment audit
+
+on:
+  deployment_status:
+
+permissions:
+  contents: read
+
+jobs:
+  lighthouse:
+    if: github.event.deployment_status.state == 'success' && contains(github.event.deployment_status.target_url, 'vercel.app')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Set up Chrome
+        id: setup-chrome
+        uses: browser-actions/setup-chrome@v1
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Run Lighthouse against deployed URL
+        env:
+          TARGET_URL: ${{ github.event.deployment_status.target_url }}
+          CHROME_PATH: ${{ steps.setup-chrome.outputs.chrome-path }}
+        run: |
+          npx --yes lighthouse@12 "$TARGET_URL" \
+            --chrome-path="$CHROME_PATH" \
+            --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage" \
+            --only-categories=performance \
+            --output=json \
+            --output-path=./lighthouse-report.json
+
+      - name: Publish performance metrics
+        run: |
+          node <<'NODE'
+          const fs = require("node:fs");
+          const report = JSON.parse(fs.readFileSync("lighthouse-report.json", "utf8"));
+          const audits = report.audits;
+          const score = Math.round((report.categories.performance.score ?? 0) * 100);
+          const metric = (id) => audits[id]?.displayValue ?? "não disponível";
+          const rows = [
+            ["Performance", score + "/100"],
+            ["LCP", metric("largest-contentful-paint")],
+            ["CLS", metric("cumulative-layout-shift")],
+            ["TBT", metric("total-blocking-time")],
+            ["FCP", metric("first-contentful-paint")],
+            ["Speed Index", metric("speed-index")],
+          ];
+          const markdown = [
+            "## Lighthouse — desempenho da implantação",
+            "",
+            "| Métrica | Resultado |",
+            "|---|---:|",
+            ...rows.map(([name, value]) => `| ${name} | ${value} |`),
+            "",
+            "INP não é medido por uma auditoria Lighthouse de navegação simples. TBT é apresentado como indicador laboratorial complementar; INP real exige dados de interação de usuários.",
+            "",
+            `URL auditada: ${report.finalUrl}`,
+          ].join("\n");
+          fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, markdown + "\n");
+          NODE
+
+      - name: Save Lighthouse report
+        uses: actions/upload-artifact@v4
+        with:
+          name: lighthouse-performance-report
+          path: lighthouse-report.json
+          retention-days: 14
