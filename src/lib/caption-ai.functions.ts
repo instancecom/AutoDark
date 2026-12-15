@@ -29,7 +29,7 @@ export const generateCaptionVariations = createServerFn({ method: "POST" })
       .join("\n");
 
     const maxTokens = Math.min(6000, data.count * 180);
-    const reservation = await reserveApiUsage({ userId: context.userId, provider: "groq", feature: "caption_variations", quantity: maxTokens, unit: "tokens" });
+    const reservedTokens = maxTokens + Math.ceil((data.caption.length + videoList.length + 2000) / 3.5);\n    const reservation = await reserveApiUsage({ userId: context.userId, provider: "groq", feature: "caption_variations", quantity: reservedTokens, unit: "tokens" });
     if (!reservation.allowed) return { variations: null, error: apiUsageLimitMessage(reservation) };
 
     const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
