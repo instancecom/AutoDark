@@ -93,6 +93,20 @@ export function WorkspaceShell({ children, data }: { children: ReactNode; data?:
   const [searchTerm,setSearchTerm] = useState('');
   const [searchResults,setSearchResults] = useState<Array<{label:string;detail:string;to:string}>>([]);
   const [notificationsOpen,setNotificationsOpen] = useState(false);
+  const [creditBalance,setCreditBalance] = useState<number|null>(null);
+  useEffect(() => {
+    if (!data?.userId) { setCreditBalance(null); return; }
+    let active = true;
+    const loadCredits = async () => {
+      const {data: wallet,error} = await supabase.rpc("get_my_api_credits" as any);
+      if (active && !error && wallet) setCreditBalance(Number((wallet as any).balance ?? 0));
+    };
+    void loadCredits();
+    const refresh = () => { void loadCredits(); };
+    window.addEventListener("focus",refresh);
+    const timer = window.setInterval(refresh,30000);
+    return () => { active = false; window.removeEventListener("focus",refresh); window.clearInterval(timer); };
+  },[data?.userId]);
   const [notifications,setNotifications] = useState<Array<{id:string;title:string;detail:string;date:string;to:string}>>([]);
   const path = useLocation().pathname;
   const navigate = useNavigate(); const qc = useQueryClient(); const router = useRouter();
@@ -169,7 +183,7 @@ export function WorkspaceShell({ children, data }: { children: ReactNode; data?:
         })}
       </nav>
       <div className="header-actions flex items-center gap-2">
-        {data ? <><Button variant="ghost" size="icon" title="Busca global" aria-label="Busca global" onClick={() => { setSearchOpen(true); setNotificationsOpen(false); }}><Search /></Button><Button variant="ghost" size="icon" title="Notificações" aria-label="Notificações" onClick={() => { setNotificationsOpen(v => !v); setSearchOpen(false); }} className="relative"><Bell />{notifications.length>0&&<span className="absolute right-1 top-1 h-2 w-2 rounded-full bg-destructive"/>}</Button><Button variant="ghost" size="icon" title={theme === 'dark' ? 'Ativar modo claro' : 'Ativar modo escuro'} aria-label={theme === 'dark' ? 'Ativar modo claro' : 'Ativar modo escuro'} onClick={toggleTheme}>{theme === 'dark' ? <Sun /> : <Moon />}</Button><Button variant="ghost" size="icon" title="Atalhos de teclado (Ctrl+/)" aria-label="Atalhos de teclado" onClick={() => setShortcutsOpen(true)}><Keyboard /></Button><Button variant="ghost" size="icon" title="Atualizar dados" aria-label="Atualizar dados" onClick={() => { void qc.invalidateQueries({ queryKey: ["workspace"] }); void router.invalidate(); }}><Clock /></Button><Button variant="ghost" size="icon" title="Sair da conta" aria-label="Sair da conta" onClick={logout}><LogOut /></Button><span className="avatar" title={name}>{name.slice(0,2).toUpperCase()}</span></> : <Button size="sm" asChild><Link to="/auth">Entrar <ArrowUpRight /></Link></Button>}
+        {data ? <><Button asChild variant="outline" size="sm" className="hidden sm:inline-flex"><Link to="/credits"><Coins size={15}/><span className="tabular-nums">{creditBalance===null?"Créditos":creditBalance.toLocaleString("pt-BR",{maximumFractionDigits:0})}</span></Link></Button><Button variant="ghost" size="icon" title="Busca global" aria-label="Busca global" onClick={() => { setSearchOpen(true); setNotificationsOpen(false); }}><Search /></Button><Button variant="ghost" size="icon" title="Notificações" aria-label="Notificações" onClick={() => { setNotificationsOpen(v => !v); setSearchOpen(false); }} className="relative"><Bell />{notifications.length>0&&<span className="absolute right-1 top-1 h-2 w-2 rounded-full bg-destructive"/>}</Button><Button variant="ghost" size="icon" title={theme === 'dark' ? 'Ativar modo claro' : 'Ativar modo escuro'} aria-label={theme === 'dark' ? 'Ativar modo claro' : 'Ativar modo escuro'} onClick={toggleTheme}>{theme === 'dark' ? <Sun /> : <Moon />}</Button><Button variant="ghost" size="icon" title="Atalhos de teclado (Ctrl+/)" aria-label="Atalhos de teclado" onClick={() => setShortcutsOpen(true)}><Keyboard /></Button><Button variant="ghost" size="icon" title="Atualizar dados" aria-label="Atualizar dados" onClick={() => { void qc.invalidateQueries({ queryKey: ["workspace"] }); void router.invalidate(); }}><Clock /></Button><Button variant="ghost" size="icon" title="Sair da conta" aria-label="Sair da conta" onClick={logout}><LogOut /></Button><span className="avatar" title={name}>{name.slice(0,2).toUpperCase()}</span></> : <Button size="sm" asChild><Link to="/auth">Entrar <ArrowUpRight /></Link></Button>}
       </div>
       <Button className="mobile-menu" variant="ghost" size="icon" aria-label={open ? 'Fechar menu' : 'Abrir menu'} onClick={() => setOpen(!open)}>{open ? <X/> : <Menu/>}</Button>
     </header>
