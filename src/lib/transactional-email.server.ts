@@ -38,6 +38,7 @@ export async function sendTransactionalEmail(input: SendTransactionalEmailInput)
     subscription_paused: "Sua assinatura AutoDark foi pausada",
     subscription_resumed: "Sua assinatura AutoDark foi reativada",
     refund: "Atualização sobre seu reembolso AutoDark",
+    chargeback: "Atualização importante sobre um pagamento AutoDark",
   };
 
   const html = await render(React.createElement(TransactionalEmail, {
@@ -52,7 +53,7 @@ export async function sendTransactionalEmail(input: SendTransactionalEmailInput)
     },
     body: JSON.stringify({
       from, to: [input.to], subject: subjectByKind[input.kind], html,
-      text: subjectByKind[input.kind] + "\\n\\nAcesse sua conta AutoDark: " + appUrl.toString(),
+      text: subjectByKind[input.kind] + "\n\nAcesse sua conta AutoDark: " + appUrl.toString(),
     }),
     signal: AbortSignal.timeout(15000),
   });
