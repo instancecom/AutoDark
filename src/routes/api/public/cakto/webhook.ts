@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { sendTransactionalEmail } from "@/lib/transactional-email.server";
 
 type CaktoData = Record<string, any>;
 
@@ -35,6 +36,20 @@ function subscriptionId(data: CaktoData) {
   return id === undefined || id === null ? null : String(id);
 }
 
+
+async function sendSubscriptionNotice(db: any, userId: string, kind: import("@/emails/transactional-email").TransactionalEmailKind, eventKey: string) {
+  const { data: authResult, error } = await db.auth.admin.getUserById(userId);
+  if (error) throw new Error("Não foi possível localizar o destinatário do e-mail transacional.");
+  if (!authResult?.user?.email) throw new Error("O usuário não possui e-mail cadastrado para receber a notificação.");
+  const user = authResult.user;
+  await sendTransactionalEmail({
+    to: user.email,
+    name: String(user.user_metadata?.name ?? user.user_metadata?.full_name ?? ""),
+    kind,
+    idempotencyKey: `autodark-${eventKey}`,
+  });
+}
+
 async function processEvent(db: any, event: string, data: CaktoData, expectedProductId: string) {
   const productId = data.product?.id === undefined ? "" : String(data.product.id);
   const orderId = data.id === undefined ? null : String(data.id);
@@ -51,7 +66,7 @@ async function processEvent(db: any, event: string, data: CaktoData, expectedPro
   if (callback && /^[0-9a-f-]{36}$/i.test(callback)) {
     const { data: session } = await db.from("cakto_checkout_sessions")
       .select("id, user_id, status, expires_at").eq("id", callback).maybeSingle();
-    if (session && session.status === "pending" && new Date(session.expires_at).getTime() > Date.now()) {
+    if (session && (session.status === "completed" || (session.status === "pending" && new Date(session.expires_at).getTime() > Date.now()))) {
       userId = session.user_id;
     }
   }
@@ -88,6 +103,7 @@ async function processEvent(db: any, event: string, data: CaktoData, expectedPro
       }).eq("id", callback);
       if (sessionError) throw new Error("Não foi possível concluir a sessão de checkout.");
     }
+    await sendSubscriptionNotice(db, userId, "subscription_activated", eventKey);
     const { error: saveEventError } = await db.from("cakto_webhook_events").insert({
       event_key: eventKey, event_name: event, order_id: orderId,
     });
@@ -129,6 +145,19 @@ async function processEvent(db: any, event: string, data: CaktoData, expectedPro
     }).eq("id", userId);
     if (profileError) throw new Error("Não foi possível atualizar o acesso do usuário.");
   }
+  const emailKind: Record<string, import("@/emails/transactional-email").TransactionalEmailKind> = {
+    subscription_renewed: "subscription_renewed",
+    subscription_resumed: "subscription_resumed",
+    subscription_late_recovered: "subscription_resumed",
+    subscription_canceled: "subscription_canceled",
+    subscription_paused: "subscription_paused",
+    subscription_late: "payment_late",
+    subscription_renewal_refused: "payment_failed",
+    refund: "refund",
+    chargeback: "chargeback",
+  };
+  if (emailKind[event]) await sendSubscriptionNotice(db, userId, emailKind[event]!, eventKey);
+
   const { error: saveEventError } = await db.from("cakto_webhook_events").insert({
     event_key: eventKey, event_name: event, order_id: orderId,
   });
