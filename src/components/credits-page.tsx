@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { ArrowLeft, Coins, History, RefreshCw, Sparkles } from "lucide-react";
+import { ArrowLeft, Coins, History, RefreshCw, Sparkles, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { WorkspaceShell } from "@/components/workspace-shell";
 import { supabase } from "@/integrations/supabase/client";
